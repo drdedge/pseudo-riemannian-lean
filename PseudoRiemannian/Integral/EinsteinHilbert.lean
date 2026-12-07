@@ -1,3 +1,4 @@
+import PseudoRiemannian.Basic.RicciEinstein
 import PseudoRiemannian.Integral.VolumeDivergence
 
 /-!
@@ -69,14 +70,6 @@ theorem contDiffOn_ehBoundaryVec {k : WithTop ℕ∞} (hg : g.IsSmooth (k + 1)) 
     (g.contDiffOn_inv hgk α β).mul (g.contDiffOn_christoffel hg μ α β)).sub ?_
   exact ContDiffOn.sum fun α _ => ContDiffOn.sum fun β _ =>
     (g.contDiffOn_inv hgk μ α).mul (g.contDiffOn_christoffel hg β α β)
-
-/-- If `g` is `C^{k+2}` on `g.domain`, then `scalarCurvature` is `C^k` on `g.domain`. -/
-theorem contDiffOn_scalarCurvature {k : WithTop ℕ∞} (hg : g.IsSmooth (k + 2)) :
-    ContDiffOn ℝ k g.scalarCurvature g.domain := by
-  have hgk : g.IsSmooth k := fun a b => (hg a b).of_le le_self_add
-  unfold scalarCurvature ricci
-  refine ContDiffOn.sum fun σ _ => ContDiffOn.sum fun ν _ => ?_
-  exact (g.contDiffOn_inv hgk σ ν).mul (ContDiffOn.sum fun ρ _ => g.contDiffOn_riemann hg ρ σ ρ ν)
 
 /-- Helper: first partial-derivative sum `∑ μ, ∂_μ (∑ α β, g^{αβ} Γ^μ_{αβ})`. -/
 private theorem sum_partialDeriv_ehBoundaryVec_part1 {x : Fin n → ℝ} (hx : x ∈ g.domain)
