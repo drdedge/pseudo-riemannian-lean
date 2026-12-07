@@ -21,19 +21,33 @@
 
 ## Phase Status
 - [x] **Step 0:** Ecosystem survey & design note approved.
-- [ ] **Phase 1:** Core definitions and tensor identities (in progress).
-- [ ] **Phase 2 (Milestone 1 subset):** Diagonal metric reductions, Minkowski, FLRW, Schwarzschild.
+- [x] **Phase 1:** Core definitions and tensor identities in dimension $n$, arbitrary signature.
+- [x] **Phase 2 (Milestone 1 subset):** Diagonal metric reductions, Minkowski, FLRW (arbitrary curvature $k$, Friedmann equations), Schwarzschild (unified exterior & interior, vacuum equations, Kretschmann $48M^2/r^6$).
+- [ ] **Phase 2 (remaining exact solutions):** de Sitter / AdS, Bianchi I & Kasner, Reissner–Nordström, Kantowski–Sachs (Kerr stretch).
 - [ ] **Phase 3:** Orthonormal frames & Cartan equivalence.
 - [ ] **Phase 4:** Hypersurfaces in Gaussian normal coordinates.
 - [ ] **Phase 5:** Integral identities on coordinate boxes.
 
-## Module Log
-| Module | Status | Compile time | Notes |
-|---|---|---|---|
-| `PseudoRiemannian.Basic.PartialDeriv` | Proved (0 sorry) | 5.4s | `partialDeriv`, linearity, Leibniz, `ContDiffOn`, Schwarz (`partialDeriv_comm`) |
-| `PseudoRiemannian.Basic.MetricField` | Proved (0 sorry) | 7.1s | `MetricField`, `inv`, `contDiffOn_inv`, `partialDeriv_inv` |
-| `PseudoRiemannian.Basic.Christoffel` | Proved (0 sorry) | 4.4s | `christoffelLower`, `christoffel`, symmetry, metric compatibility (C¹) |
-| `PseudoRiemannian.Basic.CovariantDeriv` | Proved (0 sorry) | 4.2s | `covDerivVector`/`Covector`/`Tensor02`/`Tensor20`/`Tensor13`/`Tensor04`, `divTensor02` |
-| `PseudoRiemannian.Basic.Riemann` | Proved (0 sorry) | 20s | `riemann`, `riemannLower`, `riemannUpper`, antisymmetries, pair symmetry (C²) |
-| `PseudoRiemannian.Basic.CurvatureDefs` | Proved (0 sorry) | — | `ricci`, `scalarCurvature`, `einstein`, `weyl`, `kretschmann` |
+## Module Log (Milestone 1)
 
+| Module | Status | Compile time | `maxHeartbeats` | Notes |
+|---|---|---:|---|---|
+| `PseudoRiemannian.Basic.PartialDeriv` | Proved (0 sorry) | 5.4s | default | `partialDeriv`, linearity, Leibniz, `ContDiffOn`, Schwarz (`partialDeriv_comm`) |
+| `PseudoRiemannian.Basic.MetricField` | Proved (0 sorry) | 7.1s | default | `MetricField`, `inv`, `contDiffOn_inv`, `partialDeriv_inv` |
+| `PseudoRiemannian.Basic.Christoffel` | Proved (0 sorry) | 4.4s | default | `christoffelLower`, `christoffel`, symmetry, metric compatibility (C¹) |
+| `PseudoRiemannian.Basic.CovariantDeriv` | Proved (0 sorry) | 4.2s | default | `covDerivVector`/`Covector`/`Tensor02`/`Tensor20`/`Tensor13`/`Tensor04`, `divTensor02` |
+| `PseudoRiemannian.Basic.Riemann` | Proved (0 sorry) | 20.0s | default | `riemann`, `riemannLower`, `riemannUpper`, antisymmetries, pair symmetry (C²) |
+| `PseudoRiemannian.Basic.CurvatureDefs` | Proved (0 sorry) | 3.8s | default | `ricci`, `scalarCurvature`, `einstein`, `weyl`, `kretschmann` |
+| `PseudoRiemannian.Basic.Bianchi` | Proved (0 sorry) | 5.4s | default | `first_bianchi`, `first_bianchi_lower`, `second_bianchi`, `second_bianchi_lower` (C³) |
+| `PseudoRiemannian.Basic.RicciEinstein` | Proved (0 sorry) | 11.0s | default | `ricci_symm`, `einstein_symm`, smoothness, `contracted_bianchi` ($\nabla^\mu G_{\mu\nu} = 0$, C³) |
+| `PseudoRiemannian.Basic.WeylKretschmann` | Proved (0 sorry) | 7.7s | default | Weyl antisymmetries, pair symmetry, `weyl_trace_free` ($n \ge 3$), Kretschmann rewrites |
+| `PseudoRiemannian.Basic.Sanity` | Proved (0 sorry) | 13.0s | default | Constant rescaling `constScale`, product metrics `prod` |
+| `PseudoRiemannian.Diagonal.Basic` | Proved (0 sorry) | 3.9s | default | `DiagonalMetric`, inverse, all 5 diagonal Christoffel cases |
+| `PseudoRiemannian.Diagonal.Curvature` | Proved (0 sorry) | 4.6s | default | General diagonal Riemann, Ricci, scalar, Einstein, Kretschmann |
+| `PseudoRiemannian.Solutions.Minkowski` | Proved (0 sorry) | 4.4s | default | $(n+1)$-dim Minkowski: all curvature tensors vanish |
+| `PseudoRiemannian.Solutions.FLRW` | Proved (0 sorry) | 16.0s | default | 4D FLRW ($k \in \mathbb{R}$, $C^2$ $a(t)$), curvature, Kretschmann, `flrw_friedmann_iff` |
+| `PseudoRiemannian.Solutions.Schwarzschild` | Proved (0 sorry) | 13.0s | default | Unified exterior & interior, Christoffel, Riemann, vacuum $R_{\mu\nu}=G_{\mu\nu}=0$, $K=48M^2/r^6$ |
+| `PseudoRiemannian.Test.Audit` | Proved (0 sorry) | 4.2s | default | Integration tests + `#print axioms` audit |
+
+## Dropped / Open Items
+- None in Milestone 1; every stated Phase 1 and Milestone 1 Phase 2 theorem is proved sorry-free.
