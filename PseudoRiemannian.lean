@@ -17,6 +17,7 @@ import PseudoRiemannian.Solutions.DeSitter
 import PseudoRiemannian.Solutions.BianchiKasner
 import PseudoRiemannian.Solutions.ReissnerNordstrom
 import PseudoRiemannian.Solutions.KantowskiSachs
+import PseudoRiemannian.Solutions.TimeFunctions
 import PseudoRiemannian.Frame.Coframe
 import PseudoRiemannian.Frame.Cartan
 import PseudoRiemannian.Frame.Equivalence

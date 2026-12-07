@@ -509,4 +509,25 @@ theorem deSitter_partialDeriv_myersTransgression (H : ℝ) (x : Fin 4 → ℝ) :
 
 end Phase5MyersAndGaussBonnet
 
+section WP0TimeFunctions
+
+/-- WP0 instantiation: FLRW with `a(t) = exp(t)` and `k = 0` has a valid chart point at `t = 0`
+and its `scalarCurvature` agrees with `flrwRicciScalar`. -/
+example : ∃ x ∈ (flrw Real.exp 0 Real.contDiff_exp).domain,
+    x 0 = 0 ∧ (flrw Real.exp 0 Real.contDiff_exp).scalarCurvature x =
+      flrwRicciScalar Real.exp 0 0 := by
+  obtain ⟨x, hx, h0⟩ := flrw_exists_point_of_ne_zero (k := 0) Real.contDiff_exp (Real.exp_ne_zero 0)
+  exact ⟨x, hx, h0, flrw_scalarCurvature_eq_timeFn hx h0⟩
+
+/-- WP0 instantiation: Kantowski–Sachs with `a(t) = 1, b(t) = 1` has a valid chart point at `t = 0`
+and its `scalarCurvature` agrees with `ksRicciScalar`. -/
+example : ∃ x ∈ (kantowskiSachs (fun _ => 1) (fun _ => 1) contDiff_const contDiff_const).domain,
+    x 0 = 0 ∧ (kantowskiSachs (fun _ => 1) (fun _ => 1) contDiff_const contDiff_const).scalarCurvature x =
+      ksRicciScalar (fun _ => 1) (fun _ => 1) 0 := by
+  obtain ⟨x, hx, h0⟩ := ks_exists_point_of_ne_zero (t := 0) contDiff_const contDiff_const ⟨one_ne_zero, one_ne_zero⟩
+  exact ⟨x, hx, h0, ks_scalarCurvature_eq_timeFn hx h0⟩
+
+end WP0TimeFunctions
+
 end PseudoRiemannian.Test
+

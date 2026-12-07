@@ -156,3 +156,30 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.GaussianNormalMetric.myersTransgression_eq_myers
 #print axioms PseudoRiemannian.GaussianNormalMetric.chernTransgression_zero_eq_myers_riemannian
 #print axioms PseudoRiemannian.GaussianNormalMetric.chernTransgression_zero_eq_myers_lorentzian
+
+-- WP0 Axiom Audit (Cosmological Time-Function Bridges)
+#print axioms PseudoRiemannian.flrw_exists_point_of_ne_zero
+#print axioms PseudoRiemannian.flrw_scalarCurvature_eq_timeFn
+#print axioms PseudoRiemannian.flrw_einstein_00_eq_timeFn
+#print axioms PseudoRiemannian.flrw_einstein_spatial_eq_timeFn
+#print axioms PseudoRiemannian.flrw_kretschmann_eq_timeFn
+#print axioms PseudoRiemannian.deSitter_exists_point
+#print axioms PseudoRiemannian.deSitter_scalarCurvature_eq_timeFn
+#print axioms PseudoRiemannian.deSitter_kretschmann_eq_timeFn
+#print axioms PseudoRiemannian.antiDeSitter_exists_point
+#print axioms PseudoRiemannian.antiDeSitter_scalarCurvature_eq_timeFn
+#print axioms PseudoRiemannian.antiDeSitter_kretschmann_eq_timeFn
+#print axioms PseudoRiemannian.bianchiI_exists_point_of_ne_zero
+#print axioms PseudoRiemannian.bianchiI_scalarCurvature_eq_timeFn
+#print axioms PseudoRiemannian.bianchiI_einstein_00_eq_timeFn
+#print axioms PseudoRiemannian.bianchiI_kretschmann_eq_timeFn
+#print axioms PseudoRiemannian.kasner_exists_point_of_pos
+#print axioms PseudoRiemannian.kasner_scalarCurvature_eq_timeFn
+#print axioms PseudoRiemannian.kasner_kretschmann_eq_timeFn
+#print axioms PseudoRiemannian.ks_exists_point_of_ne_zero
+#print axioms PseudoRiemannian.ks_scalarCurvature_eq_timeFn
+#print axioms PseudoRiemannian.ks_einstein_00_eq_timeFn
+#print axioms PseudoRiemannian.ks_einstein_11_eq_timeFn
+#print axioms PseudoRiemannian.ks_einstein_22_eq_timeFn
+#print axioms PseudoRiemannian.ks_kretschmann_eq_timeFn
+
