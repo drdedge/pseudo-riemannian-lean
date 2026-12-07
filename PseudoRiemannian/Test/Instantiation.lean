@@ -820,7 +820,43 @@ example : ∃ x ∈ (bianchiIXMetric (fun _ => 1) (fun _ => 1) (fun _ => 1)
 
 end WP9BianchiIX
 
+section WP10WholeHistories
+
+/-- WP10 instantiation: `P(u) = u * (1 - u)` on `[0, 1]` has simple zeros at `0` and `1` and
+admits a `C^2` bang-to-crunch solution of `a² ȧ² = a (1 - a)` via
+`exists_bang_to_crunch_solution_of_simple_zeros`. -/
+example : ∃ t_m : ℝ, 0 < t_m ∧ ∃ a : ℝ → ℝ,
+    a 0 = 0 ∧ a t_m = 1 ∧ a (2 * t_m) = 0 ∧
+    (∀ t ∈ Set.Ioo 0 (2 * t_m), a t ^ 2 * deriv a t ^ 2 = a t * (1 - a t)) ∧
+    ContDiffOn ℝ 2 a (Set.Ioo 0 (2 * t_m)) := by
+  let P : ℝ → ℝ := fun u => u * (1 - u)
+  have hP_cont : ContinuousOn P (Set.Icc 0 1) := (continuous_id.mul (continuous_const.sub continuous_id)).continuousOn
+  have hP_pos : ∀ x ∈ Set.Ioo (0 : ℝ) 1, 0 < P x := fun x hx => mul_pos hx.1 (sub_pos.mpr hx.2)
+  have hP_C1 : ContDiffOn ℝ 1 P (Set.Ioo 0 1) := (contDiff_id.mul (contDiff_const.sub contDiff_id)).contDiffOn
+  have hP_1 : P 1 = 0 := by simp [P]
+  have hP_deriv : ∀ u : ℝ, HasDerivAt P (1 - 2 * u) u := fun u => by
+    have h1 : HasDerivAt (fun x : ℝ => x * (1 - x)) (1 * (1 - u) + u * (0 - 1)) u :=
+      (hasDerivAt_id u).fun_mul ((hasDerivAt_const u (1 : ℝ)).fun_sub (hasDerivAt_id u))
+    convert h1 using 1
+    ring
+  have hP_1_deriv : HasDerivAt P (-1) 1 := by
+    convert hP_deriv 1 using 1; norm_num
+  have hP_0_deriv : HasDerivWithinAt P 1 (Set.Ici 0) 0 := by
+    convert (hP_deriv 0).hasDerivWithinAt using 1; norm_num
+  have hP_deriv_cont : ContinuousWithinAt (deriv P) (Set.Iic 1) 1 := by
+    have heq : deriv P = fun u => 1 - 2 * u := funext fun u => (hP_deriv u).deriv
+    rw [heq]
+    exact (continuous_const.sub (continuous_const.mul continuous_id)).continuousWithinAt
+  obtain ⟨t_m, a, ht_m, _, ha0, ham, ha2m, _, _, _, _, hode, hC2, _, _⟩ :=
+    Analysis.exists_bang_to_crunch_solution_of_simple_zeros
+      (P := P) (a_m := 1) (d_m := -1) zero_lt_one hP_cont hP_pos hP_C1 hP_1
+      (by norm_num) hP_1_deriv hP_deriv_cont (Or.inr ⟨by simp [P], 1, zero_lt_one, hP_0_deriv⟩)
+  exact ⟨t_m, ht_m, a, ha0, ham, ha2m, hode, hC2⟩
+
+end WP10WholeHistories
+
 end PseudoRiemannian.Test
+
 
 
 

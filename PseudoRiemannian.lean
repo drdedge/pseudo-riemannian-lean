@@ -49,6 +49,8 @@ import PseudoRiemannian.Matter.ScalarTensorFLRW
 import PseudoRiemannian.Basic.Diffeomorphism
 import PseudoRiemannian.Hypersurface.LevelSet
 import PseudoRiemannian.Hypersurface.ChartTransport
+import PseudoRiemannian.Analysis.BangToCrunch
+import PseudoRiemannian.Analysis.EndpointLimits
 
 /-!
 # PseudoRiemannian
