@@ -312,6 +312,31 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.OrthonormalCoframe.integral_volDensity_gaussBonnet_box_periodic
 #print axioms PseudoRiemannian.OrthonormalCoframe.chernTransgression_eq_of_coframe_periodic
 
+-- WP7 Axiom Audit (Double-Dual Riemann, FLRW Scalar-Tensor Contractions & Variational Expressions)
+#print axioms PseudoRiemannian.MetricField.doubleDualRiemann_antisymm_first
+#print axioms PseudoRiemannian.MetricField.doubleDualRiemann_antisymm_last
+#print axioms PseudoRiemannian.MetricField.doubleDualRiemann_pair_symm
+#print axioms PseudoRiemannian.MetricField.div_doubleDualRiemann_zero
+#print axioms PseudoRiemannian.flrwLapse_einstein_gradPhi_sq
+#print axioms PseudoRiemannian.flrwLapse_doubleDual_gradPhi_hessPhi
+#print axioms PseudoRiemannian.flrwLapse_gaussBonnetDensity
+#print axioms PseudoRiemannian.flrwLapse_vol_gaussBonnetDensity
+#print axioms PseudoRiemannian.st_R_totalDeriv_reduction
+#print axioms PseudoRiemannian.st_GB_totalDeriv_reduction
+#print axioms PseudoRiemannian.deriv_stLagrangianR_N
+#print axioms PseudoRiemannian.deriv_stLagrangianGB_N
+#print axioms PseudoRiemannian.deriv_stLagrangianG_N
+#print axioms PseudoRiemannian.deriv_stLagrangianP_N
+#print axioms PseudoRiemannian.stLagrangianR_EL_a
+#print axioms PseudoRiemannian.stLagrangianR_EL_phi
+#print axioms PseudoRiemannian.stLagrangianGB_EL_a
+#print axioms PseudoRiemannian.stLagrangianGB_EL_phi
+#print axioms PseudoRiemannian.stLagrangianG_EL_a
+#print axioms PseudoRiemannian.stLagrangianG_EL_phi
+#print axioms PseudoRiemannian.stLagrangianP_EL_a
+#print axioms PseudoRiemannian.stLagrangianP_EL_phi
+
+
 
 
 

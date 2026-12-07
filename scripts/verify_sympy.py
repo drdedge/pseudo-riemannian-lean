@@ -265,6 +265,33 @@ def main():
     _, _, _, _, _, _, GB_RN = compute_curvature([t, r, th, ph], g_RN)
     check_eq("RN GB", GB_RN, 8 * (6 * M ** 2 * r ** 2 - 12 * M * Q ** 2 * r + 5 * Q ** 4) / r ** 8)
 
+    print("13. WP7 Scalar-Tensor Building Blocks on FLRW(N):")
+    Gamma_FN, Riem_FN, Ric_FN, R_FN_val, G_FN_val, _, GB_FN = compute_curvature([t, r, th, ph], g_FLRW_N)
+    ginv_FN = g_FLRW_N.inv()
+    check_eq(
+        "FLRW(N) N a^3 GB = d/dt(8 (a'/N)((a'/N)^2 + 3k))",
+        N * a ** 3 * GB_FN,
+        sp.diff(8 * (ap / N) * ((ap / N) ** 2 + 3 * k), t),
+    )
+    check_eq(
+        "FLRW(N) G^{mu nu} d_mu phi d_nu phi",
+        ginv_FN[0, 0] ** 2 * G_FN_val[0, 0] * phip ** 2,
+        3 * (ap ** 2 + k * N ** 2) * phip ** 2 / (N ** 4 * a ** 2),
+    )
+    # 4 reduced Lagrangians and N-derivatives
+    VG, VGp, VRp, VJ, VP = sp.symbols("VG VGp VRp VJ VP", real=True)
+    H_p = ap / (N * a)
+    psi_p = phip / N
+    Kc_p = k / a ** 2
+    L_R = -6 * VG * a * ap ** 2 / N - 6 * VGp * a ** 2 * ap * phip / N + 6 * k * N * a * VG
+    L_GB = -8 * VRp * (phip * ap / N) * ((ap / N) ** 2 + 3 * k)
+    L_G = 3 * VJ * a * (ap ** 2 + k * N ** 2) * phip ** 2 / N ** 3
+    L_P = 3 * VP * (ap ** 2 + k * N ** 2) * ap * phip ** 3 / N ** 5
+    check_eq("WP7 dL_R/dN", sp.diff(L_R, N), a ** 3 * (6 * VG * (H_p ** 2 + Kc_p) + 6 * VGp * H_p * psi_p))
+    check_eq("WP7 dL_GB/dN", sp.diff(L_GB, N), a ** 3 * (24 * VRp * H_p * psi_p * (H_p ** 2 + Kc_p)))
+    check_eq("WP7 dL_G/dN", sp.diff(L_G, N), a ** 3 * (-3 * VJ * psi_p ** 2 * (3 * H_p ** 2 + Kc_p)))
+    check_eq("WP7 dL_P/dN", sp.diff(L_P, N), a ** 3 * (-3 * VP * H_p * psi_p ** 3 * (5 * H_p ** 2 + 3 * Kc_p)))
+
     print("\nALL SYMPY CROSS-CHECKS PASSED!")
 
 

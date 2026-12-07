@@ -42,6 +42,8 @@ import PseudoRiemannian.Integral.Minisuperspace
 import PseudoRiemannian.Matter.StressEnergy
 import PseudoRiemannian.Matter.CosmologyMatter
 import PseudoRiemannian.Matter.KantowskiSachsMatter
+import PseudoRiemannian.Matter.DoubleDualRiemann
+import PseudoRiemannian.Matter.ScalarTensorFLRW
 
 /-!
 # PseudoRiemannian

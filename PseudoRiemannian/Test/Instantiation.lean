@@ -740,7 +740,36 @@ example (H : ℝ) (x : Fin 4 → ℝ) :
 
 end WP6GaussBonnet
 
+section WP7ScalarTensor
+
+/-- WP7 instantiation: `deSitter H` satisfies `div_doubleDualRiemann_zero`. -/
+example (H : ℝ) (ν α β : Fin 4) (x : Fin 4 → ℝ) :
+    ∑ μ : Fin 4, (deSitter H).covDerivTensor40 (deSitter H).doubleDualRiemann μ μ ν α β x = 0 :=
+  (deSitter H).div_doubleDualRiemann_zero (Set.mem_univ x) (deSitter_isSmooth H 3) ν α β
+
+/-- WP7 instantiation: flat FLRW with `a(t) = exp(t)`, `N(t) = 1`, `φ(t) = t` satisfies
+`flrwLapse_doubleDual_gradPhi_hessPhi` evaluating to `3`. -/
+example : ∃ x ∈ (flrwLapseMetric Real.exp (fun _ => 1) 0 Real.contDiff_exp contDiff_const).domain,
+    ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4,
+      (flrwLapseMetric Real.exp (fun _ => 1) 0 Real.contDiff_exp contDiff_const).toMetricField.doubleDualRiemann
+        μ ν α β x *
+      partialDeriv μ (fun y => y 0) x * partialDeriv α (fun y => y 0) x *
+      (flrwLapseMetric Real.exp (fun _ => 1) 0 Real.contDiff_exp contDiff_const).toMetricField.hessian
+        (fun y => y 0) ν β x = 3 := by
+  obtain ⟨x, hx, _⟩ := flrwLapse_exists_point (a := Real.exp) (N := fun _ => (1 : ℝ)) (k := 0)
+    (t := 0) (ha := Real.contDiff_exp) (hN := contDiff_const) zero_lt_one (Real.exp_ne_zero 0)
+  refine ⟨x, hx, ?_⟩
+  rw [flrwLapse_doubleDual_gradPhi_hessPhi (φ := fun t => t) hx differentiableAt_id]
+  have h1 : deriv Real.exp (x 0) = Real.exp (x 0) := congrFun Real.deriv_exp (x 0)
+  rw [h1, deriv_id'']
+  have hexp : Real.exp (x 0) ≠ 0 := Real.exp_ne_zero _
+  field_simp [hexp]
+  ring
+
+end WP7ScalarTensor
+
 end PseudoRiemannian.Test
+
 
 
 
