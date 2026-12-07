@@ -28,6 +28,8 @@ import PseudoRiemannian.Hypersurface.Raychaudhuri
 import PseudoRiemannian.Hypersurface.Lapse
 import PseudoRiemannian.Hypersurface.LapseCurvature
 import PseudoRiemannian.Hypersurface.LapseCosmology
+import PseudoRiemannian.Hypersurface.CongruenceKinematics
+import PseudoRiemannian.Hypersurface.GeneralRaychaudhuri
 import PseudoRiemannian.Integral.VolumeDivergence
 import PseudoRiemannian.Integral.EinsteinHilbert
 import PseudoRiemannian.Integral.ChernGaussBonnet

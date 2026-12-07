@@ -280,6 +280,19 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.ks_volume_secondDeriv_sub_three_deriv
 #print axioms PseudoRiemannian.ks_volume_secondDeriv_sub_three_deriv_of_fluid
 
+-- WP5 Axiom Audit (General Raychaudhuri Equation, Divergence Form, Box Integral, GN Recovery)
+#print axioms PseudoRiemannian.MetricField.sum_u_mul_velGradLower_eq_zero
+#print axioms PseudoRiemannian.MetricField.congruenceShear_symm
+#print axioms PseudoRiemannian.MetricField.congruenceShear_trace_zero
+#print axioms PseudoRiemannian.MetricField.congruenceVorticity_antisymm
+#print axioms PseudoRiemannian.MetricField.velGrad_sq_eq_decomposition
+#print axioms PseudoRiemannian.MetricField.ricci_identity_vector
+#print axioms PseudoRiemannian.MetricField.general_raychaudhuri
+#print axioms PseudoRiemannian.MetricField.general_raychaudhuri_divergence
+#print axioms PseudoRiemannian.MetricField.general_raychaudhuri_box
+#print axioms PseudoRiemannian.GaussianNormalMetric.gaussianNormal_raychaudhuri_from_general
+
+
 
 
 
