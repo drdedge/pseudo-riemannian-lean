@@ -28,4 +28,12 @@
 - [ ] **Phase 5:** Integral identities on coordinate boxes.
 
 ## Module Log
-*(Updated as each module compiles cleanly with zero `sorry`, `admit`, `native_decide`, or extra axioms.)*
+| Module | Status | Compile time | Notes |
+|---|---|---|---|
+| `PseudoRiemannian.Basic.PartialDeriv` | Proved (0 sorry) | 5.4s | `partialDeriv`, linearity, Leibniz, `ContDiffOn`, Schwarz (`partialDeriv_comm`) |
+| `PseudoRiemannian.Basic.MetricField` | Proved (0 sorry) | 7.1s | `MetricField`, `inv`, `contDiffOn_inv`, `partialDeriv_inv` |
+| `PseudoRiemannian.Basic.Christoffel` | Proved (0 sorry) | 4.4s | `christoffelLower`, `christoffel`, symmetry, metric compatibility (C¹) |
+| `PseudoRiemannian.Basic.CovariantDeriv` | Proved (0 sorry) | 4.2s | `covDerivVector`/`Covector`/`Tensor02`/`Tensor20`/`Tensor13`/`Tensor04`, `divTensor02` |
+| `PseudoRiemannian.Basic.Riemann` | Proved (0 sorry) | 20s | `riemann`, `riemannLower`, `riemannUpper`, antisymmetries, pair symmetry (C²) |
+| `PseudoRiemannian.Basic.CurvatureDefs` | Proved (0 sorry) | — | `ricci`, `scalarCurvature`, `einstein`, `weyl`, `kretschmann` |
+
