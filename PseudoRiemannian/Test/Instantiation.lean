@@ -638,7 +638,41 @@ example : ∃ x ∈ (flrwLapseMetric Real.exp (fun _ => 2) 0 Real.contDiff_exp c
 
 end WP2Variations
 
+section WP3Matter
+
+/-- WP3 instantiation: homogeneous scalar field `φ(t) = t` with `V(φ) = 0` on flat FLRW with
+lapse `N(t) = 1` has Lagrangian density equal to pressure `1/2`. -/
+example : ∃ x ∈ (flrwLapseMetric (fun _ => 1) (fun _ => 1) 0 contDiff_const contDiff_const).domain,
+    x 0 = 0 ∧
+    (flrwLapseMetric (fun _ => 1) (fun _ => 1) 0 contDiff_const contDiff_const).toMetricField.scalarLagrangian
+      (fun y => y 0) (fun _ => 0) x = (1 / 2 : ℝ) := by
+  obtain ⟨x, hx, h0⟩ := flrwLapse_exists_point (a := fun _ => (1 : ℝ)) (N := fun _ => (1 : ℝ))
+    (k := 0) (t := 0) (ha := contDiff_const) (hN := contDiff_const) zero_lt_one one_ne_zero
+  refine ⟨x, hx, h0, ?_⟩
+  rw [(flrwLapseMetric (fun _ => 1) (fun _ => 1) 0 contDiff_const contDiff_const).homogeneousScalar_lagrangian_eq_pressure
+    (f := fun t : ℝ => t) hx differentiableAt_id]
+  have hN : (flrwLapseMetric (fun _ => 1) (fun _ => 1) 0 contDiff_const contDiff_const).N x = 1 := rfl
+  rw [hN, deriv_id'']
+  norm_num
+
+/-- WP3 instantiation: two-component dust + radiation `FluidComponent` list is non-empty and
+satisfies `multiFluidStress_eq_perfectFluidStress`. -/
+example : ∃ x ∈ (flrw Real.exp 0 Real.contDiff_exp).domain,
+    (flrw Real.exp 0 Real.contDiff_exp).multiFluidStress
+      [⟨fun _ => 1, fun _ => 0⟩, ⟨fun _ => 3, fun _ => 1⟩]
+      (fun _ => Fin.cases 1 (fun _ => 0)) 0 0 x =
+    (flrw Real.exp 0 Real.contDiff_exp).perfectFluidStress
+      (fun _ => 4) (fun _ => 1) (fun _ => Fin.cases 1 (fun _ => 0)) 0 0 x := by
+  obtain ⟨x, hx, _⟩ := flrw_exists_point_of_ne_zero (k := 0) Real.contDiff_exp (Real.exp_ne_zero 0)
+  refine ⟨x, hx, ?_⟩
+  rw [MetricField.multiFluidStress_eq_perfectFluidStress]
+  simp [MetricField.perfectFluidStress]
+  norm_num
+
+end WP3Matter
+
 end PseudoRiemannian.Test
+
 
 
 

@@ -212,6 +212,18 @@ def main():
     L_BI = -2 * (a1p * a2p * a3 + a2p * a3p * a1 + a3p * a1p * a2) / N
     check_eq("BianchiI dL/dN = (2 V / N^2) G_00", sp.diff(L_BI, N), 2 * V_BI / N ** 2 * G_BIN[0, 0])
 
+    print("10. WP3 Standard Matter on FLRW(N):")
+    check_eq(
+        "FLRW(N) G_11/g_11",
+        G_FN[1, 1] / g_FLRW_N[1, 1],
+        -(2 * app / (N ** 2 * a) - 2 * ap * Np / (N ** 3 * a) + ap ** 2 / (N ** 2 * a ** 2) + k / a ** 2),
+    )
+    phi = sp.Function("phi")(t)
+    phip = sp.diff(phi, t)
+    sqrt_g_FN = N * a ** 3 * r ** 2 * sp.sin(th) / sp.sqrt(1 - k * r ** 2)
+    box_phi_FN = sp.diff(sqrt_g_FN * (-1 / N ** 2) * phip, t) / sqrt_g_FN
+    check_eq("FLRW(N) Box phi = -d/dt(a^3 phi'/N) / (N a^3)", box_phi_FN, -sp.diff(a ** 3 * phip / N, t) / (N * a ** 3))
+
     print("\nALL SYMPY CROSS-CHECKS PASSED!")
 
 
