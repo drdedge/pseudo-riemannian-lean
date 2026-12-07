@@ -768,7 +768,38 @@ example : ∃ x ∈ (flrwLapseMetric Real.exp (fun _ => 1) 0 Real.contDiff_exp c
 
 end WP7ScalarTensor
 
+section WP8DiffeoSlicing
+
+/-- WP8 instantiation: pulling back `deSitter H` by the scaling diffeomorphism `Φ x = 2 • x`
+preserves `scalarCurvature = 12 H^2` by `MetricField.pullback_scalarCurvature`. -/
+example (H : ℝ) (x : Fin 4 → ℝ) :
+    have hJ : ∀ y ∈ (Set.univ : Set (Fin 4 → ℝ)),
+        (jacobian (fun z : Fin 4 → ℝ => (2 : ℝ) • z) y).det ≠ 0 := by
+      intro y _
+      have hmat : jacobian (fun z : Fin 4 → ℝ => (2 : ℝ) • z) y =
+          Matrix.diagonal (fun _ : Fin 4 => (2 : ℝ)) := by
+        ext α μ
+        unfold jacobian
+        have hd : HasDerivAt (fun s : ℝ => (2 : ℝ) * s) 2 (y α) := by
+          simpa using (hasDerivAt_id (y α)).const_mul (2 : ℝ)
+        rw [Matrix.diagonal_apply]
+        simpa [Pi.smul_apply, smul_eq_mul] using
+          partialDeriv_comp_coord (φ := fun s : ℝ => (2 : ℝ) * s) μ α hd.differentiableAt
+      rw [hmat, Matrix.det_diagonal, Fin.prod_univ_four]
+      norm_num
+    ((deSitter H).pullback (fun z : Fin 4 → ℝ => (2 : ℝ) • z) Set.univ isOpen_univ
+      (fun _ _ => Set.mem_univ _) hJ).scalarCurvature x = 12 * H ^ 2 := by
+  intro hJ
+  have hΦ : ContDiffOn ℝ 3 (fun z : Fin 4 → ℝ => (2 : ℝ) • z) Set.univ :=
+    (contDiff_id.const_smul (2 : ℝ)).contDiffOn
+  rw [(deSitter H).pullback_scalarCurvature (fun z : Fin 4 → ℝ => (2 : ℝ) • z) Set.univ
+        isOpen_univ (fun _ _ => Set.mem_univ _) hJ (Set.mem_univ x) (deSitter_isSmooth H 2) hΦ,
+      deSitter_scalarCurvature]
+
+end WP8DiffeoSlicing
+
 end PseudoRiemannian.Test
+
 
 
 
