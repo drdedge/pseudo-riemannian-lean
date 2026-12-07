@@ -705,7 +705,43 @@ example (H : ℝ) (x : Fin 4 → ℝ) :
 
 end WP5Raychaudhuri
 
+section WP6GaussBonnet
+
+/-- WP6 instantiation: flat FLRW with `a(t) = exp(t)` has `gaussBonnetDensity = 24`. -/
+example : ∃ x ∈ (flrw Real.exp 0 Real.contDiff_exp).domain,
+    (flrw Real.exp 0 Real.contDiff_exp).gaussBonnetDensity x = 24 := by
+  obtain ⟨x, hx, _⟩ := flrw_exists_point_of_ne_zero (k := 0) Real.contDiff_exp (Real.exp_ne_zero 0)
+  refine ⟨x, hx, ?_⟩
+  rw [flrw_gaussBonnetDensity hx]
+  have h1 : deriv Real.exp (x 0) = Real.exp (x 0) := congrFun Real.deriv_exp (x 0)
+  have h2 : iteratedDeriv 2 Real.exp (x 0) = Real.exp (x 0) := by
+    rw [iteratedDeriv_succ, iteratedDeriv_one, Real.deriv_exp, Real.deriv_exp]
+  rw [h1, h2]
+  have hexp : Real.exp (x 0) ≠ 0 := Real.exp_ne_zero _
+  field_simp [hexp]
+  ring
+
+/-- WP6 instantiation: `deSitterGaussianNormal H` satisfies `myers_expansion_shear_split_hamiltonian`. -/
+example (H : ℝ) (x : Fin 4 → ℝ) :
+    (Matrix.of fun i j : Fin 3 => (deSitterGaussianNormal H).extCurvMixed i j x).det -
+        ∑ i : Fin 3, ∑ j : Fin 3,
+          ((deSitterGaussianNormal H).sliceMetric (x 0)).einstein i j (Fin.tail x) *
+            (∑ l : Fin 3, (deSitterGaussianNormal H).hInv x i l *
+              (deSitterGaussianNormal H).extCurvMixed j l x) =
+      (deSitterGaussianNormal H).hubbleParam x *
+          ((deSitterGaussianNormal H).toMetricField.einstein 0 0 x -
+            2 * ((deSitterGaussianNormal H).hubbleParam x) ^ 2) +
+        (Matrix.of fun i j : Fin 3 => (deSitterGaussianNormal H).shearMixed i j x).det -
+        ∑ i : Fin 3, ∑ j : Fin 3,
+          (deSitterGaussianNormal H).traceFreeSliceRicci i j x *
+            (deSitterGaussianNormal H).shearUpper i j x :=
+  (deSitterGaussianNormal H).myers_expansion_shear_split_hamiltonian
+    (Set.mem_univ x) (deSitterGaussianNormal_isSmooth H 2)
+
+end WP6GaussBonnet
+
 end PseudoRiemannian.Test
+
 
 
 

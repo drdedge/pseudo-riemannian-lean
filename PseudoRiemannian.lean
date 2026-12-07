@@ -33,6 +33,8 @@ import PseudoRiemannian.Hypersurface.GeneralRaychaudhuri
 import PseudoRiemannian.Integral.VolumeDivergence
 import PseudoRiemannian.Integral.EinsteinHilbert
 import PseudoRiemannian.Integral.ChernGaussBonnet
+import PseudoRiemannian.Integral.ChernGaussBonnet.MyersCosmology
+import PseudoRiemannian.Solutions.GaussBonnetSolutions
 import PseudoRiemannian.Integral.ParamCalculus
 import PseudoRiemannian.Integral.PalatiniVariation
 import PseudoRiemannian.Integral.FirstVariation

@@ -292,6 +292,27 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.MetricField.general_raychaudhuri_box
 #print axioms PseudoRiemannian.GaussianNormalMetric.gaussianNormal_raychaudhuri_from_general
 
+-- WP6 Axiom Audit (Gauss-Bonnet on Standard Solutions, FLRW Myers, Expansion-Shear Split, Periodic Side-Flux)
+#print axioms PseudoRiemannian.flrw_gaussBonnetDensity
+#print axioms PseudoRiemannian.flrw_gaussBonnetDensity_eq_timeFn
+#print axioms PseudoRiemannian.bianchiI_gaussBonnetDensity
+#print axioms PseudoRiemannian.bianchiI_gaussBonnetDensity_eq_timeFn
+#print axioms PseudoRiemannian.ks_gaussBonnetDensity
+#print axioms PseudoRiemannian.ks_gaussBonnetDensity_eq_timeFn
+#print axioms PseudoRiemannian.schwarzschild_gaussBonnetDensity
+#print axioms PseudoRiemannian.schwarzschild_gaussBonnetDensity_eq_kretschmann
+#print axioms PseudoRiemannian.rn_gaussBonnetDensity
+#print axioms PseudoRiemannian.deSitter_gaussBonnetDensity_eq
+#print axioms PseudoRiemannian.antiDeSitter_gaussBonnetDensity_eq
+#print axioms PseudoRiemannian.GaussianNormalMetric.det_extCurvMixed_eq_expansion_shear
+#print axioms PseudoRiemannian.GaussianNormalMetric.myers_expansion_shear_split
+#print axioms PseudoRiemannian.GaussianNormalMetric.myers_expansion_shear_split_hamiltonian
+#print axioms PseudoRiemannian.flrw_myers_density
+#print axioms PseudoRiemannian.flrw_deriv_myers_eq_gaussBonnet
+#print axioms PseudoRiemannian.OrthonormalCoframe.integral_volDensity_gaussBonnet_box_periodic
+#print axioms PseudoRiemannian.OrthonormalCoframe.chernTransgression_eq_of_coframe_periodic
+
+
 
 
 

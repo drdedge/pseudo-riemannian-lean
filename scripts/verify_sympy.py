@@ -248,6 +248,23 @@ def main():
         A * B ** 2 * ((-(2 * Bpp / B + (1 + Bp ** 2) / B ** 2)) - (-(App / A + Bpp / B + Ap * Bp / (A * B)))),
     )
 
+    print("12. WP6 Gauss-Bonnet on Standard Solutions:")
+    # FLRW GB
+    _, _, _, _, _, _, GB_FLRW = compute_curvature([t, r, th, ph], g_FLRW)
+    check_eq("FLRW GB = 24 a'' (a'^2 + k) / a^3", GB_FLRW, 24 * app * (ap ** 2 + k) / a ** 3)
+    check_eq("FLRW d/dt(8 a' (a'^2 + 3k)) = a^3 * GB", sp.diff(8 * ap * (ap ** 2 + 3 * k), t), a ** 3 * GB_FLRW)
+    # Bianchi I GB
+    g_BI = sp.diag(-1, a1 ** 2, a2 ** 2, a3 ** 2)
+    a1pp, a2pp, a3pp = sp.diff(a1, t, 2), sp.diff(a2, t, 2), sp.diff(a3, t, 2)
+    _, _, _, _, _, _, GB_BI = compute_curvature([t, x, y, z], g_BI)
+    check_eq("Bianchi I GB", GB_BI, 8 * (a1pp * a2p * a3p + a1p * a2pp * a3p + a1p * a2p * a3pp) / (a1 * a2 * a3))
+    # Kantowski-Sachs GB
+    _, _, _, _, _, _, GB_KS = compute_curvature([t, r, th, ph], g_KS)
+    check_eq("KS GB", GB_KS, 8 * (App * (Bp ** 2 + 1) + 2 * Ap * Bp * Bpp) / (A * B ** 2))
+    # Reissner-Nordstrom GB
+    _, _, _, _, _, _, GB_RN = compute_curvature([t, r, th, ph], g_RN)
+    check_eq("RN GB", GB_RN, 8 * (6 * M ** 2 * r ** 2 - 12 * M * Q ** 2 * r + 5 * Q ** 4) / r ** 8)
+
     print("\nALL SYMPY CROSS-CHECKS PASSED!")
 
 
