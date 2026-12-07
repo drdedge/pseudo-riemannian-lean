@@ -371,6 +371,20 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.bianchiIX_closed_flrw_einstein_00
 #print axioms PseudoRiemannian.bianchiIX_exists_point
 
+-- WP10 Axiom Audit (Whole Histories: Bang-to-Crunch ODE, Change of Variables, Endpoint Limits)
+#print axioms PseudoRiemannian.Analysis.intervalIntegrable_div_sqrt_of_simple_zeros
+#print axioms PseudoRiemannian.Analysis.exists_bang_to_crunch_solution
+#print axioms PseudoRiemannian.Analysis.exists_bang_to_crunch_solution_of_simple_zeros
+#print axioms PseudoRiemannian.Analysis.bang_to_crunch_integral_change_of_vars
+#print axioms PseudoRiemannian.Analysis.flrw_a2adot_sq_eq
+#print axioms PseudoRiemannian.Analysis.dust_radiation_a2adot_tendsto_zero
+#print axioms PseudoRiemannian.Analysis.freeScalar_momentum_const
+#print axioms PseudoRiemannian.Analysis.kinetic_scalar_a2adot_sq_tendsto
+#print axioms PseudoRiemannian.Analysis.kinetic_scalar_abs_a2adot_tendsto
+#print axioms PseudoRiemannian.Analysis.kinetic_scalar_a2adot_tendsto_pos
+#print axioms PseudoRiemannian.Analysis.kinetic_scalar_a2adot_tendsto_neg
+
+
 
 
 
