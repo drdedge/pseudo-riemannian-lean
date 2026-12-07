@@ -576,6 +576,69 @@ example : ∃ x ∈ (bianchiILapseMetric (fun _ => 1) (fun _ => 1) (fun _ => 1) 
 
 end WP1Lapse
 
+section WP2Variations
+
+/-- WP2 non-vacuity: concrete one-parameter family of 4D Lorentzian lapse metrics
+`ds² = -(1 + λ² + 1) dt² + exp(2 (1 + λ) t) δ_{ij} dx^i dx^j` on `Set.univ`. -/
+noncomputable def deSitterLapseFamily : LapseFamily 3 (-1) where
+  hs := by norm_num
+  domain := Set.univ
+  isOpen_domain := isOpen_univ
+  N := fun lam _ => 1 + lam ^ 2
+  N_pos := fun lam _ _ => by positivity
+  h := fun lam x => Matrix.diagonal (fun _ : Fin 3 => Real.exp (2 * (1 + lam) * x 0))
+  h_symm := fun _ _ _ => Matrix.isSymm_diagonal _
+  h_det_ne_zero := fun lam x _ => by
+    rw [Matrix.det_diagonal]
+    exact Finset.prod_ne_zero_iff.mpr fun _ _ => Real.exp_ne_zero _
+
+/-- WP2 instantiation: `deSitterLapseFamily` has non-empty domain and satisfies `york_split_4d`. -/
+example (x : Fin 4 → ℝ) :
+    ∑ i : Fin 3, ∑ j : Fin 3,
+        deSitterLapseFamily.canonicalMomentum i j x * deSitterLapseFamily.deltaH i j x =
+      deSitterLapseFamily.sliceVolDensity 0 x *
+          ∑ i : Fin 3, ∑ j : Fin 3,
+            deSitterLapseFamily.traceFreeExtCurv i j x * deSitterLapseFamily.deltaHConf i j x -
+        (4 / 3 : ℝ) * (deSitterLapseFamily.atParam 0).meanCurv x *
+          deSitterLapseFamily.deltaSliceVolDensity x := by
+  have hsmooth : deSitterLapseFamily.toMetricFamily.IsSmooth 1 := by
+    intro μ ν
+    refine Fin.cases ?_ (fun i => ?_) μ <;> refine Fin.cases ?_ (fun j => ?_) ν
+    · have h00 : ContDiffOn ℝ 1
+          (fun p : ℝ × (Fin 4 → ℝ) => (-1 : ℝ) * (1 + p.1 ^ 2) ^ 2)
+          (Set.univ ×ˢ deSitterLapseFamily.toMetricFamily.domain) :=
+        contDiffOn_const.mul ((contDiffOn_const.add (contDiffOn_fst.pow 2)).pow 2)
+      exact h00.congr fun p _ => by
+        simp [deSitterLapseFamily, LapseFamily.toMetricFamily, LapseFamily.atParam]
+    · exact (contDiffOn_const (c := (0 : ℝ))).congr fun p _ => by
+        simp [deSitterLapseFamily, LapseFamily.toMetricFamily, LapseFamily.atParam]
+    · exact (contDiffOn_const (c := (0 : ℝ))).congr fun p _ => by
+        simp [deSitterLapseFamily, LapseFamily.toMetricFamily, LapseFamily.atParam]
+    · by_cases hij : i = j
+      · subst hij
+        have hproj : ContDiff ℝ 1 (fun p : ℝ × (Fin 4 → ℝ) => p.2 0) :=
+          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) (0 : Fin 4)).contDiff.comp contDiff_snd
+        have hexp : ContDiff ℝ 1 (fun p : ℝ × (Fin 4 → ℝ) => Real.exp (2 * (1 + p.1) * p.2 0)) :=
+          ((contDiff_const.mul (contDiff_const.add contDiff_fst)).mul hproj).exp
+        exact hexp.contDiffOn.congr fun p _ => by
+          simp [deSitterLapseFamily, LapseFamily.toMetricFamily, LapseFamily.atParam]
+      · exact (contDiffOn_const (c := (0 : ℝ))).congr fun p _ => by
+          simp [deSitterLapseFamily, LapseFamily.toMetricFamily, LapseFamily.atParam, hij]
+  exact deSitterLapseFamily.york_split_4d (Set.mem_univ x) hsmooth
+
+/-- WP2 instantiation: `deriv_flrwReducedLagrangian_N_eq_hamiltonian` on `a(t) = exp(t), N(t) = 2`. -/
+example : ∃ x ∈ (flrwLapseMetric Real.exp (fun _ => 2) 0 Real.contDiff_exp contDiff_const).domain,
+    x 0 = 0 ∧
+    deriv (fun n => flrwReducedLagrangian 0 (Real.exp 0) (deriv Real.exp 0) n) 2 =
+      (2 * Real.exp 0 ^ 3 / (2 : ℝ) ^ 2) *
+        (flrwLapseMetric Real.exp (fun _ => 2) 0 Real.contDiff_exp contDiff_const).toMetricField.einstein 0 0 x := by
+  obtain ⟨x, hx, h0⟩ := flrwLapse_exists_point (a := Real.exp) (N := fun _ => (2 : ℝ)) (k := 0)
+    (ha := Real.contDiff_exp) (hN := contDiff_const) (by norm_num : (0 : ℝ) < 2) (Real.exp_ne_zero 0)
+  exact ⟨x, hx, h0, deriv_flrwReducedLagrangian_N_eq_hamiltonian hx h0⟩
+
+end WP2Variations
+
 end PseudoRiemannian.Test
+
 
 

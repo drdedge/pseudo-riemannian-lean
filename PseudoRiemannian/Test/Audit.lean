@@ -211,4 +211,30 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.bianchiILapse_density_identity
 #print axioms PseudoRiemannian.bianchiILapse_einstein_00
 
+-- WP2 Axiom Audit (First Variations, Palatini, GHY, York Split, Minisuperspace)
+#print axioms PseudoRiemannian.MetricFamily.deltaInv_eq
+#print axioms PseudoRiemannian.MetricFamily.deltaVolDensity_eq
+#print axioms PseudoRiemannian.MetricFamily.palatini_identity
+#print axioms PseudoRiemannian.MetricFamily.sum_inv_mul_deltaRicci_eq_div_palatiniVec
+#print axioms PseudoRiemannian.MetricFamily.firstVariation_ehDensity
+#print axioms PseudoRiemannian.MetricFamily.firstVariation_ehBox
+#print axioms PseudoRiemannian.LapseFamily.lapse_palatiniFace_eq
+#print axioms PseudoRiemannian.LapseFamily.lapse_palatiniFace_lorentzian
+#print axioms PseudoRiemannian.LapseFamily.eh_add_ghy_faceVariation_lorentzian
+#print axioms PseudoRiemannian.LapseFamily.york_split
+#print axioms PseudoRiemannian.LapseFamily.york_split_4d
+#print axioms PseudoRiemannian.LapseFamily.eh_add_yorkGHY_faceVariation
+#print axioms PseudoRiemannian.LapseFamily.eh_add_yorkGHY_faceVariation_4d
+#print axioms PseudoRiemannian.LapseFamily.eh_add_weightedGHY_faceVariation_lorentzian
+#print axioms PseudoRiemannian.flrw_ghy_eq_boundaryTerm
+#print axioms PseudoRiemannian.flrw_ghy_unitLapse_half
+#print axioms PseudoRiemannian.flrw_eh_plus_ghy_interval
+#print axioms PseudoRiemannian.ks_ghy_eq_boundaryTerm
+#print axioms PseudoRiemannian.ks_ghy_unitLapse_diff
+#print axioms PseudoRiemannian.ks_eh_plus_ghy_interval
+#print axioms PseudoRiemannian.deriv_flrwReducedLagrangian_N_eq_hamiltonian
+#print axioms PseudoRiemannian.deriv_ksReducedLagrangian_N_eq_hamiltonian
+#print axioms PseudoRiemannian.deriv_bianchiIReducedLagrangian_N_eq_hamiltonian
+
+
 

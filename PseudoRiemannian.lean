@@ -31,6 +31,10 @@ import PseudoRiemannian.Hypersurface.LapseCosmology
 import PseudoRiemannian.Integral.VolumeDivergence
 import PseudoRiemannian.Integral.EinsteinHilbert
 import PseudoRiemannian.Integral.ChernGaussBonnet
+import PseudoRiemannian.Integral.ParamCalculus
+import PseudoRiemannian.Integral.PalatiniVariation
+import PseudoRiemannian.Integral.FirstVariation
+import PseudoRiemannian.Integral.Minisuperspace
 
 /-!
 # PseudoRiemannian
