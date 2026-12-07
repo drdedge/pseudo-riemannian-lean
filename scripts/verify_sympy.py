@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""
+Independent SymPy cross-check of all Phase 2 exact solutions and Phase 5
+4D Chern-Gauss-Bonnet / Myers boundary term formulas against MTW / Wald conventions.
+
+Conventions (matching PseudoRiemannian Lean 4 library):
+  Gamma^rho_{mu nu} = 1/2 g^{rho sigma} (d_mu g_{nu sigma} + d_nu g_{mu sigma} - d_sigma g_{mu nu})
+  R^rho_{sigma mu nu} = d_mu Gamma^rho_{nu sigma} - d_nu Gamma^rho_{mu sigma}
+                        + Gamma^rho_{mu lam} Gamma^lam_{nu sigma}
+                        - Gamma^rho_{nu lam} Gamma^lam_{mu sigma}
+  R_{sigma nu} = R^rho_{sigma rho nu}
+  R = g^{sigma nu} R_{sigma nu}
+  G_{mu nu} = R_{mu nu} - 1/2 R g_{mu nu}
+  K = R^{alpha beta mu nu} R_{alpha beta mu nu}
+  G_GB = K - 4 R_{mu nu} R^{mu nu} + R^2
+"""
+
+import sympy as sp
+
+
+def compute_curvature(coords, g):
+    n = len(coords)
+    g_inv = g.inv()
+
+    # Christoffel symbols Gamma[rho][mu][nu]
+    Gamma = [[[sp.Integer(0) for _ in range(n)] for _ in range(n)] for _ in range(n)]
+    for rho in range(n):
+        for mu in range(n):
+            for nu in range(n):
+                val = sp.Integer(0)
+                for sig in range(n):
+                    if g_inv[rho, sig] != 0:
+                        val += g_inv[rho, sig] * (
+                            sp.diff(g[nu, sig], coords[mu])
+                            + sp.diff(g[mu, sig], coords[nu])
+                            - sp.diff(g[mu, nu], coords[sig])
+                        )
+                Gamma[rho][mu][nu] = sp.simplify(sp.Rational(1, 2) * val)
+
+    # Riemann R^rho_{sigma mu nu}
+    Riem = [[[[sp.Integer(0) for _ in range(n)] for _ in range(n)] for _ in range(n)] for _ in range(n)]
+    for rho in range(n):
+        for sig in range(n):
+            for mu in range(n):
+                for nu in range(n):
+                    val = sp.diff(Gamma[rho][nu][sig], coords[mu]) - sp.diff(Gamma[rho][mu][sig], coords[nu])
+                    for lam in range(n):
+                        val += Gamma[rho][mu][lam] * Gamma[lam][nu][sig] - Gamma[rho][nu][lam] * Gamma[lam][mu][sig]
+                    Riem[rho][sig][mu][nu] = sp.simplify(val)
+
+    # Ricci R_{sig nu} = sum_rho R^rho_{sig rho nu}
+    Ric = sp.zeros(n, n)
+    for sig in range(n):
+        for nu in range(n):
+            Ric[sig, nu] = sp.simplify(sum(Riem[rho][sig][rho][nu] for rho in range(n)))
+
+    # Scalar curvature
+    R_scalar = sp.simplify(sum(g_inv[i, j] * Ric[i, j] for i in range(n) for j in range(n)))
+
+    # Einstein tensor
+    G = sp.simplify(Ric - sp.Rational(1, 2) * R_scalar * g)
+
+    # Kretschmann K (using diagonal shortcut when g is diagonal, else full)
+    is_diag = all(g[i, j] == 0 for i in range(n) for j in range(n) if i != j)
+    if is_diag:
+        K = sp.simplify(
+            sum(
+                g[rho, rho] * g_inv[sig, sig] * g_inv[mu, mu] * g_inv[nu, nu] * Riem[rho][sig][mu][nu] ** 2
+                for rho in range(n)
+                for sig in range(n)
+                for mu in range(n)
+                for nu in range(n)
+                if Riem[rho][sig][mu][nu] != 0
+            )
+        )
+        RicSq = sp.simplify(sum(g_inv[i, i] ** 2 * Ric[i, i] ** 2 for i in range(n)))
+    else:
+        raise NotImplementedError("Non-diagonal Kretschmann not needed here")
+
+    GB = sp.simplify(K - 4 * RicSq + R_scalar ** 2)
+    return Gamma, Riem, Ric, R_scalar, G, K, GB
+
+
+def check_eq(label, actual, expected):
+    diff = sp.simplify(actual - expected)
+    ok = (diff == sp.zeros(*diff.shape)) if isinstance(diff, sp.MatrixBase) else (diff == 0)
+    assert ok, f"MISMATCH in {label}: got {actual}, expected {expected}, diff={diff}"
+    print(f"  [OK] {label}")
+
+
+def main():
+    t, r, th, ph, x, y, z = sp.symbols("t r theta phi x y z", real=True)
+    M, Q, H, L, k = sp.symbols("M Q H L k", real=True)
+
+    print("1. de Sitter (flat slicing):")
+    g_dS = sp.diag(-1, sp.exp(2 * H * t), sp.exp(2 * H * t), sp.exp(2 * H * t))
+    _, _, Ric, R, G, K, GB = compute_curvature([t, x, y, z], g_dS)
+    check_eq("dS Ric = 3 H^2 g", Ric, 3 * H ** 2 * g_dS)
+    check_eq("dS R = 12 H^2", R, 12 * H ** 2)
+    check_eq("dS G + 3 H^2 g = 0", G + 3 * H ** 2 * g_dS, sp.zeros(4, 4))
+    check_eq("dS K = 24 H^4", K, 24 * H ** 4)
+    check_eq("dS GB = 24 H^4", GB, 24 * H ** 4)
+    # Check Lorentzian Myers boundary term: 8 sqrt|h| (det K - Ghat_{ab} K^{ab}) = 8 e^{3Ht} H^3
+    myers_dS = 8 * sp.exp(3 * H * t) * (H ** 3 - 0)
+    check_eq("dS d/dt(myers) = sqrt|g| * GB", sp.diff(myers_dS, t), sp.exp(3 * H * t) * GB)
+
+    print("2. anti-de Sitter (Poincare patch):")
+    g_AdS = sp.diag(-(L / z) ** 2, (L / z) ** 2, (L / z) ** 2, (L / z) ** 2)
+    _, _, Ric, R, G, K, _ = compute_curvature([t, x, y, z], g_AdS)
+    check_eq("AdS Ric = -3/L^2 g", Ric, -(3 / L ** 2) * g_AdS)
+    check_eq("AdS R = -12/L^2", R, -12 / L ** 2)
+    check_eq("AdS G - 3/L^2 g = 0", G - (3 / L ** 2) * g_AdS, sp.zeros(4, 4))
+    check_eq("AdS K = 24/L^4", K, 24 / L ** 4)
+
+    print("3. FLRW (curvature k):")
+    a = sp.Function("a")(t)
+    ap, app = sp.diff(a, t), sp.diff(a, t, 2)
+    g_FLRW = sp.diag(-1, a ** 2 / (1 - k * r ** 2), a ** 2 * r ** 2, a ** 2 * r ** 2 * sp.sin(th) ** 2)
+    _, _, Ric, R, G, K, _ = compute_curvature([t, r, th, ph], g_FLRW)
+    check_eq("FLRW R_00", Ric[0, 0], -3 * app / a)
+    check_eq("FLRW R", R, 6 * (app / a + ap ** 2 / a ** 2 + k / a ** 2))
+    check_eq("FLRW G_00", G[0, 0], 3 * (ap ** 2 + k) / a ** 2)
+    check_eq("FLRW G_11/g_11", G[1, 1] / g_FLRW[1, 1], -(2 * app / a + (ap ** 2 + k) / a ** 2))
+    check_eq("FLRW K", K, 12 * ((app / a) ** 2 + ((ap ** 2 + k) / a ** 2) ** 2))
+
+    print("4. Schwarzschild:")
+    f_S = 1 - 2 * M / r
+    g_S = sp.diag(-f_S, 1 / f_S, r ** 2, r ** 2 * sp.sin(th) ** 2)
+    _, _, Ric, R, G, K, GB = compute_curvature([t, r, th, ph], g_S)
+    check_eq("Schwarzschild Ric = 0", Ric, sp.zeros(4, 4))
+    check_eq("Schwarzschild R = 0", R, 0)
+    check_eq("Schwarzschild G = 0", G, sp.zeros(4, 4))
+    check_eq("Schwarzschild K = 48 M^2 / r^6", K, 48 * M ** 2 / r ** 6)
+    check_eq("Schwarzschild GB = 48 M^2 / r^6", GB, 48 * M ** 2 / r ** 6)
+
+    print("5. Reissner-Nordstrom:")
+    f_RN = 1 - 2 * M / r + Q ** 2 / r ** 2
+    g_RN = sp.diag(-f_RN, 1 / f_RN, r ** 2, r ** 2 * sp.sin(th) ** 2)
+    _, _, Ric, R, G, K, _ = compute_curvature([t, r, th, ph], g_RN)
+    check_eq("RN R_00 = f Q^2 / r^4", Ric[0, 0], f_RN * Q ** 2 / r ** 4)
+    check_eq("RN R_11 = -Q^2 / (f r^4)", Ric[1, 1], -Q ** 2 / (f_RN * r ** 4))
+    check_eq("RN R_22 = Q^2 / r^2", Ric[2, 2], Q ** 2 / r ** 2)
+    check_eq("RN R = 0", R, 0)
+    check_eq("RN G = Ric", G, Ric)
+    check_eq("RN K", K, 48 * M ** 2 / r ** 6 - 96 * M * Q ** 2 / r ** 7 + 56 * Q ** 4 / r ** 8)
+
+    print("6. Kasner (p1=-1/3, p2=2/3, p3=2/3):")
+    p1, p2, p3 = sp.Rational(-1, 3), sp.Rational(2, 3), sp.Rational(2, 3)
+    t_pos = sp.Symbol("t_pos", positive=True)
+    g_Kas = sp.diag(-1, t_pos ** (2 * p1), t_pos ** (2 * p2), t_pos ** (2 * p3))
+    _, _, Ric, R, G, K, _ = compute_curvature([t_pos, x, y, z], g_Kas)
+    check_eq("Kasner Ric = 0", Ric, sp.zeros(4, 4))
+    check_eq("Kasner G = 0", G, sp.zeros(4, 4))
+    check_eq("Kasner K = -16 p1 p2 p3 / t^4", K, -16 * p1 * p2 * p3 / t_pos ** 4)
+
+    print("7. Kantowski-Sachs:")
+    A = sp.Function("A")(t)
+    B = sp.Function("B")(t)
+    Ap, App = sp.diff(A, t), sp.diff(A, t, 2)
+    Bp, Bpp = sp.diff(B, t), sp.diff(B, t, 2)
+    g_KS = sp.diag(-1, A ** 2, B ** 2, B ** 2 * sp.sin(th) ** 2)
+    _, _, Ric, R, G, K, _ = compute_curvature([t, r, th, ph], g_KS)
+    check_eq("KS R", R, 2 * App / A + 4 * Bpp / B + 4 * Ap * Bp / (A * B) + 2 * (1 + Bp ** 2) / B ** 2)
+    check_eq("KS G_00", G[0, 0], 2 * Ap * Bp / (A * B) + (1 + Bp ** 2) / B ** 2)
+    check_eq(
+        "KS K",
+        K,
+        4 * ((App / A) ** 2 + 2 * (Bpp / B) ** 2 + 2 * (Ap * Bp / (A * B)) ** 2 + ((1 + Bp ** 2) / B ** 2) ** 2),
+    )
+
+    print("\nALL SYMPY CROSS-CHECKS PASSED!")
+
+
+if __name__ == "__main__":
+    main()

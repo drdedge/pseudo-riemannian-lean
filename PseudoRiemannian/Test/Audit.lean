@@ -1,4 +1,5 @@
 import PseudoRiemannian
+import PseudoRiemannian.Test.Instantiation
 
 /-!
 # Axiom Audit & Integration Tests (Phases 1–5)

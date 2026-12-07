@@ -1,0 +1,512 @@
+import PseudoRiemannian
+
+/-!
+# Non-Vacuity & End-to-End Instantiation Tests (Phases 2–5)
+
+This module proves that the main Phase 2–5 structures and theorems are inhabited on concrete
+physical examples and evaluate to the exact expected values:
+
+1. **Phase 2 (Exact-solution domains)**: explicit points inhabiting `schwarzschildExterior M`,
+   `schwarzschildInterior M`, `antiDeSitterDomain`, `kasnerDomain`, and `rnDomain M Q`.
+2. **Phase 3 (`OrthonormalCoframe` and `curvForm_eq_riemann`)**: explicit orthonormal coframe
+   `deSitterCoframe H` for 4D flat-sliced de Sitter spacetime, its positivity of determinant and
+   smoothness, and direct instantiation of `OrthonormalCoframe.curvForm_eq_riemann`.
+3. **Phase 4 (`GaussianNormalMetric`, `hamiltonian_constraint`, `raychaudhuri_equation`)**:
+   explicit Gaussian normal representation `deSitterGaussianNormal H`, identification with
+   `deSitter H`, computation of `extCurvMixed`, `meanCurv = 3 * H`, and direct instantiation of
+   `hamiltonian_constraint` (`G_{00} = 3 H²`) and `raychaudhuri_equation` (`∂_0 (3 H) = 0`).
+4. **Phase 5 (`IsAdaptedCoframe`, `myersTransgression_eq_myers_lorentzian`, Gauss–Bonnet check)**:
+   adapted coframe `deSitterAdaptedCoframe H`, instantiation of
+   `myersTransgression_eq_myers_lorentzian` yielding `8 exp(3 H t) H³`, computation of
+   `(deSitter H).gaussBonnetDensity x = 24 H⁴`, and verification of the exact time-derivative
+   relation `∂_0 (8 exp(3 H t) H³) = √|det g| · 𝒢`.
+-/
+
+namespace PseudoRiemannian.Test
+
+open scoped ContDiff Matrix
+
+/-! ## 1. Inhabited exact-solution domains -/
+
+section InhabitedDomains
+
+/-- Concrete point `(0, 3M, π/2, 0)` belonging to the Schwarzschild exterior region `r > 2M`
+for any `M > 0`. -/
+theorem mem_schwarzschildExterior {M : ℝ} (hM : 0 < M) :
+    (![0, 3 * M, Real.pi / 2, 0] : Fin 4 → ℝ) ∈ schwarzschildExterior M := by
+  refine ⟨?_, ?_, ?_⟩
+  · change 2 * M < 3 * M
+    linarith
+  · change 0 < 3 * M
+    linarith
+  · change Real.sin (Real.pi / 2) ≠ 0
+    rw [Real.sin_pi_div_two]
+    norm_num
+
+/-- Concrete point `(0, M, π/2, 0)` belonging to the Schwarzschild interior region `0 < r < 2M`
+for any `M > 0`. -/
+theorem mem_schwarzschildInterior {M : ℝ} (hM : 0 < M) :
+    (![0, M, Real.pi / 2, 0] : Fin 4 → ℝ) ∈ schwarzschildInterior M := by
+  refine ⟨?_, ?_, ?_⟩
+  · change 0 < M
+    exact hM
+  · change M < 2 * M
+    linarith
+  · change Real.sin (Real.pi / 2) ≠ 0
+    rw [Real.sin_pi_div_two]
+    norm_num
+
+/-- Concrete point `(0, 0, 0, 1)` belonging to the anti-de Sitter Poincaré-patch domain `z > 0`. -/
+theorem mem_antiDeSitterDomain :
+    (![0, 0, 0, 1] : Fin 4 → ℝ) ∈ antiDeSitterDomain := by
+  change (0 : ℝ) < 1
+  norm_num
+
+/-- Concrete point `(1, 0, 0, 0)` belonging to the Kasner coordinate domain `t > 0`. -/
+theorem mem_kasnerDomain :
+    (![1, 0, 0, 0] : Fin 4 → ℝ) ∈ kasnerDomain := by
+  change (0 : ℝ) < 1
+  norm_num
+
+/-- Concrete point `(0, 2|M| + 1, π/2, 0)` belonging to the Reissner–Nordström coordinate domain
+`rnDomain M Q` for arbitrary mass `M` and charge `Q`. -/
+theorem mem_rnDomain (M Q : ℝ) :
+    (![0, 2 * |M| + 1, Real.pi / 2, 0] : Fin 4 → ℝ) ∈ rnDomain M Q := by
+  have hr : 0 < 2 * |M| + 1 := by positivity
+  refine ⟨hr, ?_, ?_⟩
+  · change rnF M Q (2 * |M| + 1) ≠ 0
+    unfold rnF
+    have hM : 2 * M < 2 * |M| + 1 := by linarith [le_abs_self M]
+    have h1 : 2 * M / (2 * |M| + 1) < 1 := (div_lt_one hr).mpr hM
+    have h2 : 0 ≤ Q ^ 2 / (2 * |M| + 1) ^ 2 := by positivity
+    linarith
+  · change Real.sin (Real.pi / 2) ≠ 0
+    rw [Real.sin_pi_div_two]
+    norm_num
+
+end InhabitedDomains
+
+/-! ## 2. Phase 3 non-vacuity: `OrthonormalCoframe` and `curvForm_eq_riemann` -/
+
+section Phase3DeSitterCoframe
+
+/-- Explicit diagonal orthonormal coframe `e = diag(1, exp(H t), exp(H t), exp(H t))` for 4D
+flat-sliced de Sitter spacetime `deSitter H` in Lorentzian signature `s = -1`. -/
+noncomputable def deSitterCoframe (H : ℝ) : OrthonormalCoframe 3 (deSitter H) (-1) where
+  hs := by norm_num
+  coframe x := Matrix.diagonal ![1, Real.exp (H * x 0), Real.exp (H * x 0), Real.exp (H * x 0)]
+  det_ne_zero x _ := by
+    rw [Matrix.det_diagonal, Fin.prod_univ_four]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    positivity
+  metric_eq x _ μ ν := by
+    rw [deSitter, DiagonalMetric.toMetricField_val_apply, Fin.sum_univ_four]
+    have h1 : sigDiag 3 (-1) 1 = 1 := sigDiag_succ 3 (-1) 0
+    have h2 : sigDiag 3 (-1) 2 = 1 := sigDiag_succ 3 (-1) 1
+    have h3 : sigDiag 3 (-1) 3 = 1 := sigDiag_succ 3 (-1) 2
+    fin_cases μ <;> fin_cases ν <;>
+      simp [deSitterDiag, sigDiag_zero, h1, h2, h3] <;>
+      (rw [← Real.exp_add]; congr 1; ring)
+
+/-- The determinant of `deSitterCoframe H` equals `exp(3 H t)`. -/
+theorem deSitterCoframe_det (H : ℝ) (x : Fin 4 → ℝ) :
+    ((deSitterCoframe H).coframe x).det = Real.exp (3 * H * x 0) := by
+  change (Matrix.diagonal ![1, Real.exp (H * x 0), Real.exp (H * x 0), Real.exp (H * x 0)]).det = _
+  rw [Matrix.det_diagonal, Fin.prod_univ_four]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, one_mul]
+  rw [← Real.exp_add, ← Real.exp_add]
+  congr 1
+  ring
+
+/-- `deSitterCoframe H` is positively oriented everywhere: `0 < det(e(x))`. -/
+theorem deSitterCoframe_det_pos (H : ℝ) (x : Fin 4 → ℝ) :
+    0 < ((deSitterCoframe H).coframe x).det := by
+  rw [deSitterCoframe_det]
+  exact Real.exp_pos _
+
+/-- `deSitterCoframe H` is `C^k` for every smoothness order `k : WithTop ℕ∞`. -/
+theorem deSitterCoframe_isSmooth (H : ℝ) (k : WithTop ℕ∞) :
+    (deSitterCoframe H).IsSmooth k := by
+  have hexp : ContDiffOn ℝ k (fun x : Fin 4 → ℝ => Real.exp (H * x 0)) Set.univ :=
+    Real.contDiff_exp.contDiffOn.comp
+      (contDiffOn_const.mul (contDiff_apply ℝ (fun _ : Fin 4 => ℝ) 0).contDiffOn)
+      (fun _ _ => Set.mem_univ _)
+  intro a μ
+  fin_cases a <;> fin_cases μ <;>
+    simp only [deSitterCoframe, deSitter_domain, Matrix.diagonal_apply, Fin.isValue, ↓reduceIte]
+  all_goals first | exact contDiffOn_const | exact hexp
+
+/-- Phase 3 instantiation: Cartan's curvature 2-form of `deSitterCoframe H` equals the
+frame-transformed coordinate Riemann tensor of `deSitter H`. -/
+theorem deSitterCoframe_curvForm_eq_riemann (H : ℝ) (a b μ ν : Fin 4) (x : Fin 4 → ℝ) :
+    (deSitterCoframe H).curvForm a b μ ν x =
+      ∑ ρ : Fin 4, ∑ σ : Fin 4,
+        (deSitterCoframe H).coframe x a ρ * (deSitter H).riemann ρ σ μ ν x *
+          (deSitterCoframe H).frame x σ b :=
+  (deSitterCoframe H).curvForm_eq_riemann (Set.mem_univ x) (deSitterCoframe_isSmooth H 2) a b μ ν
+
+end Phase3DeSitterCoframe
+
+/-! ## 3. Phase 4 non-vacuity: `GaussianNormalMetric`, Hamiltonian constraint, Raychaudhuri -/
+
+section Phase4DeSitterGaussianNormal
+
+/-- 4D flat-sliced de Sitter spacetime packaged as a Lorentzian `GaussianNormalMetric 3 (-1)` on
+`Set.univ` with spatial slice metric `h_{ij}(x) = exp(2 H x_0) δ_{ij}`. -/
+noncomputable def deSitterGaussianNormal (H : ℝ) : GaussianNormalMetric 3 (-1) where
+  hs := by norm_num
+  domain := Set.univ
+  isOpen_domain := isOpen_univ
+  h x := Matrix.diagonal (fun _ : Fin 3 => Real.exp (2 * H * x 0))
+  h_symm _ _ := Matrix.isSymm_diagonal _
+  h_det_ne_zero x _ := by
+    rw [Matrix.det_diagonal, Fin.prod_univ_three]
+    positivity
+
+/-- The ambient metric tensor of `deSitterGaussianNormal H` coincides pointwise with `deSitter H`. -/
+theorem deSitterGaussianNormal_toMetricField_val (H : ℝ) (x : Fin 4 → ℝ) :
+    (deSitterGaussianNormal H).toMetricField.val x = (deSitter H).val x := by
+  ext μ ν
+  rw [deSitter, DiagonalMetric.toMetricField_val_apply]
+  refine Fin.cases ?_ (fun i => ?_) μ <;> refine Fin.cases ?_ (fun j => ?_) ν
+  · simp [deSitterDiag]
+  · simp [Ne.symm (Fin.succ_ne_zero j)]
+  · simp [Fin.succ_ne_zero i]
+  · simp [deSitterGaussianNormal, deSitterDiag, Matrix.diagonal_apply, Fin.succ_ne_zero i]
+
+/-- As a `MetricField 4`, `(deSitterGaussianNormal H).toMetricField` equals `deSitter H`. -/
+theorem deSitterGaussianNormal_toMetricField_eq (H : ℝ) :
+    (deSitterGaussianNormal H).toMetricField = deSitter H := by
+  have hval : (deSitterGaussianNormal H).toMetricField.val = (deSitter H).val :=
+    funext (deSitterGaussianNormal_toMetricField_val H)
+  have hdom : (deSitterGaussianNormal H).toMetricField.domain = (deSitter H).domain := rfl
+  rcases h1 : (deSitterGaussianNormal H).toMetricField with ⟨d1, o1, v1, s1, n1⟩
+  rcases h2 : deSitter H with ⟨d2, o2, v2, s2, n2⟩
+  rw [h1, h2] at hdom hval
+  subst hdom
+  subst hval
+  rfl
+
+/-- `(deSitterGaussianNormal H).toMetricField` is `C^k` for every `k : WithTop ℕ∞`. -/
+theorem deSitterGaussianNormal_isSmooth (H : ℝ) (k : WithTop ℕ∞) :
+    (deSitterGaussianNormal H).toMetricField.IsSmooth k := by
+  rw [deSitterGaussianNormal_toMetricField_eq]
+  exact deSitter_isSmooth H k
+
+/-- The inverse spatial metric of `deSitterGaussianNormal H` is `diag(exp(2 H t)⁻¹, …)`. -/
+theorem deSitterGaussianNormal_hInv (H : ℝ) (x : Fin 4 → ℝ) :
+    (deSitterGaussianNormal H).hInv x =
+      Matrix.diagonal (fun _ : Fin 3 => (Real.exp (2 * H * x 0))⁻¹) := by
+  unfold GaussianNormalMetric.hInv
+  refine Matrix.inv_eq_right_inv ?_
+  change Matrix.diagonal (fun _ : Fin 3 => Real.exp (2 * H * x 0)) *
+      Matrix.diagonal (fun _ : Fin 3 => (Real.exp (2 * H * x 0))⁻¹) = 1
+  rw [Matrix.diagonal_mul_diagonal]
+  ext i j
+  simp [Matrix.diagonal_apply, Matrix.one_apply]
+
+/-- The extrinsic curvature of `deSitterGaussianNormal H` is `K_{ij} = H exp(2 H t) δ_{ij}`. -/
+theorem deSitterGaussianNormal_extCurv (H : ℝ) (i j : Fin 3) (x : Fin 4 → ℝ) :
+    (deSitterGaussianNormal H).extCurv i j x =
+      if i = j then H * Real.exp (2 * H * x 0) else 0 := by
+  unfold GaussianNormalMetric.extCurv
+  by_cases hij : i = j
+  · subst hij
+    have hfun : (fun y : Fin 4 → ℝ => (deSitterGaussianNormal H).h y i i) =
+        fun y : Fin 4 → ℝ => Real.exp (2 * H * y 0) := by
+      ext y
+      simp [deSitterGaussianNormal]
+    have hderiv : HasDerivAt (fun s : ℝ => Real.exp (2 * H * s))
+        (2 * H * Real.exp (2 * H * x 0)) (x 0) := by
+      have h1 : HasDerivAt (fun s : ℝ => 2 * H * s) (2 * H) (x 0) := by
+        simpa [mul_one] using (hasDerivAt_id (x 0)).const_mul (2 * H)
+      convert h1.exp using 1
+      ring
+    rw [hfun, partialDeriv_comp_coord (φ := fun s => Real.exp (2 * H * s)) 0 0
+          hderiv.differentiableAt, hderiv.deriv]
+    simp
+    ring
+  · have hfun : (fun y : Fin 4 → ℝ => (deSitterGaussianNormal H).h y i j) = fun _ => (0 : ℝ) := by
+      ext y
+      simp [deSitterGaussianNormal, hij]
+    rw [hfun, partialDeriv_const]
+    simp [hij]
+
+/-- The mixed extrinsic curvature of `deSitterGaussianNormal H` is `K^i_j = H δ^i_j`. -/
+theorem deSitterGaussianNormal_extCurvMixed (H : ℝ) (i j : Fin 3) (x : Fin 4 → ℝ) :
+    (deSitterGaussianNormal H).extCurvMixed i j x = if i = j then H else 0 := by
+  unfold GaussianNormalMetric.extCurvMixed
+  rw [deSitterGaussianNormal_hInv]
+  simp_rw [deSitterGaussianNormal_extCurv]
+  rw [Finset.sum_eq_single i]
+  · by_cases hij : i = j
+    · subst hij
+      simp only [Matrix.diagonal_apply_eq, ↓reduceIte]
+      have hexp : Real.exp (2 * H * x 0) ≠ 0 := Real.exp_ne_zero _
+      field_simp [hexp]
+    · simp [hij]
+  · intro k _ hki
+    simp [Matrix.diagonal_apply_ne _ hki.symm]
+  · intro hi
+    exact absurd (Finset.mem_univ i) hi
+
+/-- The mean curvature (expansion) of `deSitterGaussianNormal H` is `K = 3 H`. -/
+theorem deSitterGaussianNormal_meanCurv (H : ℝ) (x : Fin 4 → ℝ) :
+    (deSitterGaussianNormal H).meanCurv x = 3 * H := by
+  unfold GaussianNormalMetric.meanCurv
+  simp only [deSitterGaussianNormal_extCurvMixed, ↓reduceIte]
+  rw [Fin.sum_univ_three]
+  ring
+
+/-- The squared norm of the extrinsic curvature of `deSitterGaussianNormal H` is `3 H²`. -/
+theorem deSitterGaussianNormal_extCurvNormSq (H : ℝ) (x : Fin 4 → ℝ) :
+    (deSitterGaussianNormal H).extCurvNormSq x = 3 * H ^ 2 := by
+  unfold GaussianNormalMetric.extCurvNormSq
+  simp_rw [deSitterGaussianNormal_extCurvMixed]
+  rw [Fin.sum_univ_three]
+  simp
+  ring
+
+/-- The mixed shear tensor of `deSitterGaussianNormal H` vanishes identically. -/
+theorem deSitterGaussianNormal_shearMixed (H : ℝ) (i j : Fin 3) (x : Fin 4 → ℝ) :
+    (deSitterGaussianNormal H).shearMixed i j x = 0 := by
+  rw [(deSitterGaussianNormal H).shearMixed_eq (Set.mem_univ x) i j,
+      deSitterGaussianNormal_extCurvMixed, deSitterGaussianNormal_meanCurv]
+  split_ifs <;> ring
+
+/-- The squared shear norm of `deSitterGaussianNormal H` vanishes identically. -/
+theorem deSitterGaussianNormal_shearNormSq (H : ℝ) (x : Fin 4 → ℝ) :
+    (deSitterGaussianNormal H).shearNormSq x = 0 := by
+  unfold GaussianNormalMetric.shearNormSq
+  simp [deSitterGaussianNormal_shearMixed]
+
+/-- Each constant-`t` slice of `deSitterGaussianNormal H` has vanishing Christoffel symbols. -/
+private theorem deSitterGaussianNormal_slice_christoffel (H t : ℝ) (i j k : Fin 3)
+    (y : Fin 3 → ℝ) :
+    ((deSitterGaussianNormal H).sliceMetric t).christoffel i j k y = 0 := by
+  have hlow : ∀ a b c : Fin 3,
+      ((deSitterGaussianNormal H).sliceMetric t).christoffelLower a b c y = 0 := by
+    intro a b c
+    unfold MetricField.christoffelLower
+    have hconst : ∀ p q : Fin 3,
+        (fun z : Fin 3 → ℝ => ((deSitterGaussianNormal H).sliceMetric t).val z p q) =
+          fun _ => if p = q then Real.exp (2 * H * t) else 0 := by
+      intro p q
+      ext z
+      simp [deSitterGaussianNormal, GaussianNormalMetric.sliceMetric, Matrix.diagonal_apply]
+    simp_rw [hconst, partialDeriv_const]
+    ring
+  unfold MetricField.christoffel
+  simp [hlow]
+
+/-- Each constant-`t` slice of `deSitterGaussianNormal H` has vanishing Riemann tensor. -/
+private theorem deSitterGaussianNormal_slice_riemann (H t : ℝ) (a b c d : Fin 3)
+    (y : Fin 3 → ℝ) :
+    ((deSitterGaussianNormal H).sliceMetric t).riemann a b c d y = 0 := by
+  unfold MetricField.riemann
+  have hchr : ∀ p q r : Fin 3,
+      ((deSitterGaussianNormal H).sliceMetric t).christoffel p q r = fun _ => 0 := fun p q r =>
+    funext (deSitterGaussianNormal_slice_christoffel H t p q r)
+  simp_rw [hchr, partialDeriv_const]
+  simp
+
+/-- Each constant-`t` slice of `deSitterGaussianNormal H` has vanishing Ricci tensor. -/
+private theorem deSitterGaussianNormal_slice_ricci (H t : ℝ) (i j : Fin 3) (y : Fin 3 → ℝ) :
+    ((deSitterGaussianNormal H).sliceMetric t).ricci i j y = 0 := by
+  unfold MetricField.ricci
+  simp [deSitterGaussianNormal_slice_riemann]
+
+/-- Each constant-`t` slice of `deSitterGaussianNormal H` has vanishing scalar curvature. -/
+theorem deSitterGaussianNormal_slice_scalarCurvature (H t : ℝ) (y : Fin 3 → ℝ) :
+    ((deSitterGaussianNormal H).sliceMetric t).scalarCurvature y = 0 := by
+  unfold MetricField.scalarCurvature
+  simp [deSitterGaussianNormal_slice_ricci]
+
+/-- Each constant-`t` slice of `deSitterGaussianNormal H` has vanishing Einstein tensor. -/
+theorem deSitterGaussianNormal_slice_einstein (H t : ℝ) (i j : Fin 3) (y : Fin 3 → ℝ) :
+    ((deSitterGaussianNormal H).sliceMetric t).einstein i j y = 0 := by
+  unfold MetricField.einstein
+  simp [deSitterGaussianNormal_slice_ricci, deSitterGaussianNormal_slice_scalarCurvature]
+
+/-- Phase 4 instantiation of `hamiltonian_constraint`: for `deSitterGaussianNormal H`,
+`G_{00} = 3 H²`. -/
+theorem deSitterGaussianNormal_hamiltonian_constraint (H : ℝ) (x : Fin 4 → ℝ) :
+    (deSitterGaussianNormal H).toMetricField.einstein 0 0 x = 3 * H ^ 2 := by
+  rw [(deSitterGaussianNormal H).hamiltonian_constraint (Set.mem_univ x)
+        (deSitterGaussianNormal_isSmooth H 2),
+      deSitterGaussianNormal_slice_scalarCurvature,
+      deSitterGaussianNormal_meanCurv,
+      deSitterGaussianNormal_extCurvNormSq]
+  ring
+
+/-- Phase 4 instantiation of `raychaudhuri_equation`: for `deSitterGaussianNormal H`,
+the expansion `θ = 3 H` satisfies `∂_0 θ = 0`. -/
+theorem deSitterGaussianNormal_raychaudhuri_equation (H : ℝ) (x : Fin 4 → ℝ) :
+    partialDeriv 0 (deSitterGaussianNormal H).expansion x = 0 := by
+  rw [(deSitterGaussianNormal H).raychaudhuri_equation (by decide : 1 ≤ 3)
+        (Set.mem_univ x) (deSitterGaussianNormal_isSmooth H 2)]
+  have hric : (deSitterGaussianNormal H).toMetricField.ricci 0 0 x = -3 * H ^ 2 := by
+    rw [deSitterGaussianNormal_toMetricField_eq, deSitter_ricci]
+    simp [deSitter, deSitterDiag, DiagonalMetric.toMetricField]
+  change -(deSitterGaussianNormal H).toMetricField.ricci 0 0 x -
+      (1 / (3 : ℝ)) * ((deSitterGaussianNormal H).meanCurv x) ^ 2 -
+      (deSitterGaussianNormal H).shearNormSq x = 0
+  rw [hric, deSitterGaussianNormal_meanCurv, deSitterGaussianNormal_shearNormSq]
+  ring
+
+end Phase4DeSitterGaussianNormal
+
+/-! ## 4. Phase 5 non-vacuity: `IsAdaptedCoframe`, Myers transgression, Gauss–Bonnet check -/
+
+section Phase5MyersAndGaussBonnet
+
+/-- Explicit adapted orthonormal coframe `e = diag(1, exp(H t), exp(H t), exp(H t))` for
+`(deSitterGaussianNormal H).toMetricField`. -/
+noncomputable def deSitterAdaptedCoframe (H : ℝ) :
+    OrthonormalCoframe 3 (deSitterGaussianNormal H).toMetricField (-1) where
+  hs := by norm_num
+  coframe x := Matrix.diagonal ![1, Real.exp (H * x 0), Real.exp (H * x 0), Real.exp (H * x 0)]
+  det_ne_zero x _ := by
+    rw [Matrix.det_diagonal, Fin.prod_univ_four]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    positivity
+  metric_eq x hx μ ν := by
+    rw [deSitterGaussianNormal_toMetricField_val]
+    exact (deSitterCoframe H).metric_eq x hx μ ν
+
+/-- `deSitterAdaptedCoframe H` is adapted to the Gaussian-normal foliation of
+`deSitterGaussianNormal H`. -/
+theorem deSitterAdaptedCoframe_isAdapted (H : ℝ) :
+    (deSitterGaussianNormal H).IsAdaptedCoframe (deSitterAdaptedCoframe H) := by
+  intro x _
+  refine ⟨?_, ?_, ?_⟩
+  · simp [deSitterAdaptedCoframe]
+  · intro i
+    simp [deSitterAdaptedCoframe, Ne.symm (Fin.succ_ne_zero i)]
+  · intro i
+    simp [deSitterAdaptedCoframe, Fin.succ_ne_zero i]
+
+/-- `deSitterAdaptedCoframe H` is positively oriented everywhere: `0 < det(e(x))`. -/
+theorem deSitterAdaptedCoframe_det_pos (H : ℝ) (x : Fin 4 → ℝ) :
+    0 < ((deSitterAdaptedCoframe H).coframe x).det :=
+  deSitterCoframe_det_pos H x
+
+/-- `deSitterAdaptedCoframe H` is `C^k` for every smoothness order `k : WithTop ℕ∞`. -/
+theorem deSitterAdaptedCoframe_isSmooth (H : ℝ) (k : WithTop ℕ∞) :
+    (deSitterAdaptedCoframe H).IsSmooth k :=
+  deSitterCoframe_isSmooth H k
+
+/-- Phase 5 instantiation of `myersTransgression_eq_myers_lorentzian`: for
+`deSitterGaussianNormal H` with `deSitterAdaptedCoframe H`, the Myers–Chern transgression
+density evaluates to `8 exp(3 H t) H³`. -/
+theorem deSitterGaussianNormal_myersTransgression (H : ℝ) (x : Fin 4 → ℝ) :
+    (deSitterGaussianNormal H).myersTransgression (deSitterAdaptedCoframe H) x =
+      8 * Real.exp (3 * H * x 0) * H ^ 3 := by
+  rw [(deSitterGaussianNormal H).myersTransgression_eq_myers_lorentzian
+        (deSitterAdaptedCoframe_isAdapted H) (Set.mem_univ x)
+        (deSitterAdaptedCoframe_isSmooth H 2) (deSitterAdaptedCoframe_det_pos H x)]
+  have hdet_h : ((deSitterGaussianNormal H).h x).det = (Real.exp (3 * H * x 0)) ^ 2 := by
+    simp only [deSitterGaussianNormal, Matrix.det_diagonal, Fin.prod_univ_three]
+    rw [← Real.exp_add, ← Real.exp_add, sq, ← Real.exp_add]
+    congr 1
+    ring
+  have hsqrt : Real.sqrt |((deSitterGaussianNormal H).h x).det| = Real.exp (3 * H * x 0) := by
+    rw [hdet_h, abs_of_pos (sq_pos_of_pos (Real.exp_pos _)),
+        Real.sqrt_sq (le_of_lt (Real.exp_pos _))]
+  have hdet_K : (Matrix.of fun i j : Fin 3 =>
+      (deSitterGaussianNormal H).extCurvMixed i j x).det = H ^ 3 := by
+    have hmat : (Matrix.of fun i j : Fin 3 =>
+        (deSitterGaussianNormal H).extCurvMixed i j x) = Matrix.diagonal (fun _ : Fin 3 => H) := by
+      ext i j
+      simp [deSitterGaussianNormal_extCurvMixed, Matrix.diagonal_apply]
+    rw [hmat, Matrix.det_diagonal, Fin.prod_univ_three]
+    ring
+  simp_rw [deSitterGaussianNormal_slice_einstein, zero_mul, Finset.sum_const_zero]
+  rw [hsqrt, hdet_K]
+  ring
+
+/-- The volume density of 4D de Sitter spacetime is `√|det g| = exp(3 H t)`. -/
+theorem deSitter_volDensity (H : ℝ) (x : Fin 4 → ℝ) :
+    (deSitter H).volDensity x = Real.exp (3 * H * x 0) := by
+  rw [← (deSitterCoframe H).det_eq_volDensity (Set.mem_univ x) (deSitterCoframe_det_pos H x),
+      deSitterCoframe_det]
+
+/-- The 4D Gauss–Bonnet scalar density of de Sitter spacetime is `𝒢 = 24 H⁴`. -/
+theorem deSitter_gaussBonnetDensity (H : ℝ) (x : Fin 4 → ℝ) :
+    (deSitter H).gaussBonnetDensity x = 24 * H ^ 4 := by
+  unfold MetricField.gaussBonnetDensity
+  rw [deSitter_kretschmann, deSitter_scalarCurvature]
+  have hric2 : ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4,
+      (deSitter H).inv x μ α * (deSitter H).inv x ν β *
+        (deSitter H).ricci μ ν x * (deSitter H).ricci α β x = 36 * H ^ 4 := by
+    simp_rw [deSitter_ricci]
+    have hfactor : ∀ μ ν α β : Fin 4,
+        (deSitter H).inv x μ α * (deSitter H).inv x ν β *
+          (3 * H ^ 2 * (deSitter H).val x μ ν) * (3 * H ^ 2 * (deSitter H).val x α β) =
+        (9 * H ^ 4) * (((deSitter H).inv x μ α * (deSitter H).val x α β) *
+          ((deSitter H).inv x ν β * (deSitter H).val x μ ν)) := fun _ _ _ _ => by ring
+    simp_rw [hfactor, ← Finset.mul_sum]
+    have htr : ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4,
+        ((deSitter H).inv x μ α * (deSitter H).val x α β) *
+          ((deSitter H).inv x ν β * (deSitter H).val x μ ν) = 4 := by
+      have hinner : ∀ μ ν : Fin 4,
+          ∑ α : Fin 4, ∑ β : Fin 4,
+            ((deSitter H).inv x μ α * (deSitter H).val x α β) *
+              ((deSitter H).inv x ν β * (deSitter H).val x μ ν) =
+          ∑ β : Fin 4, (if μ = β then (1 : ℝ) else 0) *
+            ((deSitter H).inv x ν β * (deSitter H).val x μ ν) := by
+        intro μ ν
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun β _ => ?_
+        rw [← Finset.sum_mul]
+        congr 1
+        have hmul := congrFun (congrFun ((deSitter H).inv_mul (Set.mem_univ x)) μ) β
+        simpa [Matrix.mul_apply, Matrix.one_apply] using hmul
+      simp_rw [hinner]
+      have hμ : ∀ μ : Fin 4,
+          ∑ ν : Fin 4, ∑ β : Fin 4,
+            (if μ = β then (1 : ℝ) else 0) *
+              ((deSitter H).inv x ν β * (deSitter H).val x μ ν) = 1 := by
+        intro μ
+        have hstep : ∀ ν : Fin 4,
+            ∑ β : Fin 4, (if μ = β then (1 : ℝ) else 0) *
+              ((deSitter H).inv x ν β * (deSitter H).val x μ ν) =
+            (deSitter H).val x μ ν * (deSitter H).inv x ν μ := by
+          intro ν
+          rw [Finset.sum_eq_single μ]
+          · simp [mul_comm]
+          · intro β _ hβμ; simp [hβμ.symm]
+          · intro hμ; exact absurd (Finset.mem_univ μ) hμ
+        simp_rw [hstep]
+        have hmul := congrFun (congrFun ((deSitter H).mul_inv (Set.mem_univ x)) μ) μ
+        simpa [Matrix.mul_apply, Matrix.one_apply] using hmul
+      simp_rw [hμ]
+      rw [Fin.sum_univ_four]
+      norm_num
+    rw [htr]
+    ring
+  rw [hric2]
+  ring
+
+/-- Exact Chern–Gauss–Bonnet time-derivative check on 4D de Sitter spacetime:
+`∂_0 (8 exp(3 H t) H³) = √|det g| · 𝒢 = 24 exp(3 H t) H⁴`. -/
+theorem deSitter_partialDeriv_myersTransgression (H : ℝ) (x : Fin 4 → ℝ) :
+    partialDeriv 0 (fun y : Fin 4 → ℝ => 8 * Real.exp (3 * H * y 0) * H ^ 3) x =
+      (deSitter H).volDensity x * (deSitter H).gaussBonnetDensity x := by
+  have hderiv : HasDerivAt (fun s : ℝ => 8 * Real.exp (3 * H * s) * H ^ 3)
+      (24 * Real.exp (3 * H * x 0) * H ^ 4) (x 0) := by
+    have h1 : HasDerivAt (fun s : ℝ => 3 * H * s) (3 * H) (x 0) := by
+      simpa [mul_one] using (hasDerivAt_id (x 0)).const_mul (3 * H)
+    have h2 : HasDerivAt (fun s : ℝ => 8 * Real.exp (3 * H * s))
+        (8 * (Real.exp (3 * H * x 0) * (3 * H))) (x 0) :=
+      h1.exp.const_mul 8
+    convert h2.mul_const (H ^ 3) using 1
+    ring
+  rw [partialDeriv_comp_coord (φ := fun s => 8 * Real.exp (3 * H * s) * H ^ 3) 0 0
+        hderiv.differentiableAt, hderiv.deriv, deSitter_volDensity, deSitter_gaussBonnetDensity]
+  simp
+  ring
+
+end Phase5MyersAndGaussBonnet
+
+end PseudoRiemannian.Test
