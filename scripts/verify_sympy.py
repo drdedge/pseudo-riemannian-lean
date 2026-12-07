@@ -204,6 +204,14 @@ def main():
     )
     check_eq("BianchiI(N) G_00", G_BIN[0, 0], a1p * a2p / (a1 * a2) + a2p * a3p / (a2 * a3) + a3p * a1p / (a3 * a1))
 
+    print("9. WP2 Minisuperspace Lapse Derivatives (dL/dN = (2V/N^2) G_00):")
+    L_FLRW = -6 * a * ap ** 2 / N + 6 * k * N * a
+    check_eq("FLRW dL/dN = (2 a^3 / N^2) G_00", sp.diff(L_FLRW, N), 2 * a ** 3 / N ** 2 * G_FN[0, 0])
+    L_KS = -2 * (2 * Ap * B * Bp + A * Bp ** 2) / N + 2 * N * A
+    check_eq("KS dL/dN = (2 A B^2 / N^2) G_00", sp.diff(L_KS, N), 2 * A * B ** 2 / N ** 2 * G_KSN[0, 0])
+    L_BI = -2 * (a1p * a2p * a3 + a2p * a3p * a1 + a3p * a1p * a2) / N
+    check_eq("BianchiI dL/dN = (2 V / N^2) G_00", sp.diff(L_BI, N), 2 * V_BI / N ** 2 * G_BIN[0, 0])
+
     print("\nALL SYMPY CROSS-CHECKS PASSED!")
 
 
