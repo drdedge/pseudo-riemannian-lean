@@ -25,6 +25,9 @@ import PseudoRiemannian.Hypersurface.GaussianNormal
 import PseudoRiemannian.Hypersurface.GaussCodazzi
 import PseudoRiemannian.Hypersurface.Constraints
 import PseudoRiemannian.Hypersurface.Raychaudhuri
+import PseudoRiemannian.Hypersurface.Lapse
+import PseudoRiemannian.Hypersurface.LapseCurvature
+import PseudoRiemannian.Hypersurface.LapseCosmology
 import PseudoRiemannian.Integral.VolumeDivergence
 import PseudoRiemannian.Integral.EinsteinHilbert
 import PseudoRiemannian.Integral.ChernGaussBonnet

@@ -168,6 +168,42 @@ def main():
         4 * ((App / A) ** 2 + 2 * (Bpp / B) ** 2 + 2 * (Ap * Bp / (A * B)) ** 2 + ((1 + Bp ** 2) / B ** 2) ** 2),
     )
 
+    print("8. WP1 Lapse Cosmologies (FLRW, KS, Bianchi I with lapse N(t)):")
+    N = sp.Function("N")(t)
+    Np = sp.diff(N, t)
+    # 8a. FLRW with lapse N(t)
+    g_FLRW_N = sp.diag(-N ** 2, a ** 2 / (1 - k * r ** 2), a ** 2 * r ** 2, a ** 2 * r ** 2 * sp.sin(th) ** 2)
+    _, _, Ric_FN, R_FN, G_FN, _, _ = compute_curvature([t, r, th, ph], g_FLRW_N)
+    check_eq(
+        "FLRW(N) N a^3 R = 6 d/dt(a^2 a'/N) - 6 a a'^2/N + 6 k N a",
+        N * a ** 3 * R_FN,
+        6 * sp.diff(a ** 2 * ap / N, t) - 6 * a * ap ** 2 / N + 6 * k * N * a,
+    )
+    check_eq("FLRW(N) G_00 = 3 (a'^2/a^2 + k N^2/a^2)", G_FN[0, 0], 3 * (ap ** 2 / a ** 2 + k * N ** 2 / a ** 2))
+
+    # 8b. Kantowski-Sachs with lapse N(t)
+    g_KS_N = sp.diag(-N ** 2, A ** 2, B ** 2, B ** 2 * sp.sin(th) ** 2)
+    _, _, _, R_KSN, G_KSN, _, _ = compute_curvature([t, r, th, ph], g_KS_N)
+    check_eq(
+        "KS(N) N A B^2 R = 2 d/dt((A' B^2 + 2 A B B')/N) - 2 (2 A' B B' + A B'^2)/N + 2 N A",
+        N * A * B ** 2 * R_KSN,
+        2 * sp.diff((Ap * B ** 2 + 2 * A * B * Bp) / N, t) - 2 * (2 * Ap * B * Bp + A * Bp ** 2) / N + 2 * N * A,
+    )
+    check_eq("KS(N) G_00", G_KSN[0, 0], 2 * Ap * Bp / (A * B) + Bp ** 2 / B ** 2 + N ** 2 / B ** 2)
+
+    # 8c. Bianchi I with lapse N(t)
+    a1, a2, a3 = sp.Function("a1")(t), sp.Function("a2")(t), sp.Function("a3")(t)
+    a1p, a2p, a3p = sp.diff(a1, t), sp.diff(a2, t), sp.diff(a3, t)
+    g_BI_N = sp.diag(-N ** 2, a1 ** 2, a2 ** 2, a3 ** 2)
+    _, _, _, R_BIN, G_BIN, _, _ = compute_curvature([t, x, y, z], g_BI_N)
+    V_BI = a1 * a2 * a3
+    check_eq(
+        "BianchiI(N) N V R = 2 d/dt(V'/N) - 2 V (H1 H2 + H2 H3 + H3 H1)/N",
+        N * V_BI * R_BIN,
+        2 * sp.diff(sp.diff(V_BI, t) / N, t) - 2 * (a1p * a2p * a3 + a2p * a3p * a1 + a3p * a1p * a2) / N,
+    )
+    check_eq("BianchiI(N) G_00", G_BIN[0, 0], a1p * a2p / (a1 * a2) + a2p * a3p / (a2 * a3) + a3p * a1p / (a3 * a1))
+
     print("\nALL SYMPY CROSS-CHECKS PASSED!")
 
 

@@ -183,3 +183,32 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.ks_einstein_22_eq_timeFn
 #print axioms PseudoRiemannian.ks_kretschmann_eq_timeFn
 
+-- WP1 Axiom Audit (LapseMetric, Curvature, Constraints, Density Identity, Lapse Cosmologies)
+#print axioms PseudoRiemannian.LapseMetric.volDensity_eq
+#print axioms PseudoRiemannian.LapseMetric.christoffel_000
+#print axioms PseudoRiemannian.LapseMetric.christoffel_i00
+#print axioms PseudoRiemannian.LapseMetric.christoffel_0ij
+#print axioms PseudoRiemannian.LapseMetric.christoffel_i0j
+#print axioms PseudoRiemannian.LapseMetric.gauss_equation
+#print axioms PseudoRiemannian.LapseMetric.codazzi_equation
+#print axioms PseudoRiemannian.LapseMetric.ricci_00
+#print axioms PseudoRiemannian.LapseMetric.ricci_00_lorentzian
+#print axioms PseudoRiemannian.LapseMetric.hamiltonian_constraint
+#print axioms PseudoRiemannian.LapseMetric.hamiltonian_constraint_lorentzian
+#print axioms PseudoRiemannian.LapseMetric.momentum_constraint
+#print axioms PseudoRiemannian.LapseMetric.scalarCurvature_eq
+#print axioms PseudoRiemannian.LapseMetric.volDensity_mul_scalarCurvature_eq
+#print axioms PseudoRiemannian.LapseMetric.volDensity_mul_scalarCurvature_lorentzian
+#print axioms PseudoRiemannian.GaussianNormalMetric.toLapseMetric_hamiltonian_constraint
+#print axioms PseudoRiemannian.GaussianNormalMetric.toLapseMetric_momentum_constraint
+#print axioms PseudoRiemannian.flrwLapse_scalarCurvature
+#print axioms PseudoRiemannian.flrwLapse_density_identity
+#print axioms PseudoRiemannian.flrwLapse_einstein_00
+#print axioms PseudoRiemannian.ksLapse_scalarCurvature
+#print axioms PseudoRiemannian.ksLapse_density_identity
+#print axioms PseudoRiemannian.ksLapse_einstein_00
+#print axioms PseudoRiemannian.bianchiILapse_scalarCurvature
+#print axioms PseudoRiemannian.bianchiILapse_density_identity
+#print axioms PseudoRiemannian.bianchiILapse_einstein_00
+
+
