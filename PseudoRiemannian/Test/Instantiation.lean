@@ -691,7 +691,22 @@ example (t₁ t₂ : ℝ) :
 
 end WP4KantowskiSachs
 
+section WP5Raychaudhuri
+
+/-- WP5 instantiation: `deSitterGaussianNormal H` with `normalUnit` recovers the Gaussian-normal
+Raychaudhuri equation from `MetricField.general_raychaudhuri`. -/
+example (H : ℝ) (x : Fin 4 → ℝ) :
+    partialDeriv 0 (deSitterGaussianNormal H).expansion x =
+      -(deSitterGaussianNormal H).toMetricField.ricci 0 0 x -
+        (1 / (3 : ℝ)) * ((deSitterGaussianNormal H).expansion x) ^ 2 -
+        (deSitterGaussianNormal H).shearNormSq x :=
+  (deSitterGaussianNormal H).gaussianNormal_raychaudhuri_from_general
+    (by decide : (1 : ℕ) ≤ 3) (Set.mem_univ x) (deSitterGaussianNormal_isSmooth H 2)
+
+end WP5Raychaudhuri
+
 end PseudoRiemannian.Test
+
 
 
 
