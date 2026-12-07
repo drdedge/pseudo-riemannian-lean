@@ -45,9 +45,25 @@
 | `Hypersurface.Raychaudhuri` | Proved (0 sorry) | 4.8s | default | Shear trace-free, Raychaudhuri equation |
 | `Integral.VolumeDivergence` | Proved (0 sorry) | 6.5s | default | Jacobi, Voss–Weyl, box divergence theorem |
 | `Integral.EinsteinHilbert` | Proved (0 sorry) | 24.0s | default | Dirac $\Gamma\Gamma$ split, box EH action, GHY boundary term |
-| `Integral.ChernGaussBonnet` | Proved (0 sorry) | 94.0s | default | 4D Pfaffian, Chern transgression, box CGB, Myers boundary term |
-| `Test.Audit` | Proved (0 sorry) | — | default | Integration tests + `#print axioms` on 71 headline theorems |
+| `Integral.ChernGaussBonnet` | Proved (0 sorry) | — | default | Barrel re-exporting 10 submodules (`LeviCivita4`, `PfaffianAlgebra`, `PfaffianIdentity`, `TransgressionDef`, `TransgressionDiv`, `BoxIdentity`, `LeviCivita3`, `AdaptedCoframe`, `MyersSplit`, `MyersBoundary`, each < 675 lines) |
+| `Solutions.TimeFunctions` | Proved (0 sorry) | 5.7s | default | WP0: 1D time-function bridges + domain point existence for FLRW, de Sitter, anti-de Sitter, Bianchi I, Kasner, Kantowski–Sachs |
+| `Test.Audit` | Proved (0 sorry) | — | default | Integration tests + `#print axioms` on 95 headline theorems |
+
+## Work Packages (WP0–WP10)
+- [x] **WP0 — Housekeeping:** Apache-2.0 `LICENSE` (added in `v0.1.0`), `COMPAT_4_33_1.md` (Lean 4.36.0 ↔ 4.33.1 Mathlib API map), `ChernGaussBonnet.lean` split into 10 submodules (< 675 lines each, public API unchanged), `Solutions/TimeFunctions.lean` (1D time-function bridges for Ricci scalar, Einstein components, Kretschmann scalar, plus domain point existence; Gauss–Bonnet time-function bridges deferred to WP6 alongside the closed-form Gauss–Bonnet densities).
+- [ ] **WP1 — A lapse (`LapseMetric`)**
+- [ ] **WP2 — Boundary terms and first variations**
+- [ ] **WP3 — Standard matter**
+- [ ] **WP4 — Kantowski–Sachs with matter**
+- [ ] **WP5 — Raychaudhuri in general**
+- [ ] **WP6 — Gauss–Bonnet on standard solutions**
+- [ ] **WP7 — Scalar-tensor building blocks**
+- [ ] **WP8 — Beyond one slicing**
+- [ ] **WP9 — Bianchi class A (at least type IX)**
+- [ ] **WP10 — Whole histories (ODE & analysis)**
 
 ## Notes & Deferred Items
 - **Kerr metric:** Deferred as a stretch goal (Boyer–Lindquist off-diagonal $g_{t\phi}$ coordinate expansion is large; now that Phase 3 is complete, a Carter orthonormal tetrad is the clean path if needed later).
 - **Signature note in Chern–Gauss–Bonnet:** In general signature $(s, +, +, +)$ ($s^2 = 1$), the Myers–Chern boundary term is $8\sqrt{|h|}(\det K + s\,\hat{G}_{ab} K^{ab})$, which specializes to $8\sqrt{|h|}(\det K - \hat{G}_{ab} K^{ab})$ in Lorentzian signature ($s = -1$) and $8\sqrt{|h|}(\det K + \hat{G}_{ab} K^{ab})$ in Riemannian signature ($s = +1$).
+- **Gauss–Bonnet time-function bridges:** Closed-form `gaussBonnetDensity` evaluations on FLRW, Bianchi I, Kantowski–Sachs, Schwarzschild, and Reissner–Nordström (and their 1D time-function bridges) are tracked in WP6.
+
