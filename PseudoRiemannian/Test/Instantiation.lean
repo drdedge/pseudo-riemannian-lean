@@ -529,5 +529,53 @@ example : ∃ x ∈ (kantowskiSachs (fun _ => 1) (fun _ => 1) contDiff_const con
 
 end WP0TimeFunctions
 
+section WP1Lapse
+
+/-- WP1 instantiation: FLRW with non-trivial lapse `N(t) = 2`, `a(t) = exp(t)`, `k = 0` has a
+valid chart point at `t = 0` satisfying `flrwLapse_density_identity`. -/
+example : ∃ x ∈ (flrwLapseMetric Real.exp (fun _ => 2) 0 Real.contDiff_exp contDiff_const).domain,
+    x 0 = 0 ∧
+    (2 : ℝ) * Real.exp (x 0) ^ 3 *
+      (flrwLapseMetric Real.exp (fun _ => 2) 0 Real.contDiff_exp contDiff_const).toMetricField.scalarCurvature x =
+      6 * deriv (fun t => Real.exp t ^ 2 * deriv Real.exp t / (2 : ℝ)) (x 0) -
+        6 * Real.exp (x 0) * deriv Real.exp (x 0) ^ 2 / 2 + 6 * 0 * 2 * Real.exp (x 0) := by
+  obtain ⟨x, hx, h0⟩ := flrwLapse_exists_point (a := Real.exp) (N := fun _ => (2 : ℝ)) (k := 0)
+    (ha := Real.contDiff_exp) (hN := contDiff_const)
+    (by norm_num : (0 : ℝ) < 2) (Real.exp_ne_zero 0)
+  exact ⟨x, hx, h0, flrwLapse_density_identity hx⟩
+
+/-- WP1 instantiation: Kantowski–Sachs with lapse `N(t) = 2`, `a(t) = 1`, `b(t) = 1` has a valid
+chart point at `t = 0` satisfying `ksLapse_einstein_00`. -/
+example : ∃ x ∈ (ksLapseMetric (fun _ => 1) (fun _ => 1) (fun _ => 2)
+      contDiff_const contDiff_const contDiff_const).domain,
+    x 0 = 0 ∧
+    (ksLapseMetric (fun _ => 1) (fun _ => 1) (fun _ => 2)
+      contDiff_const contDiff_const contDiff_const).toMetricField.einstein 0 0 x = 4 := by
+  obtain ⟨x, hx, h0⟩ := ksLapse_exists_point (a := fun _ => (1 : ℝ)) (b := fun _ => (1 : ℝ))
+    (N := fun _ => (2 : ℝ)) (t := 0) (ha := contDiff_const) (hb := contDiff_const)
+    (hN := contDiff_const) (by norm_num : (0 : ℝ) < 2) one_ne_zero one_ne_zero
+  refine ⟨x, hx, h0, ?_⟩
+  rw [ksLapse_einstein_00 hx]
+  simp [deriv_const]
+  norm_num
+
+/-- WP1 instantiation: Bianchi I with lapse `N(t) = 2` and `a₁ = a₂ = a₃ = 1` has a valid chart
+point at `t = 0` with `G_{00} = 0`. -/
+example : ∃ x ∈ (bianchiILapseMetric (fun _ => 1) (fun _ => 1) (fun _ => 1) (fun _ => 2)
+      contDiff_const contDiff_const contDiff_const contDiff_const).domain,
+    x 0 = 0 ∧
+    (bianchiILapseMetric (fun _ => 1) (fun _ => 1) (fun _ => 1) (fun _ => 2)
+      contDiff_const contDiff_const contDiff_const contDiff_const).toMetricField.einstein 0 0 x = 0 := by
+  obtain ⟨x, hx, h0⟩ := bianchiILapse_exists_point (a₁ := fun _ => (1 : ℝ)) (a₂ := fun _ => (1 : ℝ))
+    (a₃ := fun _ => (1 : ℝ)) (N := fun _ => (2 : ℝ)) (t := 0) (ha₁ := contDiff_const)
+    (ha₂ := contDiff_const) (ha₃ := contDiff_const) (hN := contDiff_const)
+    (by norm_num : (0 : ℝ) < 2) one_ne_zero one_ne_zero one_ne_zero
+  refine ⟨x, hx, h0, ?_⟩
+  rw [bianchiILapse_einstein_00 hx]
+  simp [deriv_const]
+
+end WP1Lapse
+
 end PseudoRiemannian.Test
+
 

@@ -47,11 +47,14 @@
 | `Integral.EinsteinHilbert` | Proved (0 sorry) | 24.0s | default | Dirac $\Gamma\Gamma$ split, box EH action, GHY boundary term |
 | `Integral.ChernGaussBonnet` | Proved (0 sorry) | — | default | Barrel re-exporting 10 submodules (`LeviCivita4`, `PfaffianAlgebra`, `PfaffianIdentity`, `TransgressionDef`, `TransgressionDiv`, `BoxIdentity`, `LeviCivita3`, `AdaptedCoframe`, `MyersSplit`, `MyersBoundary`, each < 675 lines) |
 | `Solutions.TimeFunctions` | Proved (0 sorry) | 5.7s | default | WP0: 1D time-function bridges + domain point existence for FLRW, de Sitter, anti-de Sitter, Bianchi I, Kasner, Kantowski–Sachs |
-| `Test.Audit` | Proved (0 sorry) | — | default | Integration tests + `#print axioms` on 95 headline theorems |
+| `Hypersurface.Lapse` | Proved (0 sorry) | 9.0s | default | WP1: `LapseMetric` ($ds^2 = s N^2 dt^2 + h_{ij} dx^i dx^j$, zero shift), $K_{ij} = \frac{1}{2N}\partial_0 h_{ij}$, full Christoffel split, `GaussianNormalMetric.toLapseMetric` |
+| `Hypersurface.LapseCurvature` | Proved (0 sorry) | 21.0s | default | WP1: Gauss, Codazzi, $R_{00}$, Hamiltonian & momentum constraints, $\sqrt{|g|} R$ density identity (general $s$ and explicit $s = -1$), $N = 1$ Gaussian-normal recovery |
+| `Hypersurface.LapseCosmology` | Proved (0 sorry) | 17.0s | default | WP1: FLRW, Kantowski–Sachs, and Bianchi I with lapse $N(t)$ ($R$, $G_{00}$, exact density identities, domain point existence) |
+| `Test.Audit` | Proved (0 sorry) | — | default | Integration tests + `#print axioms` on 121 headline theorems |
 
 ## Work Packages (WP0–WP10)
 - [x] **WP0 — Housekeeping:** Apache-2.0 `LICENSE` (added in `v0.1.0`), `COMPAT_4_33_1.md` (Lean 4.36.0 ↔ 4.33.1 Mathlib API map), `ChernGaussBonnet.lean` split into 10 submodules (< 675 lines each, public API unchanged), `Solutions/TimeFunctions.lean` (1D time-function bridges for Ricci scalar, Einstein components, Kretschmann scalar, plus domain point existence; Gauss–Bonnet time-function bridges deferred to WP6 alongside the closed-form Gauss–Bonnet densities).
-- [ ] **WP1 — A lapse (`LapseMetric`)**
+- [x] **WP1 — A lapse (`LapseMetric`):** Zero-shift metric $ds^2 = s N^2 dt^2 + h_{ij} dx^i dx^j$ with $N > 0$ depending on all coordinates (`Hypersurface/Lapse.lean`, `LapseCurvature.lean`, `LapseCosmology.lean`). Proved Christoffel split, $K_{ij} = \frac{1}{2N}\partial_0 h_{ij}$, Gauss, Codazzi, $R_{00}$, Hamiltonian & momentum constraints, $\sqrt{|g|} R$ density identity with explicit Lorentzian ($s = -1$) signs, specializations to FLRW, Kantowski–Sachs, and Bianchi I with $N(t)$, and $N = 1$ recovery of Gaussian-normal theorems. *(Note: zero shift only; nonzero shift / general cuts are in WP8.)*
 - [ ] **WP2 — Boundary terms and first variations**
 - [ ] **WP3 — Standard matter**
 - [ ] **WP4 — Kantowski–Sachs with matter**
