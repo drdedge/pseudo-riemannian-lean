@@ -798,7 +798,30 @@ example (H : ℝ) (x : Fin 4 → ℝ) :
 
 end WP8DiffeoSlicing
 
+section WP9BianchiIX
+
+/-- WP9 instantiation: isotropic static Bianchi IX (`a₁ = a₂ = a₃ = 1`) has a valid chart point at
+`t = 0` with `scalarCurvature = 6` and `G_{00} = 3`, matching closed FLRW (`k = 1`). -/
+example : ∃ x ∈ (bianchiIXMetric (fun _ => 1) (fun _ => 1) (fun _ => 1)
+      contDiff_const contDiff_const contDiff_const).domain,
+    x 0 = 0 ∧
+    (bianchiIXMetric (fun _ => 1) (fun _ => 1) (fun _ => 1)
+      contDiff_const contDiff_const contDiff_const).scalarCurvature x = 6 ∧
+    (bianchiIXMetric (fun _ => 1) (fun _ => 1) (fun _ => 1)
+      contDiff_const contDiff_const contDiff_const).einstein 0 0 x = 3 := by
+  obtain ⟨x, hx, h0⟩ := bianchiIX_exists_point (a₁ := fun _ => (1 : ℝ)) (a₂ := fun _ => (1 : ℝ))
+    (a₃ := fun _ => (1 : ℝ)) (ha₁ := contDiff_const) (ha₂ := contDiff_const) (ha₃ := contDiff_const)
+    (t := 0) ⟨one_ne_zero, one_ne_zero, one_ne_zero⟩
+  refine ⟨x, hx, h0, ?_, ?_⟩
+  · rw [bianchiIX_scalarCurvature hx, bianchiIX_closed_flrw_scalarCurvature one_ne_zero]
+    simp [flrwRicciScalar, deriv_const]
+  · rw [bianchiIX_einstein_00 hx, bianchiIX_closed_flrw_einstein_00 one_ne_zero]
+    simp [flrwEinstein00, deriv_const]
+
+end WP9BianchiIX
+
 end PseudoRiemannian.Test
+
 
 
 

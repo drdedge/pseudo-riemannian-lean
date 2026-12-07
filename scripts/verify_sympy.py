@@ -292,6 +292,33 @@ def main():
     check_eq("WP7 dL_G/dN", sp.diff(L_G, N), a ** 3 * (-3 * VJ * psi_p ** 2 * (3 * H_p ** 2 + Kc_p)))
     check_eq("WP7 dL_P/dN", sp.diff(L_P, N), a ** 3 * (-3 * VP * H_p * psi_p ** 3 * (5 * H_p ** 2 + 3 * Kc_p)))
 
+    print("14. WP9 Bianchi IX (SU(2) Maurer-Cartan & Curvature):")
+    psi = sp.Symbol("psi", real=True)
+    coords3 = [psi, th, ph]
+    sig = [
+        [0, sp.cos(psi) / 2, sp.sin(psi) * sp.sin(th) / 2],
+        [0, -sp.sin(psi) / 2, sp.cos(psi) * sp.sin(th) / 2],
+        [sp.Rational(1, 2), 0, sp.cos(th) / 2],
+    ]
+    for i, j, kk in [(0, 1, 2), (1, 2, 0), (2, 0, 1)]:
+        for mu in range(3):
+            for nu in range(3):
+                lhs = sp.diff(sig[i][nu], coords3[mu]) - sp.diff(sig[i][mu], coords3[nu])
+                rhs = -2 * (sig[j][mu] * sig[k := kk][nu] - sig[j][nu] * sig[k][mu])
+                assert sp.simplify(lhs - rhs) == 0
+    print("  [OK] SU(2) Maurer-Cartan d(sigma^i) = -2 sigma^j ^ sigma^k")
+    c1 = (a2 ** 2 + a3 ** 2 - a1 ** 2) / (a1 * a2 * a3)
+    c2 = (a3 ** 2 + a1 ** 2 - a2 ** 2) / (a1 * a2 * a3)
+    c3 = (a1 ** 2 + a2 ** 2 - a3 ** 2) / (a1 * a2 * a3)
+    R3_IX = 2 * ((2 * c3 * a3 / (a1 * a2) - c1 * c2) + (2 * c1 * a1 / (a2 * a3) - c2 * c3) + (2 * c2 * a2 / (a3 * a1) - c3 * c1))
+    R3_IX_closed = 2 * (2 * a1 ** 2 * a2 ** 2 + 2 * a2 ** 2 * a3 ** 2 + 2 * a3 ** 2 * a1 ** 2 - a1 ** 4 - a2 ** 4 - a3 ** 4) / (a1 ** 2 * a2 ** 2 * a3 ** 2)
+    check_eq("Bianchi IX 3-Ricci scalar", R3_IX, R3_IX_closed)
+    check_eq("Bianchi IX 3-Ricci at a1=a2=a3=a equals 6/a^2", R3_IX_closed.subs({a1: a, a2: a, a3: a}), 6 / a ** 2)
+    Q_IX = 2 * (a1p * a2p / (a1 * a2) + a2p * a3p / (a2 * a3) + a3p * a1p / (a3 * a1))
+    R4_IX = 2 * (a1pp / a1 + a2pp / a2 + a3pp / a3) + Q_IX + R3_IX_closed
+    check_eq("Bianchi IX V R = 2 V'' - V Q + V R3", V_BI * R4_IX, 2 * sp.diff(V_BI, t, 2) - V_BI * Q_IX + V_BI * R3_IX_closed)
+    check_eq("Bianchi IX R at a1=a2=a3=a equals closed FLRW R", R4_IX.subs({a1: a, a2: a, a3: a}), 6 * (app / a + (ap / a) ** 2 + 1 / a ** 2))
+
     print("\nALL SYMPY CROSS-CHECKS PASSED!")
 
 

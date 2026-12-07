@@ -21,6 +21,8 @@ import PseudoRiemannian.Solutions.TimeFunctions
 import PseudoRiemannian.Frame.Coframe
 import PseudoRiemannian.Frame.Cartan
 import PseudoRiemannian.Frame.Equivalence
+import PseudoRiemannian.Frame.BianchiClassA
+import PseudoRiemannian.Solutions.BianchiIX
 import PseudoRiemannian.Hypersurface.GaussianNormal
 import PseudoRiemannian.Hypersurface.GaussCodazzi
 import PseudoRiemannian.Hypersurface.Constraints

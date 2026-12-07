@@ -356,6 +356,22 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.GaussianNormalMetric.transport_codazzi_equation
 #print axioms PseudoRiemannian.GaussianNormalMetric.transport_raychaudhuri
 
+-- WP9 Axiom Audit (Bianchi Class A via Cartan Equations & Bianchi IX SU(2))
+#print axioms PseudoRiemannian.bianchiClassA_connForm_eq
+#print axioms PseudoRiemannian.bianchiClassA_scalarCurvature
+#print axioms PseudoRiemannian.bianchiClassA_einstein_00
+#print axioms PseudoRiemannian.bianchiClassA_volume_ricci_identity
+#print axioms PseudoRiemannian.bianchiIX_spatialRicciScalar
+#print axioms PseudoRiemannian.bianchiIX_scalarCurvature
+#print axioms PseudoRiemannian.bianchiIX_einstein_00
+#print axioms PseudoRiemannian.bianchiIX_hamiltonian_constraint
+#print axioms PseudoRiemannian.bianchiIX_volume_ricci_identity
+#print axioms PseudoRiemannian.bianchiIX_closed_flrw_spatialRicciScalar
+#print axioms PseudoRiemannian.bianchiIX_closed_flrw_scalarCurvature
+#print axioms PseudoRiemannian.bianchiIX_closed_flrw_einstein_00
+#print axioms PseudoRiemannian.bianchiIX_exists_point
+
+
 
 
 
