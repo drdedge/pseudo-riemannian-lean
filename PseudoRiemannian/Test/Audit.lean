@@ -1,14 +1,15 @@
 import PseudoRiemannian
+import PseudoRiemannian.Test.Instantiation
 
 /-!
-# Axiom Audit & Integration Tests
+# Axiom Audit & Integration Tests (Phases 1–5)
 
 This module verifies:
 1. Concrete integration tests tying Phase 1 general identities to Phase 2 exact solutions
-   (Schwarzschild with `M = 0`, rescaled Schwarzschild, contracted Bianchi on Schwarzschild and
-   Minkowski, flat FLRW `a(t) = 1, k = 0`).
-2. `#print axioms` on all main Milestone 1 theorems, confirming that every theorem depends only
-   on the standard Lean foundational axioms (`propext`, `Classical.choice`, `Quot.sound`).
+   and Phase 3–5 infrastructure.
+2. `#print axioms` on all headline theorems across Phases 1–5, confirming that every theorem
+   depends only on the standard Lean foundational axioms (`propext`, `Classical.choice`,
+   `Quot.sound`).
 -/
 
 namespace PseudoRiemannian.Test
@@ -57,9 +58,25 @@ example (M : ℝ) {x : Fin 4 → ℝ} (hx : x ∈ schwarzschildDomain M) (β ν 
       (schwarzschild M).inv x α μ * (schwarzschild M).weyl α β μ ν x = 0 :=
   (schwarzschild M).weyl_trace_free hx (schwarzschild_isSmooth M 2) (by decide) β ν
 
+/-- Integration test: Reissner–Nordström with `Q = 0` reproduces the Schwarzschild Kretschmann
+invariant `48 M^2 / r^6`. -/
+example (M : ℝ) {x : Fin 4 → ℝ} (hx : x ∈ rnDomain M 0) :
+    (reissnerNordstrom M 0).kretschmann x = 48 * M ^ 2 / (x 1) ^ 6 := by
+  rw [rn_kretschmann hx]
+  ring
+
+/-- Integration test: Kasner with `(p₁, p₂, p₃) = (-1/3, 2/3, 2/3)` is vacuum and has
+Kretschmann scalar `64 / (27 * t^4)`. -/
+example {x : Fin 4 → ℝ} (hx : x ∈ kasnerDomain) :
+    (kasner (-1/3) (2/3) (2/3)).kretschmann x = 64 / (27 * (x 0) ^ 4) := by
+  have h1 : (-1/3 : ℝ) + 2/3 + 2/3 = 1 := by norm_num
+  have h2 : (-1/3 : ℝ) ^ 2 + (2/3) ^ 2 + (2/3) ^ 2 = 1 := by norm_num
+  rw [kasner_kretschmann h1 h2 hx]
+  ring
+
 end PseudoRiemannian.Test
 
--- Axiom audit for all main Milestone 1 theorems:
+-- Phase 1 Axiom Audit
 #print axioms PseudoRiemannian.partialDeriv_comm
 #print axioms PseudoRiemannian.MetricField.contDiffOn_inv
 #print axioms PseudoRiemannian.MetricField.partialDeriv_inv
@@ -82,6 +99,8 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.MetricField.constScale_einstein
 #print axioms PseudoRiemannian.MetricField.constScale_kretschmann
 #print axioms PseudoRiemannian.MetricField.prod_scalarCurvature
+
+-- Phase 2 Axiom Audit (Diagonal + All Exact Solutions)
 #print axioms PseudoRiemannian.DiagonalMetric.kretschmann_diag
 #print axioms PseudoRiemannian.minkowski_riemann_zero
 #print axioms PseudoRiemannian.minkowski_kretschmann_zero
@@ -93,3 +112,47 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.schwarzschild_ricci_zero
 #print axioms PseudoRiemannian.schwarzschild_einstein_zero
 #print axioms PseudoRiemannian.schwarzschild_kretschmann
+#print axioms PseudoRiemannian.deSitter_riemannLower
+#print axioms PseudoRiemannian.deSitter_einstein
+#print axioms PseudoRiemannian.deSitter_kretschmann
+#print axioms PseudoRiemannian.antiDeSitter_riemannLower
+#print axioms PseudoRiemannian.antiDeSitter_einstein
+#print axioms PseudoRiemannian.antiDeSitter_kretschmann
+#print axioms PseudoRiemannian.bianchiI_kretschmann
+#print axioms PseudoRiemannian.kasner_einstein_zero
+#print axioms PseudoRiemannian.kasner_kretschmann
+#print axioms PseudoRiemannian.rn_scalarCurvature_zero
+#print axioms PseudoRiemannian.rn_electrovacuum
+#print axioms PseudoRiemannian.rn_kretschmann
+#print axioms PseudoRiemannian.ks_kretschmann
+#print axioms PseudoRiemannian.ks_vacuum_iff
+
+-- Phase 3 Axiom Audit (Orthonormal Frames & Cartan)
+#print axioms PseudoRiemannian.OrthonormalCoframe.cartan_first_structure
+#print axioms PseudoRiemannian.OrthonormalCoframe.connForm_metric_compat
+#print axioms PseudoRiemannian.OrthonormalCoframe.connForm_unique
+#print axioms PseudoRiemannian.OrthonormalCoframe.curvForm_eq_riemann
+#print axioms PseudoRiemannian.OrthonormalCoframe.riemann_eq_curvForm
+#print axioms PseudoRiemannian.OrthonormalCoframe.curvFormLower_eq_riemannLower
+
+-- Phase 4 Axiom Audit (Hypersurfaces in Gaussian Normal Coordinates)
+#print axioms PseudoRiemannian.GaussianNormalMetric.gauss_equation
+#print axioms PseudoRiemannian.GaussianNormalMetric.codazzi_equation
+#print axioms PseudoRiemannian.GaussianNormalMetric.hamiltonian_constraint
+#print axioms PseudoRiemannian.GaussianNormalMetric.momentum_constraint
+#print axioms PseudoRiemannian.GaussianNormalMetric.raychaudhuri_equation
+
+-- Phase 5 Axiom Audit (Box Integral Identities)
+#print axioms PseudoRiemannian.MetricField.partialDeriv_det
+#print axioms PseudoRiemannian.MetricField.sum_christoffel_eq_div_volDensity
+#print axioms PseudoRiemannian.MetricField.integral_volDensity_divVector_box
+#print axioms PseudoRiemannian.MetricField.scalarCurvature_eq_diracLagrangian_add_div
+#print axioms PseudoRiemannian.MetricField.integral_einsteinHilbert_box
+#print axioms PseudoRiemannian.MetricField.ehBoundaryVec_zero_of_gaussianNormal
+#print axioms PseudoRiemannian.OrthonormalCoframe.pfaffianDensity_eq_det_mul_gaussBonnet
+#print axioms PseudoRiemannian.OrthonormalCoframe.sum_partialDeriv_chernTransgression
+#print axioms PseudoRiemannian.OrthonormalCoframe.integral_chernGaussBonnet_box
+#print axioms PseudoRiemannian.OrthonormalCoframe.integral_volDensity_gaussBonnet_box
+#print axioms PseudoRiemannian.GaussianNormalMetric.myersTransgression_eq_myers
+#print axioms PseudoRiemannian.GaussianNormalMetric.chernTransgression_zero_eq_myers_riemannian
+#print axioms PseudoRiemannian.GaussianNormalMetric.chernTransgression_zero_eq_myers_lorentzian

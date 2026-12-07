@@ -5,49 +5,49 @@
 - **Mathlib:** `v4.36.0` (commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`)
 - **Other dependencies:** None
 
-## Conventions (MTW / Wald)
-- Coordinate chart: open set $U \subseteq \mathbb{R}^n$, with $\mathbb{R}^n := \text{Fin } n \to \mathbb{R}$.
-- Partial derivative: $\partial_\mu f(x) := \text{fderiv } \mathbb{R}\ f\ x\ (\text{Pi.single } \mu\ 1)$.
-- Metric field: symmetric, non-degenerate `Matrix (Fin n) (Fin n) ℝ` on `domain : Set (Fin n → ℝ)`.
-- Inverse metric: $g^{\mu\nu} = (g^{-1})_{\mu\nu}$.
-- Christoffel symbols: $\Gamma^\rho{}_{\mu\nu} = \frac{1}{2} g^{\rho\sigma} (\partial_\mu g_{\nu\sigma} + \partial_\nu g_{\mu\sigma} - \partial_\sigma g_{\mu\nu})$.
-- Riemann tensor: $R^\rho{}_{\sigma\mu\nu} = \partial_\mu \Gamma^\rho{}_{\nu\sigma} - \partial_\nu \Gamma^\rho{}_{\mu\sigma} + \Gamma^\rho{}_{\mu\lambda}\Gamma^\lambda{}_{\nu\sigma} - \Gamma^\rho{}_{\nu\lambda}\Gamma^\lambda{}_{\mu\sigma}$.
-- Lowered Riemann: $R_{\alpha\sigma\mu\nu} = g_{\alpha\rho} R^\rho{}_{\sigma\mu\nu}$.
-- Ricci tensor: $R_{\sigma\nu} = R^\rho{}_{\sigma\rho\nu}$.
-- Scalar curvature: $R = g^{\sigma\nu} R_{\sigma\nu}$.
-- Einstein tensor: $G_{\mu\nu} = R_{\mu\nu} - \frac{1}{2} R g_{\mu\nu}$.
-- Weyl tensor ($n \ge 3$): $C_{\alpha\beta\mu\nu} = R_{\alpha\beta\mu\nu} - \frac{1}{n-2}(g_{\alpha\mu} R_{\beta\nu} - g_{\alpha\nu} R_{\beta\mu} - g_{\beta\mu} R_{\alpha\nu} + g_{\beta\nu} R_{\alpha\mu}) + \frac{R}{(n-1)(n-2)}(g_{\alpha\mu} g_{\beta\nu} - g_{\alpha\nu} g_{\beta\mu})$.
-- Kretschmann scalar: $K = R^{\alpha\beta\mu\nu} R_{\alpha\beta\mu\nu}$.
-
 ## Phase Status
 - [x] **Step 0:** Ecosystem survey & design note approved.
 - [x] **Phase 1:** Core definitions and tensor identities in dimension $n$, arbitrary signature.
-- [x] **Phase 2 (Milestone 1 subset):** Diagonal metric reductions, Minkowski, FLRW (arbitrary curvature $k$, Friedmann equations), Schwarzschild (unified exterior & interior, vacuum equations, Kretschmann $48M^2/r^6$).
-- [ ] **Phase 2 (remaining exact solutions):** de Sitter / AdS, Bianchi I & Kasner, Reissner–Nordström, Kantowski–Sachs (Kerr stretch).
-- [ ] **Phase 3:** Orthonormal frames & Cartan equivalence.
-- [ ] **Phase 4:** Hypersurfaces in Gaussian normal coordinates.
-- [ ] **Phase 5:** Integral identities on coordinate boxes.
+- [x] **Phase 2:** Diagonal metric reductions + Minkowski, de Sitter, anti-de Sitter, FLRW, Bianchi I, Kasner, Schwarzschild (exterior & interior), Reissner–Nordström, Kantowski–Sachs. *(Kerr deferred as stretch goal; better approached via Phase 3 Carter orthonormal tetrad.)*
+- [x] **Phase 3:** Orthonormal frames, Cartan's two structure equations, and equivalence with coordinate Riemann (`curvForm_eq_riemann`).
+- [x] **Phase 4:** Hypersurfaces in Gaussian normal coordinates: Gauss, Codazzi, Hamiltonian & momentum constraints, Raychaudhuri equation.
+- [x] **Phase 5:** Box integral identities: volume divergence theorem, Einstein–Hilbert + Gibbons–Hawking, and 4D Chern–Gauss–Bonnet with Myers–Chern boundary term (`8√|h| (det K - Ĝ_{ab} K^{ab})` for Lorentzian `s = -1`, `8√|h| (det K + Ĝ_{ab} K^{ab})` for Riemannian `s = +1`).
 
-## Module Log (Milestone 1)
+## Module Log (Phases 1–5)
 
 | Module | Status | Compile time | `maxHeartbeats` | Notes |
 |---|---|---:|---|---|
-| `PseudoRiemannian.Basic.PartialDeriv` | Proved (0 sorry) | 5.4s | default | `partialDeriv`, linearity, Leibniz, `ContDiffOn`, Schwarz (`partialDeriv_comm`) |
-| `PseudoRiemannian.Basic.MetricField` | Proved (0 sorry) | 7.1s | default | `MetricField`, `inv`, `contDiffOn_inv`, `partialDeriv_inv` |
-| `PseudoRiemannian.Basic.Christoffel` | Proved (0 sorry) | 4.4s | default | `christoffelLower`, `christoffel`, symmetry, metric compatibility (C¹) |
-| `PseudoRiemannian.Basic.CovariantDeriv` | Proved (0 sorry) | 4.2s | default | `covDerivVector`/`Covector`/`Tensor02`/`Tensor20`/`Tensor13`/`Tensor04`, `divTensor02` |
-| `PseudoRiemannian.Basic.Riemann` | Proved (0 sorry) | 20.0s | default | `riemann`, `riemannLower`, `riemannUpper`, antisymmetries, pair symmetry (C²) |
-| `PseudoRiemannian.Basic.CurvatureDefs` | Proved (0 sorry) | 3.8s | default | `ricci`, `scalarCurvature`, `einstein`, `weyl`, `kretschmann` |
-| `PseudoRiemannian.Basic.Bianchi` | Proved (0 sorry) | 5.4s | default | `first_bianchi`, `first_bianchi_lower`, `second_bianchi`, `second_bianchi_lower` (C³) |
-| `PseudoRiemannian.Basic.RicciEinstein` | Proved (0 sorry) | 11.0s | default | `ricci_symm`, `einstein_symm`, smoothness, `contracted_bianchi` ($\nabla^\mu G_{\mu\nu} = 0$, C³) |
-| `PseudoRiemannian.Basic.WeylKretschmann` | Proved (0 sorry) | 7.7s | default | Weyl antisymmetries, pair symmetry, `weyl_trace_free` ($n \ge 3$), Kretschmann rewrites |
-| `PseudoRiemannian.Basic.Sanity` | Proved (0 sorry) | 13.0s | default | Constant rescaling `constScale`, product metrics `prod` |
-| `PseudoRiemannian.Diagonal.Basic` | Proved (0 sorry) | 3.9s | default | `DiagonalMetric`, inverse, all 5 diagonal Christoffel cases |
-| `PseudoRiemannian.Diagonal.Curvature` | Proved (0 sorry) | 4.6s | default | General diagonal Riemann, Ricci, scalar, Einstein, Kretschmann |
-| `PseudoRiemannian.Solutions.Minkowski` | Proved (0 sorry) | 4.4s | default | $(n+1)$-dim Minkowski: all curvature tensors vanish |
-| `PseudoRiemannian.Solutions.FLRW` | Proved (0 sorry) | 16.0s | default | 4D FLRW ($k \in \mathbb{R}$, $C^2$ $a(t)$), curvature, Kretschmann, `flrw_friedmann_iff` |
-| `PseudoRiemannian.Solutions.Schwarzschild` | Proved (0 sorry) | 13.0s | default | Unified exterior & interior, Christoffel, Riemann, vacuum $R_{\mu\nu}=G_{\mu\nu}=0$, $K=48M^2/r^6$ |
-| `PseudoRiemannian.Test.Audit` | Proved (0 sorry) | 4.2s | default | Integration tests + `#print axioms` audit |
+| `Basic.PartialDeriv` | Proved (0 sorry) | 5.4s | default | `partialDeriv`, linearity, Leibniz, `ContDiffOn`, Schwarz |
+| `Basic.MetricField` | Proved (0 sorry) | 7.1s | default | `MetricField`, `inv`, `contDiffOn_inv`, `partialDeriv_inv` |
+| `Basic.Christoffel` | Proved (0 sorry) | 4.4s | default | `christoffelLower`/`christoffel`, symmetry, metric compatibility |
+| `Basic.CovariantDeriv` | Proved (0 sorry) | 4.2s | default | Coordinate $\nabla$ on tensors, `divTensor02` |
+| `Basic.Riemann` | Proved (0 sorry) | 20.0s | default | `riemann`, `riemannLower`, `riemannUpper`, antisymmetries, pair symmetry |
+| `Basic.CurvatureDefs` | Proved (0 sorry) | 3.8s | default | `ricci`, `scalarCurvature`, `einstein`, `weyl`, `kretschmann` |
+| `Basic.Bianchi` | Proved (0 sorry) | 5.4s | default | 1st & 2nd Bianchi identities (C³) |
+| `Basic.RicciEinstein` | Proved (0 sorry) | 11.0s | default | `ricci_symm`, `einstein_symm`, `contracted_bianchi` ($\nabla^\mu G_{\mu\nu} = 0$) |
+| `Basic.WeylKretschmann` | Proved (0 sorry) | 7.7s | default | Weyl symmetries, `weyl_trace_free` ($n \ge 3$), Kretschmann |
+| `Basic.Sanity` | Proved (0 sorry) | 13.0s | default | `constScale`, `prod` |
+| `Diagonal.Basic` | Proved (0 sorry) | 3.9s | default | `DiagonalMetric`, inverse, 5 diagonal Christoffel cases |
+| `Diagonal.Curvature` | Proved (0 sorry) | 4.6s | default | Diagonal Riemann, Ricci, scalar, Einstein, Kretschmann |
+| `Solutions.Minkowski` | Proved (0 sorry) | 4.4s | default | $(n+1)$-dim Minkowski |
+| `Solutions.DeSitter` | Proved (0 sorry) | 8.0s | default | 4D de Sitter & anti-de Sitter |
+| `Solutions.FLRW` | Proved (0 sorry) | 16.0s | default | 4D FLRW ($k \in \mathbb{R}$), Kretschmann, `flrw_friedmann_iff` |
+| `Solutions.BianchiKasner` | Proved (0 sorry) | 19.0s | default | 4D Bianchi I + Kasner vacuum & $K = -16 p_1 p_2 p_3 / t^4$ |
+| `Solutions.Schwarzschild` | Proved (0 sorry) | 13.0s | default | Unified exterior & interior, vacuum, $K = 48M^2/r^6$ |
+| `Solutions.ReissnerNordstrom` | Proved (0 sorry) | 29.0s | default | $R = 0$, electrovacuum $G_{\mu\nu} = 8\pi T^{\text{EM}}_{\mu\nu}$, Kretschmann |
+| `Solutions.KantowskiSachs` | Proved (0 sorry) | 31.0s | default | Curvature, Kretschmann, `ks_vacuum_iff` |
+| `Frame.Coframe` | Proved (0 sorry) | 8.9s | default | `OrthonormalCoframe` for $(s, +, \dots, +)$ |
+| `Frame.Cartan` | Proved (0 sorry) | 13.0s | default | Spin connection, Cartan 1st & 2nd structure equations, uniqueness |
+| `Frame.Equivalence` | Proved (0 sorry) | 5.5s | default | `curvForm_eq_riemann`, `riemann_eq_curvForm`, Ricci identity |
+| `Hypersurface.GaussianNormal` | Proved (0 sorry) | 6.7s | default | `GaussianNormalMetric`, `extCurv`, Christoffel split |
+| `Hypersurface.GaussCodazzi` | Proved (0 sorry) | 5.7s | default | Gauss, Codazzi, Ricci evolution |
+| `Hypersurface.Constraints` | Proved (0 sorry) | 19.0s | default | Hamiltonian & momentum constraints |
+| `Hypersurface.Raychaudhuri` | Proved (0 sorry) | 4.8s | default | Shear trace-free, Raychaudhuri equation |
+| `Integral.VolumeDivergence` | Proved (0 sorry) | 6.5s | default | Jacobi, Voss–Weyl, box divergence theorem |
+| `Integral.EinsteinHilbert` | Proved (0 sorry) | 24.0s | default | Dirac $\Gamma\Gamma$ split, box EH action, GHY boundary term |
+| `Integral.ChernGaussBonnet` | Proved (0 sorry) | 94.0s | default | 4D Pfaffian, Chern transgression, box CGB, Myers boundary term |
+| `Test.Audit` | Proved (0 sorry) | — | default | Integration tests + `#print axioms` on 71 headline theorems |
 
-## Dropped / Open Items
-- None in Milestone 1; every stated Phase 1 and Milestone 1 Phase 2 theorem is proved sorry-free.
+## Notes & Deferred Items
+- **Kerr metric:** Deferred as a stretch goal (Boyer–Lindquist off-diagonal $g_{t\phi}$ coordinate expansion is large; now that Phase 3 is complete, a Carter orthonormal tetrad is the clean path if needed later).
+- **Signature note in Chern–Gauss–Bonnet:** In general signature $(s, +, +, +)$ ($s^2 = 1$), the Myers–Chern boundary term is $8\sqrt{|h|}(\det K + s\,\hat{G}_{ab} K^{ab})$, which specializes to $8\sqrt{|h|}(\det K - \hat{G}_{ab} K^{ab})$ in Lorentzian signature ($s = -1$) and $8\sqrt{|h|}(\det K + \hat{G}_{ab} K^{ab})$ in Riemannian signature ($s = +1$).
