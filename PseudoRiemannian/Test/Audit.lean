@@ -236,5 +236,30 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.deriv_ksReducedLagrangian_N_eq_hamiltonian
 #print axioms PseudoRiemannian.deriv_bianchiIReducedLagrangian_N_eq_hamiltonian
 
+-- WP3 Axiom Audit (Standard Matter: Perfect Fluid, Scalar Field, Continuity, Klein-Gordon, Friedmann)
+#print axioms PseudoRiemannian.MetricField.einstein_trace_identity
+#print axioms PseudoRiemannian.MetricField.einstein_trace_identity_4d
+#print axioms PseudoRiemannian.MetricField.trace_perfectFluidStress
+#print axioms PseudoRiemannian.MetricField.trace_perfectFluidStress_4d
+#print axioms PseudoRiemannian.MetricField.trace_scalarFieldStress
+#print axioms PseudoRiemannian.MetricField.trace_scalarFieldStress_4d
+#print axioms PseudoRiemannian.MetricField.volDensity_mul_dAlembertian
+#print axioms PseudoRiemannian.MetricField.divTensor02_scalarFieldStress
+#print axioms PseudoRiemannian.LapseMetric.homogeneousScalar_lagrangian_eq_pressure
+#print axioms PseudoRiemannian.LapseMetric.homogeneousScalar_stress_eq_perfectFluid
+#print axioms PseudoRiemannian.flrw_continuity_iff
+#print axioms PseudoRiemannian.flrwLapse_continuity_iff
+#print axioms PseudoRiemannian.ks_continuity_iff
+#print axioms PseudoRiemannian.bianchiI_continuity_iff
+#print axioms PseudoRiemannian.flrw_dAlembertian
+#print axioms PseudoRiemannian.flrw_kleinGordon_iff
+#print axioms PseudoRiemannian.flrwLapse_dAlembertian
+#print axioms PseudoRiemannian.ks_kleinGordon_iff
+#print axioms PseudoRiemannian.bianchiI_kleinGordon_iff
+#print axioms PseudoRiemannian.flrwLapse_friedmann_iff
+#print axioms PseudoRiemannian.flrwLapse_friedmann_list_iff
+#print axioms PseudoRiemannian.flrw_friedmann_list_iff
+
+
 
 

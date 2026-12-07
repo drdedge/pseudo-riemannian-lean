@@ -35,6 +35,8 @@ import PseudoRiemannian.Integral.ParamCalculus
 import PseudoRiemannian.Integral.PalatiniVariation
 import PseudoRiemannian.Integral.FirstVariation
 import PseudoRiemannian.Integral.Minisuperspace
+import PseudoRiemannian.Matter.StressEnergy
+import PseudoRiemannian.Matter.CosmologyMatter
 
 /-!
 # PseudoRiemannian
