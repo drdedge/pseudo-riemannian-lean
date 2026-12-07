@@ -37,6 +37,7 @@ import PseudoRiemannian.Integral.FirstVariation
 import PseudoRiemannian.Integral.Minisuperspace
 import PseudoRiemannian.Matter.StressEnergy
 import PseudoRiemannian.Matter.CosmologyMatter
+import PseudoRiemannian.Matter.KantowskiSachsMatter
 
 /-!
 # PseudoRiemannian
