@@ -671,7 +671,28 @@ example : ∃ x ∈ (flrw Real.exp 0 Real.contDiff_exp).domain,
 
 end WP3Matter
 
+section WP4KantowskiSachs
+
+/-- WP4 instantiation: Nariai-type static Kantowski–Sachs `a(t) = 1, b(t) = 1` with `Λ = 1`
+satisfies the volume-curvature identity `V R = 2 V̈ - V Q + V · ³R` (both sides equal `2`). -/
+example :
+    ksVolume (fun _ => 1) (fun _ => 1) 0 * ksRicciScalar (fun _ => 1) (fun _ => 1) 0 =
+      2 * iteratedDeriv 2 (ksVolume (fun _ => 1) (fun _ => 1)) 0 -
+        ksVolume (fun _ => 1) (fun _ => 1) 0 * ksShearQuad (fun _ => 1) (fun _ => 1) 0 +
+        ksVolume (fun _ => 1) (fun _ => 1) 0 * ksSpatialRicciScalar (fun _ => 1) 0 :=
+  ks_volume_ricci_identity contDiff_const contDiff_const one_ne_zero one_ne_zero
+
+/-- WP4 instantiation: `ksFirstIntegral` is constant on `Set.univ` for `b(t) = 1, Λ = 1`. -/
+example (t₁ t₂ : ℝ) :
+    ksFirstIntegral (fun _ => 1) 1 t₁ = ksFirstIntegral (fun _ => 1) 1 t₂ := by
+  refine ksFirstIntegral_const_on_interval contDiff_const convex_univ (fun _ _ => one_ne_zero)
+    (fun t _ => ?_) t₁ (Set.mem_univ t₁) t₂ (Set.mem_univ t₂)
+  simp [deriv_const, iteratedDeriv_const]
+
+end WP4KantowskiSachs
+
 end PseudoRiemannian.Test
+
 
 
 

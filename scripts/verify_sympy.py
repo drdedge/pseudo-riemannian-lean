@@ -224,6 +224,30 @@ def main():
     box_phi_FN = sp.diff(sqrt_g_FN * (-1 / N ** 2) * phip, t) / sqrt_g_FN
     check_eq("FLRW(N) Box phi = -d/dt(a^3 phi'/N) / (N a^3)", box_phi_FN, -sp.diff(a ** 3 * phip / N, t) / (N * a ** 3))
 
+    print("11. WP4 Kantowski-Sachs with Matter & Volume Identities:")
+    check_eq(
+        "KS(N) G_11/g_11",
+        G_KSN[1, 1] / g_KS_N[1, 1],
+        -(2 * Bpp / (N ** 2 * B) - 2 * Bp * Np / (N ** 3 * B) + Bp ** 2 / (N ** 2 * B ** 2) + 1 / B ** 2),
+    )
+    check_eq(
+        "KS(N) G_22/g_22",
+        G_KSN[2, 2] / g_KS_N[2, 2],
+        -(App / (N ** 2 * A) + Bpp / (N ** 2 * B) - (Ap / A + Bp / B) * Np / N ** 3 + Ap * Bp / (N ** 2 * A * B)),
+    )
+    V_KS = A * B ** 2
+    Q_KS = 2 * (2 * Ap * Bp / (A * B) + Bp ** 2 / B ** 2)
+    R3_KS = 2 / B ** 2
+    check_eq("KS V R = 2 V'' - V Q + V R3", V_KS * (2 * App / A + 4 * Bpp / B + 4 * Ap * Bp / (A * B) + 2 * (1 + Bp ** 2) / B ** 2), 2 * sp.diff(V_KS, t, 2) - V_KS * Q_KS + V_KS * R3_KS)
+    Lam = sp.Symbol("Lam", real=True)
+    I_KS = B * (Bp ** 2 + 1) - Lam * B ** 3 / 3
+    check_eq("KS first integral dI/dt", sp.diff(I_KS, t), Bp * (2 * B * Bpp + Bp ** 2 + 1 - Lam * B ** 2))
+    check_eq(
+        "KS V'' - 3 d/dt(A B B') - A = A B^2 (G_11/g_11 - G_22/g_22)",
+        sp.diff(V_KS, t, 2) - 3 * sp.diff(A * B * Bp, t) - A,
+        A * B ** 2 * ((-(2 * Bpp / B + (1 + Bp ** 2) / B ** 2)) - (-(App / A + Bpp / B + Ap * Bp / (A * B)))),
+    )
+
     print("\nALL SYMPY CROSS-CHECKS PASSED!")
 
 

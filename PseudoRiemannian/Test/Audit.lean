@@ -260,6 +260,27 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.flrwLapse_friedmann_list_iff
 #print axioms PseudoRiemannian.flrw_friedmann_list_iff
 
+-- WP4 Axiom Audit (Kantowski-Sachs with Matter, Volume-Curvature Identities, First Integral)
+#print axioms PseudoRiemannian.ksLapse_scalarCurvature_eq_timeFn
+#print axioms PseudoRiemannian.ksLapse_einstein_11
+#print axioms PseudoRiemannian.ksLapse_einstein_22
+#print axioms PseudoRiemannian.ksLapse_einstein_33
+#print axioms PseudoRiemannian.ksLapse_einstein_offdiag
+#print axioms PseudoRiemannian.ksLapse_fluid_iff
+#print axioms PseudoRiemannian.ksLapse_dust_iff
+#print axioms PseudoRiemannian.ks_fluid_iff
+#print axioms PseudoRiemannian.ks_dust_iff
+#print axioms PseudoRiemannian.ks_volume_ricci_identity
+#print axioms PseudoRiemannian.ks_volume_scalarCurvature_identity
+#print axioms PseudoRiemannian.bianchiI_volume_ricci_identity
+#print axioms PseudoRiemannian.bianchiI_volume_scalarCurvature_identity
+#print axioms PseudoRiemannian.deriv_ksFirstIntegral
+#print axioms PseudoRiemannian.deriv_ksFirstIntegral_eq_zero
+#print axioms PseudoRiemannian.ksFirstIntegral_const_on_interval
+#print axioms PseudoRiemannian.ks_volume_secondDeriv_sub_three_deriv
+#print axioms PseudoRiemannian.ks_volume_secondDeriv_sub_three_deriv_of_fluid
+
+
 
 
 
