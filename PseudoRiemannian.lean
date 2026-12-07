@@ -44,6 +44,9 @@ import PseudoRiemannian.Matter.CosmologyMatter
 import PseudoRiemannian.Matter.KantowskiSachsMatter
 import PseudoRiemannian.Matter.DoubleDualRiemann
 import PseudoRiemannian.Matter.ScalarTensorFLRW
+import PseudoRiemannian.Basic.Diffeomorphism
+import PseudoRiemannian.Hypersurface.LevelSet
+import PseudoRiemannian.Hypersurface.ChartTransport
 
 /-!
 # PseudoRiemannian

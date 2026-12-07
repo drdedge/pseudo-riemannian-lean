@@ -336,6 +336,27 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.stLagrangianP_EL_a
 #print axioms PseudoRiemannian.stLagrangianP_EL_phi
 
+-- WP8 Axiom Audit (Diffeomorphism Invariance, Level-Set Gauss-Codazzi, Chart Transport)
+#print axioms PseudoRiemannian.MetricField.pullback_inv
+#print axioms PseudoRiemannian.MetricField.pullback_christoffel
+#print axioms PseudoRiemannian.MetricField.pullback_riemann
+#print axioms PseudoRiemannian.MetricField.pullback_riemannLower
+#print axioms PseudoRiemannian.MetricField.pullback_ricci
+#print axioms PseudoRiemannian.MetricField.pullback_scalarCurvature
+#print axioms PseudoRiemannian.MetricField.pullback_einstein
+#print axioms PseudoRiemannian.LevelSetHypersurface.extCurv_symm
+#print axioms PseudoRiemannian.LevelSetHypersurface.gauss_formula
+#print axioms PseudoRiemannian.LevelSetHypersurface.weingarten_formula
+#print axioms PseudoRiemannian.LevelSetHypersurface.gauss_equation
+#print axioms PseudoRiemannian.LevelSetHypersurface.codazzi_equation
+#print axioms PseudoRiemannian.GaussianNormalMetric.transport_scalarCurvature
+#print axioms PseudoRiemannian.GaussianNormalMetric.transport_hamiltonian_constraint
+#print axioms PseudoRiemannian.GaussianNormalMetric.transport_momentum_constraint
+#print axioms PseudoRiemannian.GaussianNormalMetric.transport_gauss_equation
+#print axioms PseudoRiemannian.GaussianNormalMetric.transport_codazzi_equation
+#print axioms PseudoRiemannian.GaussianNormalMetric.transport_raychaudhuri
+
+
 
 
 
