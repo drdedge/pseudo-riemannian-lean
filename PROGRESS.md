@@ -8,12 +8,12 @@
 ## Phase Status
 - [x] **Step 0:** Ecosystem survey & design note approved.
 - [x] **Phase 1:** Core definitions and tensor identities in dimension $n$, arbitrary signature.
-- [x] **Phase 2:** Diagonal metric reductions + Minkowski, de Sitter, anti-de Sitter, FLRW, Bianchi I, Kasner, Schwarzschild (exterior & interior), Reissner–Nordström, Kantowski–Sachs. *(Kerr deferred as stretch goal; better approached via Phase 3 Carter orthonormal tetrad.)*
+- [x] **Phase 2:** Diagonal metric reductions + Minkowski, de Sitter, anti-de Sitter, FLRW, Bianchi I, Kasner, Schwarzschild (exterior & interior), Reissner–Nordström, Kantowski–Sachs.
 - [x] **Phase 3:** Orthonormal frames, Cartan's two structure equations, and equivalence with coordinate Riemann (`curvForm_eq_riemann`).
 - [x] **Phase 4:** Hypersurfaces in Gaussian normal coordinates: Gauss, Codazzi, Hamiltonian & momentum constraints, Raychaudhuri equation.
 - [x] **Phase 5:** Box integral identities: volume divergence theorem, Einstein–Hilbert + Gibbons–Hawking, and 4D Chern–Gauss–Bonnet with Myers–Chern boundary term (`8√|h| (det K - Ĝ_{ab} K^{ab})` for Lorentzian `s = -1`, `8√|h| (det K + Ĝ_{ab} K^{ab})` for Riemannian `s = +1`).
 
-## Module Log (Phases 1–5)
+## Module Log
 
 | Module | Status | Compile time | `maxHeartbeats` | Notes |
 |---|---|---:|---|---|
@@ -33,6 +33,7 @@
 | `Solutions.DeSitter` | Proved (0 sorry) | 8.0s | default | 4D de Sitter & anti-de Sitter |
 | `Solutions.FLRW` | Proved (0 sorry) | 16.0s | default | 4D FLRW ($k \in \mathbb{R}$), Kretschmann, `flrw_friedmann_iff` |
 | `Solutions.BianchiKasner` | Proved (0 sorry) | 19.0s | default | 4D Bianchi I + Kasner vacuum & $K = -16 p_1 p_2 p_3 / t^4$ |
+| `Solutions.StaticSpherical` | Proved (0 sorry) | — | default | General 4D static spherically symmetric metric ($ds^2 = -f(r)\,dt^2 + f(r)^{-1}\,dr^2 + r^2 d\Omega^2$): Christoffel, Riemann, Ricci, scalar, Einstein, Kretschmann |
 | `Solutions.Schwarzschild` | Proved (0 sorry) | 13.0s | default | Unified exterior & interior, vacuum, $K = 48M^2/r^6$ |
 | `Solutions.ReissnerNordstrom` | Proved (0 sorry) | 29.0s | default | $R = 0$, electrovacuum $G_{\mu\nu} = 8\pi T^{\text{EM}}_{\mu\nu}$, Kretschmann |
 | `Solutions.KantowskiSachs` | Proved (0 sorry) | 31.0s | default | Curvature, Kretschmann, `ks_vacuum_iff` |
@@ -48,8 +49,8 @@
 | `Integral.ChernGaussBonnet` | Proved (0 sorry) | — | default | Barrel re-exporting 10 submodules (`LeviCivita4`, `PfaffianAlgebra`, `PfaffianIdentity`, `TransgressionDef`, `TransgressionDiv`, `BoxIdentity`, `LeviCivita3`, `AdaptedCoframe`, `MyersSplit`, `MyersBoundary`, each < 675 lines) |
 | `Solutions.TimeFunctions` | Proved (0 sorry) | 5.7s | default | WP0: 1D time-function bridges + domain point existence for FLRW, de Sitter, anti-de Sitter, Bianchi I, Kasner, Kantowski–Sachs |
 | `Hypersurface.Lapse` | Proved (0 sorry) | 9.0s | default | WP1: `LapseMetric` ($ds^2 = s N^2 dt^2 + h_{ij} dx^i dx^j$, zero shift), $K_{ij} = \frac{1}{2N}\partial_0 h_{ij}$, full Christoffel split, `GaussianNormalMetric.toLapseMetric` |
-| `Hypersurface.LapseCurvature` | Proved (0 sorry) | 21.0s | default | WP1: Gauss, Codazzi, $R_{00}$, Hamiltonian & momentum constraints, $\sqrt{|g|} R$ density identity (general $s$ and explicit $s = -1$), $N = 1$ Gaussian-normal recovery |
-| `Hypersurface.LapseCosmology` | Proved (0 sorry) | 17.0s | default | WP1: FLRW, Kantowski–Sachs, and Bianchi I with lapse $N(t)$ ($R$, $G_{00}$, exact density identities, domain point existence) |
+| `Hypersurface.LapseCurvature` | Proved (0 sorry) | 21.0s | default | WP1 (Tier 3 umbrella re-exporting `LapseCurvature/`): Gauss, Codazzi, $R_{00}$, Hamiltonian & momentum constraints, $\sqrt{|g|} R$ density identity (general $s$ and explicit $s = -1$), $N = 1$ Gaussian-normal recovery |
+| `Hypersurface.LapseCosmology` | Proved (0 sorry) | 17.0s | default | WP1 (Tier 3 umbrella re-exporting `LapseCosmology/`): FLRW, Kantowski–Sachs, and Bianchi I with lapse $N(t)$ ($R$, $G_{00}$, exact density identities, domain point existence) |
 | `Integral.ParamCalculus` | Proved (0 sorry) | 11.0s | default | WP2: `MetricFamily`, parameter derivatives, $\delta\det$, $\delta\sqrt{|g|}$, $\delta g^{\mu\nu}$, joint $C^k$ smoothness & Schwarz symmetry |
 | `Integral.PalatiniVariation` | Proved (0 sorry) | 12.0s | default | WP2(a): Palatini identity, pointwise $\delta(\sqrt{|g|} R) = -\sqrt{|g|} G^{\mu\nu}\delta g_{\mu\nu} + \partial_\mu(\sqrt{|g|} w^\mu)$, box-integrated first variation |
 | `Integral.FirstVariation` | Proved (0 sorry) | 14.0s | default | WP2(a)–(d): `LapseFamily`, $x^0 = \text{const}$ face term via $\pi^{ij}$, GHY cancellation, $n$-dim & 4D York split ($-\frac{4}{3} K \delta\sqrt{|h|}$), one-parameter EH + $g\cdot$GHY family |
@@ -61,20 +62,22 @@
 | `Hypersurface.GeneralRaychaudhuri` | Proved (0 sorry) | 6.7s | default | WP5: Vector Ricci identity, general Raychaudhuri equation, divergence form, box-integrated form via `integral_volDensity_divVector_box`, Gaussian-normal recovery |
 | `Solutions.GaussBonnetSolutions` | Proved (0 sorry) | 5.0s | default | WP6: Closed-form `gaussBonnetDensity` + 1D time-function bridges for FLRW, Bianchi I, Kantowski–Sachs, Schwarzschild ($= K$), Reissner–Nordström, de Sitter, anti-de Sitter |
 | `Integral.ChernGaussBonnet.MyersCosmology` | Proved (0 sorry) | 12.0s | default | WP6: 3D Myers expansion–shear split ($H(G_{00} - 2H^2) + \det\sigma - \hat{S}_{ij}\sigma^{ij}$), FLRW Myers density $8\dot{a}(\dot{a}^2 + 3k)$, periodic spatial side-flux cancellation on a coordinate box |
-| `Matter.DoubleDualRiemann` | Proved (0 sorry) | 30.0s | default | WP7: Double-dual Riemann tensor $P^{\mu\nu\alpha\beta}$ (symmetries + $\nabla_\mu P^{\mu\nu\alpha\beta} = 0$), FLRW lapse evaluations of $G^{\mu\nu}\partial_\mu\phi\partial_\nu\phi$, $P^{\mu\nu\alpha\beta}\partial_\mu\phi\partial_\alpha\phi\nabla_\nu\nabla_\beta\phi$, and $\mathcal{G}$ |
+| `Matter.DoubleDualRiemann` | Proved (0 sorry) | 30.0s | default | WP7 (Tier 3 umbrella re-exporting `DoubleDualRiemann/`): Double-dual Riemann tensor $P^{\mu\nu\alpha\beta}$ (symmetries + $\nabla_\mu P^{\mu\nu\alpha\beta} = 0$), FLRW lapse evaluations of $G^{\mu\nu}\partial_\mu\phi\partial_\nu\phi$, $P^{\mu\nu\alpha\beta}\partial_\mu\phi\partial_\alpha\phi\nabla_\nu\nabla_\beta\phi$, and $\mathcal{G}$ |
 | `Matter.ScalarTensorFLRW` | Proved (0 sorry) | 11.0s | default | WP7: 4 reduced FLRW scalar-tensor Lagrangians, total-derivative reductions, exact $N$-derivatives, and unit-lapse $(a, \phi)$ Euler–Lagrange polynomials |
-| `Basic.Diffeomorphism` | Proved (0 sorry) | 18.0s | default | WP8(a): $C^3$ pullback metric, Christoffel transformation law, Riemann/Ricci/Einstein tensoriality, `scalarCurvature` diffeomorphism invariance |
-| `Hypersurface.LevelSet` | Proved (0 sorry) | 14.0s | default | WP8(b): General `LevelSetHypersurface` with unit normal $n$, $K_{ij} = e_i^\mu e_j^\nu \nabla_\mu n_\nu$, Gauss & Weingarten formulas, general Gauss & Codazzi without Gaussian-normal coordinates |
+| `Basic.Diffeomorphism` | Proved (0 sorry) | 18.0s | default | WP8(a) (Tier 3 umbrella re-exporting `Diffeomorphism/`): $C^3$ pullback metric, Christoffel transformation law, Riemann/Ricci/Einstein tensoriality, `scalarCurvature` diffeomorphism invariance |
+| `Hypersurface.LevelSet` | Proved (0 sorry) | 14.0s | default | WP8(b) (Tier 3 umbrella re-exporting `LevelSet/`): General `LevelSetHypersurface` with unit normal $n$, $K_{ij} = e_i^\mu e_j^\nu \nabla_\mu n_\nu$, Gauss & Weingarten formulas, general Gauss & Codazzi without Gaussian-normal coordinates |
 | `Hypersurface.ChartTransport` | Proved (0 sorry) | 6.0s | default | WP8(c): Transport of Gaussian-normal Hamiltonian/momentum constraints, Gauss, Codazzi, Raychaudhuri, and `scalarCurvature` to any chart via $C^3$ diffeomorphism |
-| `Frame.BianchiClassA` | Proved (0 sorry) | 22.0s | default | WP9: General Bianchi Class A coframes via Cartan structure equations (`connForm_unique`, `curvForm_eq_riemann`), $^3R$, $R$, $G_{00} = Q/2 + \,^3R/2$, $VR = 2\ddot{V} - VQ + V\,^3R$ |
+| `Frame.BianchiClassA` | Proved (0 sorry) | 22.0s | default | WP9 (Tier 3 umbrella re-exporting `BianchiClassA/`): General Bianchi Class A coframes via Cartan structure equations (`connForm_unique`, `curvForm_eq_riemann`), $^3R$, $R$, $G_{00} = Q/2 + \,^3R/2$, $VR = 2\ddot{V} - VQ + V\,^3R$ |
 | `Solutions.BianchiIX` | Proved (0 sorry) | 6.0s | default | WP9: SU(2) left-invariant coframe in Euler angles, Bianchi IX curvature/constraints/volume identity, closed FLRW ($k = +1$) agreement |
 | `Analysis.BangToCrunch` | Proved (0 sorry) | 17.0s | default | WP10: Simple-zero integrability, existence of $C^2$ bang-to-crunch solution of $a^2\dot{a}^2 = P(a)$ across turnaround, change-of-variables $\int_0^{2 t_m} f(a(t))\,dt = 2\int_0^{a_m} f(u) u/\sqrt{P(u)}\,du$ |
 | `Analysis.EndpointLimits` | Proved (0 sorry) | 7.8s | default | WP10: Endpoint limits of $a^2\dot{a}$ at dust/radiation bangs ($\to 0$) and kinetic-scalar ends ($(a^2\dot{a})^2 \to \kappa^2 (a^3\dot{\phi})^2/6$) |
-| `Basic.Geodesic` | Proved (0 sorry) | 12.0s | default | Issue #17: Affine geodesics, constant norm, Killing vectors & conserved quantities, FLRW comoving geodesics, Schwarzschild radial energy & circular orbit Kepler law |
-| `Matter.EnergyConditions` | Proved (0 sorry) | 31.0s | default | Issue #17: NEC/WEC/SEC/DEC, Lorentzian reverse Cauchy–Schwarz (`OrthonormalCoframe`, `LapseMetric`), perfect fluid & scalar field characterizations, Raychaudhuri focusing theorem |
+| `Basic.Geodesic` | Proved (0 sorry) | 12.0s | default | Issue #17: Affine geodesics, constant norm, Killing vectors & conserved quantities |
+| `Solutions.Geodesics` | Proved (0 sorry) | — | default | Issue #17: FLRW comoving geodesics; Schwarzschild Killing fields, radial geodesic energy, and circular equatorial orbits (Kepler's third law) |
+| `Matter.EnergyConditions` | Proved (0 sorry) | 31.0s | default | Issue #17 (Tier 3 umbrella re-exporting `EnergyConditions/`): NEC/WEC/SEC/DEC, Lorentzian reverse Cauchy–Schwarz (`OrthonormalCoframe`, `LapseMetric`), perfect fluid & scalar field characterizations, Raychaudhuri focusing theorem |
 | `Solutions.SchwarzschildDeSitter` | Proved (0 sorry) | 18.0s | default | Issue #17: 4D Schwarzschild–de Sitter (Kottler): `Ric = Λ g`, `R = 4 Λ`, `G + Λ g = 0`, `K = GB = 48 M²/r⁶ + 8/3 Λ²`, `Λ = 0` Schwarzschild limit |
 | `Solutions.KerrTetrad` & `Solutions.Kerr` | Proved (0 sorry) | 45.0s | default | Issue #17: 4D Kerr spacetime in Boyer–Lindquist coordinates via Carter orthonormal tetrad: Cartan structure equations, `Ric = 0`, `R = 0`, `G = 0`, exact Kretschmann scalar $48 M^2 (r^6 - 15 r^4 a^2 \cos^2\theta + 15 r^2 a^4 \cos^4\theta - a^6 \cos^6\theta)/\Sigma^6$ |
-| `Test.Audit` | Proved (0 sorry) | — | default | Integration tests + `#print axioms` on 316 headline theorems |
+| `Test.Instantiation` | Proved (0 sorry) | — | default | Non-vacuity & end-to-end instantiation tests across Phases 2–5, WP0–WP10, and Issue #17 |
+| `Test.Audit` | Proved (0 sorry) | — | default | Integration tests + `#print axioms` on 320 headline theorems |
 
 ## Work Packages (WP0–WP10) & Further Targets
 - [x] **WP0 — Housekeeping:** Apache-2.0 `LICENSE` (added in `v0.1.0`), `COMPAT_4_33_1.md` (Lean 4.36.0 ↔ 4.33.1 Mathlib API map), `ChernGaussBonnet.lean` split into 10 submodules (< 675 lines each, public API unchanged), `Solutions/TimeFunctions.lean` (1D time-function bridges for Ricci scalar, Einstein components, Kretschmann scalar, plus domain point existence; Gauss–Bonnet time-function bridges completed in WP6).
@@ -89,9 +92,8 @@
 - [x] **WP9 — Bianchi class A (at least type IX):** `Frame/BianchiClassA.lean`, `Solutions/BianchiIX.lean`. Proved general Bianchi Class A coframe curvature via Cartan's structure equations (`connForm_unique`, `curvForm_eq_riemann`), SU(2) left-invariant coframe in Euler angles, Bianchi IX $^3R$, $R$, $G_{00} = Q/2 + \,^3R/2$, Hamiltonian constraint, $VR = 2\ddot{V} - VQ + V\,^3R$, and closed FLRW ($k = +1$) agreement at $a_1 = a_2 = a_3 = a$.
 - [x] **WP10 — Whole histories (ODE & analysis):** `Analysis/BangToCrunch.lean`, `Analysis/EndpointLimits.lean`. Proved simple-zero integrability, existence of a $C^2$ bang-to-crunch solution of $a^2\dot{a}^2 = P(a)$ rising $0 \to a_m$ and returning symmetrically across the turnaround, change-of-variables $\int_0^{2 t_m} f(a(t))\,dt = 2\int_0^{a_m} f(u) u/\sqrt{P(u)}\,du$, and endpoint limits of $a^2\dot{a}$ at dust/radiation bangs ($\to 0$) and kinetic-scalar ends ($(a^2\dot{a})^2 \to \kappa^2 (a^3\dot{\phi})^2/6$).
 - [x] **Issue #18 — FLRW ergonomic API:** Explicit `ha : ContDiff ℝ 2 a` variants (`flrw_ricci_00'`, `flrw_scalarCurvature'`, `flrw_einstein_00'`, `flrw_einstein_spatial'`, `flrw_kretschmann'`), free-coupling Friedmann `flrw_friedmann_kappa_iff`, and `flrwDomain_exists_point`.
-- [x] **Issue #17 — Further targets:** Geodesics & Killing conserved quantities (`Basic/Geodesic.lean`), classical energy conditions & Raychaudhuri focusing (`Matter/EnergyConditions.lean`), 4D Schwarzschild–de Sitter (`Solutions/SchwarzschildDeSitter.lean`), and 4D Kerr spacetime via the Carter orthonormal tetrad (`Solutions/KerrTetrad.lean`, `Solutions/Kerr.lean`).
+- [x] **Issue #17 — Further targets:** Geodesics & Killing conserved quantities (`Basic/Geodesic.lean`, `Solutions/Geodesics.lean`), classical energy conditions & Raychaudhuri focusing (`Matter/EnergyConditions.lean`), 4D Schwarzschild–de Sitter (`Solutions/SchwarzschildDeSitter.lean`), and 4D Kerr spacetime via the Carter orthonormal tetrad (`Solutions/KerrTetrad.lean`, `Solutions/Kerr.lean`).
+- [x] **Tier 3 — Modularization:** Umbrella splits of large modules into submodule directories (`DoubleDualRiemann/`, `EnergyConditions/`, `LapseCosmology/`, `LevelSet/`, `LapseCurvature/`, `BianchiClassA/`, `Diffeomorphism/`), preserving the public API.
 
 ## Notes & Deferred Items
 - **Signature note in Chern–Gauss–Bonnet:** In general signature $(s, +, +, +)$ ($s^2 = 1$), the Myers–Chern boundary term is $8\sqrt{|h|}(\det K + s\,\hat{G}_{ab} K^{ab})$, which specializes to $8\sqrt{|h|}(\det K - \hat{G}_{ab} K^{ab})$ in Lorentzian signature ($s = -1$) and $8\sqrt{|h|}(\det K + \hat{G}_{ab} K^{ab})$ in Riemannian signature ($s = +1$).
-
-

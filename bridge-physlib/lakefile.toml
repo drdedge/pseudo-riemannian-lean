@@ -3,6 +3,11 @@ defaultTargets = ["BridgePhyslib"]
 enableArtifactCache = true
 restoreAllArtifacts = true
 
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
 [[require]]
 name = "PseudoRiemannian"
 path = ".."
