@@ -65,27 +65,8 @@ noncomputable def flrwKretschmann (a : ℝ → ℝ) (k t : ℝ) : ℝ :=
 /-- Whenever `a t ≠ 0`, there exists a point `x ∈ (flrw a k ha).domain` with `x 0 = t`. -/
 theorem flrw_exists_point_of_ne_zero {a : ℝ → ℝ} {k t : ℝ} (ha : ContDiff ℝ 2 a)
     (ht : a t ≠ 0) :
-    ∃ x ∈ (flrw a k ha).domain, x 0 = t := by
-  let r : ℝ := 1 / (|k| + 2)
-  refine ⟨![t, r, Real.pi / 2, 0], ?_, rfl⟩
-  have hden : 0 < |k| + 2 := by linarith [abs_nonneg k]
-  have hr : 0 < r := div_pos one_pos hden
-  have hkr : 1 - k * r ^ 2 > 0 := by
-    have hk_le : k ≤ |k| := le_abs_self k
-    have hden_ge : 2 ≤ |k| + 2 := by linarith [abs_nonneg k]
-    have hsq_gt : k < (|k| + 2) ^ 2 := by nlinarith
-    have hmul : k * r ^ 2 < 1 := by
-      have hden_sq : 0 < (|k| + 2) ^ 2 := sq_pos_of_pos hden
-      have hrew : k * r ^ 2 = k / (|k| + 2) ^ 2 := by
-        dsimp only [r]
-        field_simp [ne_of_gt hden]
-      rw [hrew, div_lt_one hden_sq]
-      exact hsq_gt
-    linarith
-  have hsin : Real.sin (Real.pi / 2) ≠ 0 := by
-    rw [Real.sin_pi_div_two]
-    exact one_ne_zero
-  exact ⟨ht, hkr, hr, hsin⟩
+    ∃ x ∈ (flrw a k ha).domain, x 0 = t :=
+  flrwDomain_exists_point a k t ht
 
 /-- Bridge theorem: the FLRW Ricci scalar at `x ∈ (flrw a k ha).domain` with `x 0 = t` equals
 `flrwRicciScalar a k t`. -/

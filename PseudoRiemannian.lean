@@ -59,6 +59,7 @@ import PseudoRiemannian.Solutions.DeSitter
 import PseudoRiemannian.Solutions.FLRW
 import PseudoRiemannian.Solutions.BianchiKasner
 import PseudoRiemannian.Solutions.BianchiIX
+import PseudoRiemannian.Solutions.StaticSpherical
 import PseudoRiemannian.Solutions.Schwarzschild
 import PseudoRiemannian.Solutions.SchwarzschildDeSitter
 import PseudoRiemannian.Solutions.ReissnerNordstrom

@@ -116,27 +116,8 @@ private theorem deriv_finset_prod {ι : Type*} [DecidableEq ι] (s : Finset ι)
 theorem adjugate_eq_sum_perm_entry {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (i k : Fin n) :
     A.adjugate i k =
       ∑ σ : Equiv.Perm (Fin n),
-        if σ i = k then (Equiv.Perm.sign σ : ℝ) * ∏ j ∈ Finset.univ.erase i, A (σ j) j else 0 := by
-  rw [Matrix.adjugate_apply, Matrix.det_apply]
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [Units.smul_def, zsmul_eq_mul]
-  by_cases hσ : σ i = k
-  · simp only [hσ, ↓reduceIte]
-    congr 1
-    rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i)]
-    have hi : Matrix.updateRow A k (Pi.single (M := fun _ : Fin n => ℝ) i 1) (σ i) i = 1 := by
-      rw [hσ, Matrix.updateRow_self, Pi.single_eq_same]
-    rw [hi, one_mul]
-    refine Finset.prod_congr rfl fun j hj => ?_
-    have hne : σ j ≠ k := fun h => (Finset.ne_of_mem_erase hj) (σ.injective (h.trans hσ.symm))
-    rw [Matrix.updateRow_ne hne]
-  · simp only [hσ, ↓reduceIte]
-    have hzero : ∏ j : Fin n,
-        Matrix.updateRow A k (Pi.single (M := fun _ : Fin n => ℝ) i 1) (σ j) j = 0 := by
-      refine Finset.prod_eq_zero (Finset.mem_univ (σ.symm k)) ?_
-      have hne : σ.symm k ≠ i := fun h => hσ (by simpa [h] using σ.apply_symm_apply k)
-      rw [σ.apply_symm_apply, Matrix.updateRow_self, Pi.single_eq_of_ne hne]
-    rw [hzero, mul_zero]
+        if σ i = k then (Equiv.Perm.sign σ : ℝ) * ∏ j ∈ Finset.univ.erase i, A (σ j) j else 0 :=
+  adjugate_eq_sum_perm A i k
 
 /-- Jacobi's formula for the parameter derivative of a symmetric invertible matrix family. -/
 theorem deriv_det_eq {n : ℕ} {A : ℝ → Matrix (Fin n) (Fin n) ℝ}
@@ -173,7 +154,7 @@ theorem deriv_det_eq {n : ℕ} {A : ℝ → Matrix (Fin n) (Fin n) ℝ}
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [adjugate_eq_sum_perm_entry (A 0) i k, Finset.sum_mul]
+    rw [adjugate_eq_sum_perm (A 0) i k, Finset.sum_mul]
   rw [hstep1, Finset.mul_sum]
   refine Finset.sum_congr rfl fun α _ => ?_
   rw [Finset.mul_sum]
@@ -544,7 +525,7 @@ theorem contDiffOn_joint_inv {k : WithTop ℕ∞} (hfam : fam.IsSmooth k) (μ ν
       fun p => ∑ σ : Equiv.Perm (Fin n),
         if σ μ = ν then (Equiv.Perm.sign σ : ℝ) *
           ∏ j ∈ Finset.univ.erase μ, fam.val p.1 p.2 (σ j) j else 0 := by
-    ext p; exact adjugate_eq_sum_perm_entry (fam.val p.1 p.2) μ ν
+    ext p; exact adjugate_eq_sum_perm (fam.val p.1 p.2) μ ν
   rw [hadj]
   refine ContDiffOn.sum fun σ _ => ?_
   by_cases hσ : σ μ = ν

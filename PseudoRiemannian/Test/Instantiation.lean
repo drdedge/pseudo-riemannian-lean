@@ -834,7 +834,7 @@ example : ∃ x ∈ (schwarzschildDeSitter 1 (1 / 100)).domain,
     ∀ μ ν, (schwarzschildDeSitter 1 (1 / 100)).einstein μ ν x +
       (1 / 100 : ℝ) * (schwarzschildDeSitter 1 (1 / 100)).val x μ ν = 0 := by
   refine ⟨![0, 4, Real.pi / 2, 0], ?_, ?_, ?_⟩
-  · simp [schwarzschildDeSitter, sdsDiag, sdsDomain, sdsF, Real.sin_pi_div_two]
+  · simp [schwarzschildDeSitter, sdsDiag, staticSphericalDomain, sdsF, Real.sin_pi_div_two]
     norm_num
   · apply sds_scalarCurvature
     simp [sdsDomain, sdsF, Real.sin_pi_div_two]; norm_num
