@@ -10,6 +10,7 @@ import PseudoRiemannian.Basic.RicciEinstein
 import PseudoRiemannian.Basic.WeylKretschmann
 import PseudoRiemannian.Basic.Sanity
 import PseudoRiemannian.Basic.Diffeomorphism
+import PseudoRiemannian.Basic.Atlas
 import PseudoRiemannian.Basic.Geodesic
 
 -- Diagonal metric reductions
@@ -28,6 +29,7 @@ import PseudoRiemannian.Hypersurface.GaussCodazzi
 import PseudoRiemannian.Hypersurface.Constraints
 import PseudoRiemannian.Hypersurface.Raychaudhuri
 import PseudoRiemannian.Hypersurface.Lapse
+import PseudoRiemannian.Hypersurface.ADM
 import PseudoRiemannian.Hypersurface.LapseCurvature
 import PseudoRiemannian.Hypersurface.LapseCosmology
 import PseudoRiemannian.Hypersurface.CongruenceKinematics

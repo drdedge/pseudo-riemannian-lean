@@ -445,3 +445,19 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.ppWave_gaussBonnetDensity_zero
 #print axioms PseudoRiemannian.planeWave_einstein_zero
 #print axioms PseudoRiemannian.planeWave_riemann_nonzero
+
+-- v0.3.0 Axiom Audit (Riccati Caustic Blow-Up, Full ADM Shift, Multi-Chart Atlas)
+#print axioms PseudoRiemannian.riccati_no_extension_past_caustic
+#print axioms PseudoRiemannian.MetricField.timelike_caustic_bound_of_sec
+#print axioms PseudoRiemannian.MetricField.timelike_caustic_bound_of_sec_4d
+#print axioms PseudoRiemannian.MetricField.null_caustic_bound_of_nec
+#print axioms PseudoRiemannian.MetricField.null_caustic_bound_of_nec_4d
+#print axioms PseudoRiemannian.ADMMetric.admMatrix_det
+#print axioms PseudoRiemannian.ADMMetric.toMetricField_inv
+#print axioms PseudoRiemannian.ADMMetric.adm_volDensity
+#print axioms PseudoRiemannian.ADMMetric.lieDerivShift_eq_covDeriv_sum
+#print axioms PseudoRiemannian.LapseMetric.toADMMetric_extCurv
+#print axioms PseudoRiemannian.ChartTransition.kretschmann_eq
+#print axioms PseudoRiemannian.ChartTransition.gaussBonnetDensity_eq
+#print axioms PseudoRiemannian.ChartTransition.einstein_field_eq_iff
+#print axioms PseudoRiemannian.MetricAtlas.gaussBonnetDensity_wellDefined
