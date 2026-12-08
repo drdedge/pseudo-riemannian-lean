@@ -32,7 +32,7 @@ Add to your project's `lakefile.toml` (with `lean-toolchain` set to `leanprover/
 [[require]]
 name = "PseudoRiemannian"
 git = "https://github.com/drdedge/pseudo-riemannian-lean.git"
-rev = "v0.4.0"
+rev = "v0.4.1"
 ```
 
 Then import and use:
@@ -153,7 +153,7 @@ If you use `PseudoRiemannian` in research or formalization work, please cite (ma
   year    = {2026},
   url     = {https://github.com/drdedge/pseudo-riemannian-lean},
   orcid   = {https://orcid.org/0009-0005-9120-0802},
-  version = {0.4.0}
+  version = {0.4.1}
 }
 ```
 

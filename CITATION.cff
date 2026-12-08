@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "PseudoRiemannian: A Sorry-Free Lean 4 Library for Chart-Level Pseudo-Riemannian Geometry and General Relativity"
 message: "If you use this software, please cite it using the metadata from this file."
 type: software
-version: "0.4.0"
+version: "0.4.1"
 license: Apache-2.0
 repository-code: "https://github.com/drdedge/pseudo-riemannian-lean"
 authors:
