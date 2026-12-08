@@ -5,9 +5,9 @@ import PseudoRiemannian.Matter.EnergyConditions.NullFocusing
 /-!
 # Finite-Parameter Caustic / Riccati Blow-Up Theorem
 
-This file formalizes the analytic singularity engine of the Hawking–Penrose singularity theorems:
-the 1D Riccati comparison and finite-parameter blow-up theorem, together with its direct
-applications to both timelike geodesic congruences under the Strong Energy Condition (SEC) and
+This file formalizes the Riccati caustic lemma used in the focusing step of Hawking–Penrose-type
+arguments (it is not itself a singularity theorem): the 1D Riccati comparison and
+finite-parameter blow-up lemma, together with its direct applications to both timelike geodesic congruences under the Strong Energy Condition (SEC) and
 null geodesic congruences under the Null Energy Condition (NEC).
 
 ## Main results
@@ -20,7 +20,7 @@ null geodesic congruences under the Null Energy Condition (NEC).
    * `riccati_no_extension_past_caustic`: `T < -d / θ 0`.
    * `riccati_comparison_bound`:
      `∀ t ∈ Set.Icc 0 T, 0 < 1 + (θ 0 / d) * t ∧ θ t ≤ θ 0 / (1 + (θ 0 / d) * t)`.
-   * `riccati_no_global_extension`: no solution exists on `[0, ∞)`.
+   * `riccati_no_global_extension`: ODE statement: no solution exists on `[0, ∞)`.
 
 2. **Timelike SEC Geodesic Congruence Caustic Theorem**:
    * `MetricField.timelike_caustic_bound_of_sec`: for an irrotational unit timelike geodesic
@@ -29,7 +29,7 @@ null geodesic congruences under the Null Energy Condition (NEC).
    * `MetricField.timelike_caustic_bound_of_sec_4d`: 4D specialization `τ < -3 / θ₀`.
 
 3. **Null NEC Geodesic Congruence Caustic Theorem**:
-   * `MetricField.null_caustic_bound_of_nec`: for a twist-free nonvanishing affinely parameterized
+   * `MetricField.null_caustic_bound_of_nec`: for a closed-`k♭` ("twist-free") nonvanishing affinely parameterized
      null geodesic congruence `k` solving `G_{μν} + Λ g_{μν} = κ² T_{μν}` with NEC along an
      integral curve `γ` on `[0, τ]` and `θ₀ = θ(γ 0) < 0`, we have `τ < -(m - 1) / θ₀`
      (in dimension `n = m + 1`, `2 ≤ m`, for any cosmological constant `Λ ∈ ℝ`).

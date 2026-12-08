@@ -462,7 +462,7 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.ChartTransition.einstein_field_eq_iff
 #print axioms PseudoRiemannian.MetricAtlas.gaussBonnetDensity_wellDefined
 
--- v0.4.0 Axiom Audit (Atlas Integration, Full ADM Dynamics & Variations, Trapped Surfaces & Singularity Theorems)
+-- v0.4.0 Axiom Audit (Atlas Integration, Full ADM Dynamics & Variations, Trapped Null Pairs & Chart-Level Congruence Breakdown)
 #print axioms PseudoRiemannian.ChartTransition.volDensity_eq
 #print axioms PseudoRiemannian.ChartTransition.integral_volDensity_eq
 #print axioms PseudoRiemannian.ChartTransition.integral_einsteinHilbert_eq
@@ -482,10 +482,10 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.ADMFamily.york_split_4d
 #print axioms PseudoRiemannian.ADMFamily.eh_add_yorkGHY_faceVariation_4d
 #print axioms PseudoRiemannian.OrthonormalCoframe.futureCausal_add_isCausal
-#print axioms PseudoRiemannian.MetricField.hawking_timelike_incompleteness_of_sec_4d
-#print axioms PseudoRiemannian.MetricField.penrose_trapped_surface_null_incompleteness_4d
-#print axioms PseudoRiemannian.schwarzschild_interior_trapped_surface
+#print axioms PseudoRiemannian.MetricField.timelike_congruence_breakdown_of_sec_4d
+#print axioms PseudoRiemannian.MetricField.null_pair_congruence_breakdown_of_nec_4d
+#print axioms PseudoRiemannian.schwarzschild_interior_trapped_null_pair
 #print axioms PseudoRiemannian.schwarzschildNull_integral_curve_bound
-#print axioms PseudoRiemannian.flrw_hawking_caustic_bound_of_sec
+#print axioms PseudoRiemannian.flrw_caustic_bound_of_sec
 #print axioms PseudoRiemannian.kerrMetric_val_03
 #print axioms PseudoRiemannian.MetricField.IsTrappedNullPair.ne
