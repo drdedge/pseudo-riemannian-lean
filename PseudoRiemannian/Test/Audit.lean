@@ -1,5 +1,8 @@
 import PseudoRiemannian
 import PseudoRiemannian.Test.Instantiation
+-- The tutorial example is not part of the root umbrella; importing it here makes CI build it,
+-- audit its theorems below, and include it in `Test/FullAudit.lean` and the kernel replay.
+import PseudoRiemannian.Examples.AddYourOwnMetric
 
 /-!
 # Axiom Audit & Integration Tests

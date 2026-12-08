@@ -155,7 +155,10 @@ More examples live in `PseudoRiemannian/Test/Instantiation.lean`.
 Finally, register the module and its headline theorems:
 
 1. Import the module from `PseudoRiemannian.lean`, or from the relevant umbrella file, so that
-   `lake build` builds it.
+   `lake build` builds it. (The tutorial example itself is an exception: it is not part of the
+   library API, so it is imported only from `PseudoRiemannian/Test/Audit.lean`, which CI builds.)
+   Declarations belong in leaf modules: an umbrella file (`X.lean` next to an `X/` directory) must
+   contain only imports and comments, which `scripts/kernel_replay.py` checks.
 2. Append `#print axioms PseudoRiemannian.<name>` lines at the **end** of
    `PseudoRiemannian/Test/Audit.lean`, and raise the floor in `.github/workflows/ci.yml`
    (`assert len(matches) >= N`) to the new count.
