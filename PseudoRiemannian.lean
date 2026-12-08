@@ -80,6 +80,9 @@ import PseudoRiemannian.Solutions.Geodesics
 import PseudoRiemannian.Analysis.BangToCrunch
 import PseudoRiemannian.Analysis.EndpointLimits
 
+-- Reviewer's index of headline results (restated statements)
+import PseudoRiemannian.MainResults
+
 /-!
 # PseudoRiemannian
 
