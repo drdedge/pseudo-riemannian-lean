@@ -47,6 +47,37 @@ jobs:
           print(f"OK: {len(matches)} theorems audited; all use only standard axioms.")
           EOF
 
+      - name: Full-environment axiom audit (every constant of every PseudoRiemannian module)
+        # Fails to elaborate if any constant (including private and auxiliary declarations)
+        # depends on an axiom other than propext / Classical.choice / Quot.sound.
+        run: lake build PseudoRiemannian.Test.FullAudit
+
+      - name: Kernel replay of all PseudoRiemannian modules (leanchecker)
+        shell: bash
+        run: |
+          # `leanchecker` is the upstreamed lean4checker and ships with the Lean toolchain, so its
+          # version always matches lean-toolchain. It re-checks every declaration of every module
+          # whose name starts with `PseudoRiemannian` with the kernel, replayed on top of that
+          # module's imports.
+          set +e
+          lake env leanchecker PseudoRiemannian 2>&1 | tee leanchecker.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -eq 0 ]; then
+            echo "OK: leanchecker replayed all PseudoRiemannian modules."
+            exit 0
+          fi
+          if grep -q "found a problem" leanchecker.log; then
+            exit 1
+          fi
+          # A multi-module run crashed without reporting a kernel error (observed locally on
+          # Windows with the v4.36.0 binary). Fall back to one module per invocation.
+          echo "Multi-module replay exited with status $status; replaying module by module."
+          for m in $(find PseudoRiemannian -name '*.lean' | sed -e 's#/#.#g' -e 's#\.lean$##' | sort); do
+            lake env leanchecker "$m" || { echo "leanchecker FAILED on $m"; exit 1; }
+          done
+          echo "OK: leanchecker replayed every PseudoRiemannian module individually."
+
       - name: Hygiene check (no sorry / admit / native_decide / maxHeartbeats / custom axiom)
         run: |
           if grep -rnE '\b(sorry|admit|native_decide|maxHeartbeats)\b|^[[:space:]]*axiom\b' PseudoRiemannian/; then

@@ -1,0 +1,111 @@
+import PseudoRiemannian
+import PseudoRiemannian.Test.Instantiation
+import PseudoRiemannian.Test.Audit
+
+/-!
+# Full-environment axiom audit
+
+`Test/Audit.lean` runs `#print axioms` on a curated list of headline theorems. This module is a
+complement that does not depend on a curated list: it enumerates EVERY constant stored in the
+`.olean` data of every imported module whose module name starts with `PseudoRiemannian`
+(definitions, theorems, structures, constructors, recursors, instances, private declarations,
+and compiler/elaborator-generated auxiliaries such as `_proof_i`, `match_i`, `eq_i` and
+`_sunfold` lemmas) and checks that none of them depends on an axiom other than the three
+standard ones, `propext`, `Classical.choice`, and `Quot.sound`.
+
+Nothing is excluded: auxiliary declarations are checked too, because a non-standard axiom (or
+`sorryAx`, or `Lean.ofReduceBool` from native evaluation) hidden in an auxiliary lemma would
+propagate to the user-facing theorem anyway.
+
+Two independent passes are run, and the module fails to elaborate (with an error naming the
+offending constants) if either pass finds a problem:
+
+1. **Per-constant pass** via `Lean.collectAxioms`, the same function used by `#print axioms`.
+   In this Lean version it reads the per-module axiom tables precomputed when each `.olean` was
+   written.
+2. **Independent closure pass** that does NOT use those precomputed tables: it walks the type and
+   value of every reachable constant (including all of Mathlib and core that is reachable) with a
+   single shared cache, and checks the union of all axioms found.
+
+As a positive control, the closure pass must find `propext`, `Classical.choice` and `Quot.sound`
+(the library certainly uses all three), which guards against a vacuous traversal.
+
+This audit checks axiom dependencies only. Kernel re-checking of the stored proofs is done
+separately in CI by `leanchecker` (shipped with the Lean toolchain).
+-/
+
+open Lean Elab Command
+
+namespace PseudoRiemannian.FullAudit
+
+/-- The standard axioms accepted by the audit. -/
+def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+
+/-- Walk the dependency closure of `roots` without the precomputed axiom tables, returning
+every axiom reachable from any root and the number of constants visited. -/
+def closureAxioms (env : Environment) (roots : Array Name) : NameSet × Nat := Id.run do
+  let mut visited : NameSet := {}
+  let mut axioms : NameSet := {}
+  let mut stack : Array Name := roots
+  while h : 0 < stack.size do
+    let c := stack[stack.size - 1]
+    stack := stack.pop
+    if visited.contains c then continue
+    visited := visited.insert c
+    let push (st : Array Name) (e : Expr) : Array Name :=
+      e.getUsedConstants.foldl (init := st) fun st d =>
+        if visited.contains d then st else st.push d
+    match env.find? c with
+    | some (.axiomInfo v) =>
+        axioms := axioms.insert c
+        stack := push stack v.type
+    | some (.defnInfo v) => stack := push (push stack v.type) v.value
+    | some (.thmInfo v) => stack := push (push stack v.type) v.value
+    | some (.opaqueInfo v) => stack := push (push stack v.type) v.value
+    | some (.quotInfo v) => stack := push stack v.type
+    | some (.ctorInfo v) => stack := push stack v.type
+    | some (.recInfo v) => stack := push stack v.type
+    | some (.inductInfo v) =>
+        stack := push stack v.type
+        stack := v.ctors.foldl (init := stack) fun st d => st.push d
+    | none => pure ()
+  return (axioms, visited.size)
+
+run_cmd do
+  let env := (← getEnv).setExporting false
+  let header := env.header
+  -- 1. Enumerate every constant of every imported `PseudoRiemannian*` module.
+  let mut targets : Array Name := #[]
+  let mut nModules : Nat := 0
+  for h : i in [0:header.moduleNames.size] do
+    let modName := header.moduleNames[i]
+    if (`PseudoRiemannian).isPrefixOf modName then
+      nModules := nModules + 1
+      if let some data := header.moduleData[i]? then
+        targets := targets ++ data.constNames
+  if nModules == 0 || targets.isEmpty then
+    throwError "full audit: no PseudoRiemannian modules or constants found"
+  let nNamespace := (targets.filter fun n => (`PseudoRiemannian).isPrefixOf n).size
+  -- 2. Per-constant pass (same machinery as `#print axioms`).
+  let mut bad : Array (Name × Array Name) := #[]
+  for c in targets do
+    let axs ← collectAxioms c
+    let extra := axs.filter fun a => !allowedAxioms.contains a
+    unless extra.isEmpty do
+      bad := bad.push (c, extra)
+  unless bad.isEmpty do
+    throwError "full audit FAILED (per-constant pass): {bad.size} constants depend on \
+      non-standard axioms: {bad.toList.take 50}"
+  -- 3. Independent closure pass (no precomputed axiom tables).
+  let (axs, nVisited) := closureAxioms env targets
+  let extra := axs.toList.filter fun a => !allowedAxioms.contains a
+  unless extra.isEmpty do
+    throwError "full audit FAILED (closure pass): non-standard axioms reachable: {extra}"
+  for a in allowedAxioms do
+    unless axs.contains a do
+      throwError "full audit positive control FAILED: expected to reach {a}"
+  logInfo m!"full audit OK: {targets.size} constants from {nModules} PseudoRiemannian modules \
+    ({nNamespace} in the PseudoRiemannian namespace) checked individually; closure pass visited \
+    {nVisited} constants; axioms used: {axs.toList}"
+
+end PseudoRiemannian.FullAudit
