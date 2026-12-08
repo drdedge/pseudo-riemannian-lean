@@ -487,3 +487,5 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.schwarzschild_interior_trapped_surface
 #print axioms PseudoRiemannian.schwarzschildNull_integral_curve_bound
 #print axioms PseudoRiemannian.flrw_hawking_caustic_bound_of_sec
+#print axioms PseudoRiemannian.kerrMetric_val_03
+#print axioms PseudoRiemannian.MetricField.IsTrappedNullPair.ne

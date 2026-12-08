@@ -76,7 +76,14 @@ def compute_curvature(coords, g):
                 if Riem[rho][sig][mu][nu] != 0
             )
         )
-        RicSq = sp.simplify(sum(g_inv[i, i] ** 2 * Ric[i, i] ** 2 for i in range(n)))
+        RicSq = sp.simplify(
+            sum(
+                g_inv[i, i] * g_inv[j, j] * Ric[i, j] ** 2
+                for i in range(n)
+                for j in range(n)
+                if Ric[i, j] != 0
+            )
+        )
     else:
         # Fully lowered R_{a b c d} = sum_rho g_{a rho} R^rho_{b c d}
         R_down = [
@@ -414,6 +421,22 @@ def main():
     _, Riem_pw, Ric_pw, _, _, _, _ = compute_curvature([u, v, x, y], g_pw)
     check_eq("plus-polarized plane wave Ric = 0", Ric_pw, sp.zeros(4, 4))
     check_eq("plus-polarized plane wave R^1_{202} = -A(u)", Riem_pw[1][2][0][2], -A_pp)
+
+    print("17. Diagonal metric with off-diagonal Ricci (regression test g = e^{2(x+y)} I_4):")
+    w_reg, x_reg, y_reg, z_reg = sp.symbols("w_reg x_reg y_reg z_reg", real=True)
+    cf = sp.exp(2 * (x_reg + y_reg))
+    g_reg = sp.diag(cf, cf, cf, cf)
+    _, _, Ric_reg, R_reg, _, K_reg, GB_reg = compute_curvature([w_reg, x_reg, y_reg, z_reg], g_reg)
+    RicSq_reg = sp.simplify(
+        sum(
+            g_reg.inv()[i, i] * g_reg.inv()[j, j] * Ric_reg[i, j] ** 2
+            for i in range(4)
+            for j in range(4)
+        )
+    )
+    origin_subs = {w_reg: 0, x_reg: 0, y_reg: 0, z_reg: 0}
+    check_eq("e^{2(x+y)} I_4 RicSq at origin = 48", RicSq_reg.subs(origin_subs), 48)
+    check_eq("e^{2(x+y)} I_4 GB at origin = 0", GB_reg.subs(origin_subs), 0)
 
     print("\nALL SYMPY CROSS-CHECKS PASSED!")
 
