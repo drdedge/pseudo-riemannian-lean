@@ -1,3 +1,4 @@
+\pdfoutput=1
 \documentclass[10pt,a4paper]{article}
 
 \usepackage[margin=0.9in]{geometry}
@@ -16,7 +17,7 @@
 \emergencystretch=2em
 
 \hypersetup{
-  pdftitle={PseudoRiemannian: A Sorry-Free Lean 4 Library for Chart-Level Pseudo-Riemannian Geometry and General Relativity},
+  pdftitle={PseudoRiemannian: Chart-Level Pseudo-Riemannian Geometry and General Relativity in Lean 4},
   pdfauthor={David S. Edgeley},
   colorlinks=true,
   linkcolor=blue!60!black,
@@ -24,6 +25,8 @@
   urlcolor=blue!70!black
 }
 
+% NOTE: every non-ASCII character used inside lstlisting blocks must appear in the
+% `literate` table below; an uncovered character breaks pdflatex (including arXiv's).
 \lstdefinelanguage{Lean4}{
   morekeywords={structure,where,def,noncomputable,theorem,lemma,by,fun,let,in,if,then,else,
                 namespace,end,variable,open,scoped,import,Prop,Type,Set},
@@ -35,7 +38,7 @@
 
 \lstset{
   language=Lean4,
-  basicstyle=\ttfamily\scriptsize,
+  basicstyle=\ttfamily\footnotesize,
   keywordstyle=\color{blue!70!black}\bfseries,
   commentstyle=\color{green!45!black}\itshape,
   breaklines=true,
@@ -92,8 +95,11 @@
 \DeclareRobustCommand{\lean}[1]{%
   \begingroup\renewcommand{\_}{\textunderscore\allowbreak}\texttt{#1}\endgroup}
 
-\title{\textbf{PseudoRiemannian}: A Sorry-Free Lean~4 Library for\\
-Chart-Level Pseudo-Riemannian Geometry and General Relativity}
+\newcommand{\Kr}{\mathcal{K}}   % Kretschmann scalar (K, K_{ij} denote extrinsic curvature)
+\newcommand{\GB}{\mathcal{G}}   % Gauss--Bonnet (Euler) density
+
+\title{\textbf{PseudoRiemannian}: Chart-Level Pseudo-Riemannian Geometry\\
+and General Relativity in Lean~4}
 
 \author{David S. Edgeley\\
 \small Independent Researcher\\
@@ -106,35 +112,38 @@ Chart-Level Pseudo-Riemannian Geometry and General Relativity}
 \maketitle
 
 \begin{abstract}
-Formalizing general relativity in an interactive theorem prover requires both global manifold infrastructure and a performant chart-level engine for indefinite-signature metrics. While upstream Lean~4 libraries focus on positive-definite Riemannian geometry, chart-level Lorentzian tensor computation remains a primary bottleneck. We present \lean{PseudoRiemannian} (release \lean{v0.4.0}), a sorry-free Lean~4 and Mathlib library of 54{,}145 lines across 100 modules (plus a 1{,}078-line standalone \lean{bridge-physlib/} package).
-
-Built on \lean{Fin n $\to$ $\mathbb{R}$}, Mathlib's Fr\'echet derivative \lean{fderiv}, and a theorem-free \lean{MetricField n} record with explicit per-theorem $C^k$ regularity hypotheses, the library formalizes arbitrary-signature Levi-Civita calculus, Bianchi identities ($\nabla^\mu G_{\mu\nu} = 0$), trace-free Weyl tensors ($n \ge 3$), $C^3$ diffeomorphism invariance, multi-chart \lean{MetricAtlas} overlap invariants and partition-of-unity global integrals, geodesics, Killing conservation, and orthonormal coframes with Cartan's structure equations and curvature equivalence. We verify twelve exact spacetimes (including 4D Kerr via a Carter tetrad, Bianchi~IX via $\mathrm{SU}(2)$ Cartan frames, and radiative 4D pp-waves and gravitational plane waves), alongside Gaussian-normal, zero-shift lapse, full non-zero-shift ADM (Gauss--Codazzi, Hamiltonian/momentum constraints, and Palatini/GHY/4D York $\frac{1}{3}$~GHY boundary variations), and embedded level-set hypersurfaces; the 4D Chern--Gauss--Bonnet identity with the Myers--Chern boundary term; standard matter, energy conditions, timelike (SEC) and null (NEC) Raychaudhuri focusing, Riccati caustic blow-up, Lorentzian causal cones, Hawking-type and Penrose trapped-surface congruence-incompleteness theorems (with explicit Schwarzschild-interior trapped surfaces and contracting FLRW witnesses); and bang-to-crunch cosmological ODEs. Every module compiles under default \lean{maxHeartbeats} without \lean{sorry} or custom axioms, backed by 370 core + 10 bridge axiom-audited theorems, concrete non-vacuity witnesses, and 77 independent SymPy assertions.
+We present PseudoRiemannian, a Lean~4 library built on Mathlib for the local differential geometry of metrics of arbitrary signature on open coordinate domains, applied to general relativity. A metric is a symmetric, non-degenerate matrix-valued function on an open subset of $\mathbb{R}^n$; derivatives are Mathlib's Fr\'echet derivatives, and each theorem states the regularity it assumes. The central construction relates the curvature of an orthonormal coframe, computed with Cartan's structure equations, to the coordinate Riemann tensor. With Carter's coframe this verifies Ricci-flatness and the Kretschmann scalar of the Kerr metric for all parameters on its Boyer--Lindquist chart, and the same calculus gives the curvature and Hamiltonian constraint of Bianchi~IX. The library also proves the Bianchi identities, tensoriality under $C^3$ coordinate changes, invariance of curvature and volume integrals across declared chart overlaps, the ADM constraints with non-zero shift and Gibbons--Hawking--York boundary-term variations, and, in four dimensions, a transgression formula for the Euler density on coordinate boxes with the Myers boundary term. A focusing pipeline proves Raychaudhuri inequalities and finite-parameter caustic bounds for smooth congruences under energy conditions; these are the local, chart-level half of the Hawking and Penrose arguments, not the global singularity theorems. Release v0.4.1 has 54,145 lines in 100 modules, uses no sorry or custom axioms, and builds under default heartbeat limits. We describe the design, report a selected axiom audit of 370 theorems, an independent SymPy cross-check and a bridge to PhysLib, and state what the formal results do and do not establish.
 \end{abstract}
 
 % ============================================================================
 \section{Introduction}
 \label{sec:intro}
 
-General relativity (GR) combines abstract differential geometry with large symbolic tensor calculations~\cite{MTW1973,Wald1984,Carroll2004}. Formalizing GR in Lean~4~\cite{MouraUllrich2021} separates cleanly into a \emph{global manifold layer} (smooth bundles, global indefinite-signature bundle metrics, manifold differential forms) and a \emph{chart-level computational layer} (concrete metric components $g_{\mu\nu}(x)$ on open domains $U \subseteq \mathbb{R}^n$, curvature tensors, orthonormal tetrads, exact spacetimes, hypersurface constraints, variational derivatives, and integral identities).
+General relativity (GR) combines abstract differential geometry with long symbolic tensor calculations~\cite{MTW1973,Wald1984,Carroll2004}. A formalization of GR in Lean~4~\cite{MouraUllrich2021} needs two layers. A \emph{global} layer provides manifolds, vector bundles with indefinite metrics, and integration on manifolds. A \emph{chart-level} layer handles concrete metric components $g_{\mu\nu}(x)$ on open sets $U \subseteq \mathbb{R}^n$: curvature tensors, orthonormal frames, exact solutions, hypersurface constraints, variations and integral identities.
 
-In Mathlib4~\cite{Mathlib2020}, the global manifold layer is actively developed upstream, but almost exclusively in positive-definite signature: Mathlib's Levi-Civita connection relies on \lean{InnerProductSpace.Dual}, and companion libraries such as \lean{DifferentialGeometry} and \lean{OpenGALib} likewise target positive-definite Riemannian geometry. Even once indefinite-signature bundles land upstream, concrete GR calculations (such as verifying Kerr Ricci-flatness and its Kretschmann scalar, deriving the 4D Myers--Chern boundary term in both signatures, proving full-shift ADM constraints~\cite{ADM1962} and York's $\frac{1}{3}$~GHY conformal--volume split, or proving Hawking~\cite{Hawking1967} and Penrose~\cite{Penrose1965} congruence-focusing bounds from energy conditions) are overwhelmingly chart-level analytic and algebraic calculations that stall in kernel reduction without a compact metric representation and modular proof structure.
+Mathlib's manifold library~\cite{Mathlib2020,Gouezel2025} is building the global layer, but its Riemannian metrics and Levi-Civita connection are positive definite. Indefinite bundle metrics raise a known design problem: partition-of-unity arguments for the existence of metrics rely on convexity of the positive-definite cone, which fails in other signatures. Even when that layer exists, most concrete GR calculations are local: they happen in a chart. This paper is about making those chart-level calculations feasible and checkable in Lean.
 
-This paper presents \lean{PseudoRiemannian} (release \lean{v0.4.0}), a self-contained, sorry-free Lean~4 library (54{,}145 lines across 100 modules in \lean{PseudoRiemannian/} plus the root umbrella, and 1{,}078 lines across 4 modules in \lean{bridge-physlib/}, pinned to Lean~\lean{v4.36.0} and Mathlib~\lean{fc4f59e5}, Apache-2.0) with Mathlib as its sole dependency. Its core contributions are:
+\paragraph{Contributions.}
 \begin{enumerate}
-  \item \textbf{Minimal, signature-agnostic chart architecture (Section~\ref{sec:arch}):} A theorem-free \lean{MetricField n} on \lean{Fin n $\to$ $\mathbb{R}$} using \lean{fderiv} directly, Cramer's-rule inverse smoothness for all $k \in \mathbb{N}_\infty$, minimal per-theorem $C^k$ hypotheses, and a 9-directory library with an acyclic Lean module DAG.
-  \item \textbf{Tensor calculus, multi-chart atlases, and Cartan moving frames (Section~\ref{sec:core}):} Complete $n$-dimensional Bianchi identities ($\nabla^\mu G_{\mu\nu} = 0$), trace-free Weyl ($n \ge 3$), $C^3$ diffeomorphism tensoriality and multi-chart \lean{MetricAtlas} overlap invariants, geodesics and Killing conservation, and signature-$(s, +, \dots, +)$ \lean{OrthonormalCoframe} Cartan structure equations with \lean{curvForm\_eq\_riemann}.
-  \item \textbf{Twelve exact spacetimes (Section~\ref{sec:solutions}):} Parameterized \lean{StaticSpherical} unification (Schwarzschild, SdS, Reissner--Nordstr\"om), constant-curvature and cosmological spacetimes (Minkowski, dS, AdS, FLRW, Bianchi~I/Kasner, Kantowski--Sachs), radiative 4D pp-waves and gravitational plane waves, and two non-diagonal moving-frame case studies: 4D Kerr (Carter tetrad~\cite{Carter1968}) and Bianchi~IX ($\mathrm{SU}(2)$ Cartan coframes).
-  \item \textbf{Full-shift ADM constraints and variations, atlas integration, and 4D Chern--Gauss--Bonnet (Section~\ref{sec:hypersurface}):} Gaussian-normal, zero-shift lapse, full non-zero-shift ADM~\cite{ADM1962} (\lean{ADMMetric}: Gauss--Codazzi, Hamiltonian/momentum constraints, and \lean{ADMFamily} Palatini/GHY/4D York $\frac{1}{3}$~GHY boundary variations), and embedded level-set decompositions; partition-of-unity global atlas integrals (\lean{AtlasIntegral.lean}); minisuperspace lapse derivatives; and the 4D Chern--Gauss--Bonnet identity~\cite{Chern1945} with the exact Myers--Chern boundary term~\cite{Myers1987} for both $s = -1$ and $s = +1$.
-  \item \textbf{Matter, focusing, trapped surfaces, congruence-incompleteness, and verification (Sections~\ref{sec:matter}--\ref{sec:eval}):} Perfect-fluid and scalar stress-energy, energy conditions (NEC/WEC/SEC/DEC), timelike (SEC) and null (NEC) Raychaudhuri focusing, Riccati caustic blow-up, Lorentzian causal cones, Hawking-type and Penrose trapped-surface congruence-incompleteness theorems~\cite{Penrose1965,Hawking1967,HawkingEllis1973} with explicit Schwarzschild-interior ($0 < r < 2M$) trapped surfaces and contracting FLRW witnesses, whole-history bang-to-crunch ODEs, 370 core + 10 bridge axiom-audited theorems under default \lean{maxHeartbeats}, 77 SymPy assertions, and a CI-verified \lean{bridge-physlib/} package proving concrete output agreement with PhysLib~\cite{ToobySmith2025} at \lean{d0fd6654}.
+  \item \textbf{A lightweight chart-level representation} (Section~\ref{sec:design}): a metric record with no cached derived data, Mathlib's Fr\'echet derivative used directly, and regularity stated per theorem. It scales to non-diagonal 4D metrics with no raised heartbeat limits.
+  \item \textbf{A frame-to-coordinate curvature theorem and its use} (Sections~\ref{sec:core}--\ref{sec:frames}): Cartan's structure equations for orthonormal coframes of any signature, a uniqueness theorem that turns the spin connection into a certificate to be checked rather than computed, and a theorem identifying frame curvature with the coordinate Riemann tensor. We apply it to Kerr and to Bianchi~IX.
+  \item \textbf{Formal statements of standard GR results at chart level} (Sections~\ref{sec:hypersurface}--\ref{sec:matter}): full-shift ADM constraints, boundary-term variations, a 4D Euler-density transgression with the Myers term, and Raychaudhuri focusing with caustic bounds. For each we state precisely what is and is not proved.
+  \item \textbf{A trust and evaluation methodology} (Section~\ref{sec:eval}): a selected axiom audit, non-vacuity instances, an independent SymPy cross-check against literature values, a bridge to PhysLib, and build and size measurements.
 \end{enumerate}
 
+\paragraph{What is not claimed.} No theorem is stated on a manifold. ``Atlas'' results concern finite families of charts with declared transition maps (Section~\ref{sec:integrals}). The focusing results show that a smooth congruence cannot stay in a chart beyond a finite parameter; they do not prove geodesic incompleteness of a spacetime (Section~\ref{sec:matter}). The Chern--Gauss--Bonnet results are local transgression identities, not statements about the Euler characteristic.
+
+\paragraph{Artifact.} Release \lean{v0.4.1} of \url{https://github.com/drdedge/pseudo-riemannian-lean} (Apache-2.0) is pinned to Lean \lean{v4.36.0} and Mathlib commit \lean{fc4f59e5}. Its Lean sources are identical to \lean{v0.4.0}; \lean{v0.4.1} revises this paper and the supplementary SymPy script. The core library depends only on Mathlib; an optional package \lean{bridge-physlib/} (4 modules, 1{,}078 lines) depends on PhysLib~\cite{Physlib}.
+
 % ============================================================================
-\section{Architecture, representation, and regularity discipline}
-\label{sec:arch}
+\section{Design, conventions and trusted definitions}
+\label{sec:design}
 
-Following Misner--Thorne--Wheeler~\cite{MTW1973} and Wald~\cite{Wald1984} conventions, every geometric object lives on an open coordinate domain $U \subseteq (\lean{Fin } n \to \mathbb{R})$. Coordinate partial derivatives are defined directly via Mathlib's Fr\'echet derivative \lean{fderiv} evaluated on \lean{Pi.single $\mu$ 1} (Listing~\ref{lst:core-defs}), immediately exposing Schwarz's symmetry of mixed partials (\lean{partialDeriv\_comm}) and the Bochner box divergence theorem without a wrapper layer.
+\subsection{Representation and regularity hypotheses}
 
-\begin{lstlisting}[caption={Core definitions from \lean{Basic/MetricField.lean}, \lean{PartialDeriv.lean}, \lean{Christoffel.lean}, and \lean{Riemann.lean}.},label={lst:core-defs}]
+Every object lives on an open coordinate domain $U \subseteq (\lean{Fin } n \to \mathbb{R})$. Partial derivatives are Mathlib's Fr\'echet derivative applied to a basis vector (Listing~\ref{lst:core-defs}). Using \lean{fderiv} directly lets us reuse Mathlib's symmetry of second derivatives (\lean{partialDeriv\_comm}), its divergence theorem on rectangular boxes, and its change-of-variables formula without a wrapper layer.
+
+\begin{lstlisting}[caption={Core definitions (abridged; in context \lean{variable (g : MetricField n)}, and \lean{g.inv x} is \lean{(g.val x)}$^{-1}$ via \lean{Matrix.inv}).},label={lst:core-defs}]
 structure MetricField (n : ℕ) where
   domain : Set (Fin n → ℝ)
   isOpen_domain : IsOpen domain
@@ -145,10 +154,6 @@ structure MetricField (n : ℕ) where
 noncomputable def partialDeriv (μ : Fin n) (f : (Fin n → ℝ) → E) (x : Fin n → ℝ) : E :=
   fderiv ℝ f x (Pi.single μ 1)
 
-noncomputable def christoffelLower (σ μ ν : Fin n) (x : Fin n → ℝ) : ℝ :=
-  (1 / 2 : ℝ) * (partialDeriv μ (fun y => g.val y ν σ) x +
-    partialDeriv ν (fun y => g.val y μ σ) x - partialDeriv σ (fun y => g.val y μ ν) x)
-
 noncomputable def christoffel (ρ μ ν : Fin n) (x : Fin n → ℝ) : ℝ :=
   ∑ σ : Fin n, g.inv x ρ σ * g.christoffelLower σ μ ν x
 
@@ -158,58 +163,62 @@ noncomputable def riemann (ρ σ μ ν : Fin n) (x : Fin n → ℝ) : ℝ :=
     ∑ lam : Fin n, g.christoffel ρ ν lam x * g.christoffel lam μ σ x
 \end{lstlisting}
 
-Three design choices govern \lean{MetricField n}:
 \begin{itemize}
-  \item \textbf{Theorem-free records:} \lean{MetricField n} stores only domain, matrix map, symmetry, and $\det g \neq 0$; no cached inverse or smoothness proofs appear in structure fields. The inverse \lean{g.inv x := (g.val x)}$^{-1}$ is uniform via \lean{Matrix.inv}, making \lean{@[ext]} trivial and keeping proof terms out of type-class unification.
-  \item \textbf{Minimal per-theorem regularity:} Smoothness is defined externally as entrywise \lean{ContDiffOn}: \lean{g.IsSmooth k} ($\forall \mu\,\nu$, \lean{ContDiffOn $\mathbb{R}$ k (fun x => g.val x $\mu$ $\nu$) g.domain}). Theorems request only what they need: $C^1$ for metric compatibility, $C^2$ for Riemann symmetries, trace-free Weyl, and Cartan equivalence, and $C^3$ for second/contracted Bianchi and diffeomorphism invariance.
-  \item \textbf{Arbitrary signature by default:} Requiring only $\det g(x) \neq 0$ makes all of \lean{Basic/} signature-agnostic; signature parameters ($s^2 = 1$) enter only for orthonormal frames and hypersurface normals.
+  \item \textbf{A lightweight record.} \lean{MetricField n} stores the domain, the matrix-valued map and three defining properties: openness, symmetry and non-degeneracy. Derived data such as the inverse and smoothness facts are not cached as fields. Two metrics with the same domain and values are therefore equal by extensionality.
+  \item \textbf{Regularity per theorem.} Smoothness is a separate predicate, \lean{g.IsSmooth k}: every entry is \lean{ContDiffOn} $C^k$ on the domain. Theorems that use calculus assume $C^1$, $C^2$ or $C^3$ as their proofs require; these hypotheses are sufficient, not claimed to be sharp. Purely algebraic identities, such as metric compatibility of the Christoffel symbols and the first Bianchi identity, need no regularity hypothesis.
+  \item \textbf{Signature.} Only $\det g(x) \ne 0$ is assumed, so the core tensor calculus is signature-agnostic. Lorentzian signature enters through an orthonormal coframe hypothesis with $\eta = \operatorname{diag}(s,1,\dots,1)$, $s^2 = 1$.
 \end{itemize}
 
-In \lean{Basic/MetricField.lean}, we prove \lean{contDiffOn\_det\_of\_entries} from the Leibniz expansion and use Cramer's rule ($g^{-1} = (\det g)^{-1}\operatorname{adj}(g)$) to prove \lean{contDiffOn\_inv} for every $n \in \mathbb{N}$ and $k \in \mathbb{N}_\infty$, yielding $\partial_\lambda g^{\alpha\beta} = -g^{\alpha\mu}(\partial_\lambda g_{\mu\nu})g^{\nu\beta}$ (\lean{partialDeriv\_inv}). Table~\ref{tab:arch} summarizes the 9-directory organization, direct inter-directory imports (with an acyclic Lean module-level DAG), per-directory file counts, LOC, and axiom-audited theorems across release \lean{v0.4.0}.
+Mathlib's \lean{fderiv} returns $0$ at points of non-differentiability. Every theorem whose meaning depends on derivatives carries a \lean{ContDiffOn} hypothesis on an open domain, so this convention never silently produces a ``free'' identity. In \lean{Basic/MetricField.lean} we prove smoothness of the inverse metric for every $n$ and every $k \in \mathbb{N}_\infty$ from Cramer's rule, $g^{-1} = (\det g)^{-1}\operatorname{adj} g$, and derive $\partial_\lambda g^{\alpha\beta} = -g^{\alpha\mu}(\partial_\lambda g_{\mu\nu})g^{\nu\beta}$.
+
+\subsection{Conventions and notation}
+
+Signature is $(-,+,\dots,+)$ wherever a Lorentzian signature is fixed. Following MTW~\cite{MTW1973} and Wald~\cite{Wald1984}: $\Gamma^\rho{}_{\mu\nu} = \frac12 g^{\rho\sigma}(\partial_\mu g_{\nu\sigma} + \partial_\nu g_{\mu\sigma} - \partial_\sigma g_{\mu\nu})$; $R^\rho{}_{\sigma\mu\nu} = \partial_\mu\Gamma^\rho{}_{\nu\sigma} - \partial_\nu\Gamma^\rho{}_{\mu\sigma} + \Gamma^\rho{}_{\mu\lambda}\Gamma^\lambda{}_{\nu\sigma} - \Gamma^\rho{}_{\nu\lambda}\Gamma^\lambda{}_{\mu\sigma}$; $R_{\sigma\nu} = R^\rho{}_{\sigma\rho\nu}$; $G_{\mu\nu} = R_{\mu\nu} - \frac12 R g_{\mu\nu}$; field equations $G_{\mu\nu} + \Lambda g_{\mu\nu} = \kappa^2 T_{\mu\nu}$. We write $\Kr = R_{\alpha\beta\mu\nu}R^{\alpha\beta\mu\nu}$ for the Kretschmann scalar and $\GB = \Kr - 4R_{\mu\nu}R^{\mu\nu} + R^2$ for the Gauss--Bonnet density. For a hypersurface with unit normal $n$ and lapse $N$, $K_{ij} = \frac{1}{2N}(\partial_0 h_{ij} - \mathcal{L}_{\vec N} h_{ij})$ and $K = h^{ij}K_{ij}$; this is Wald's sign, opposite to MTW eq.~(21.67). The momentum is $\pi^{ij} = \sqrt{|h|}\,(K^{ij} - K h^{ij})$, without a factor $1/16\pi$. In 4D, $n$ is the spacetime dimension; an \lean{OrthonormalCoframe m g s} lives on $\lean{Fin }(m{+}1)$, so 4D coframes have $m = 3$.
+
+\subsection{Trusted definitions}
+
+The kernel guarantees that proofs are correct relative to the definitions. A reader must still trust that the definitions mean what their names say. The ones the headline results depend on are: \lean{MetricField}, \lean{partialDeriv}, \lean{christoffel}, \lean{riemann} and the contractions built from them (Listing~\ref{lst:core-defs}); \lean{IsSmooth}; \lean{OrthonormalCoframe}; the energy conditions \lean{SatisfiesNEC/WEC/SEC/DEC}; and, for the focusing results, \lean{IsFutureCompleteCongruence} and \lean{IsTrappedNullPair}. Section~\ref{sec:matter} states the last two in full, because they are weaker than their names suggest.
 
 \begin{table}[t]
 \centering
-\caption{Architecture, direct imports, and metrics of \lean{PseudoRiemannian} (\lean{v0.4.0}) and \lean{bridge-physlib/}.}
+\caption{Organization of \lean{PseudoRiemannian} (\lean{v0.4.1}). LOC counts physical lines, including comments and blank lines. ``Audit'' is the number of theorems in the selected \lean{\#print axioms} audit.}
 \label{tab:arch}
 \footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{}l r r r >{\raggedright\arraybackslash}p{0.23\textwidth} X@{}}
+\begin{tabularx}{\textwidth}{@{}l r r r >{\raggedright\arraybackslash}X@{}}
 \toprule
-Directory & Files & LOC & Audit & Direct deps & Primary responsibility \\
+Directory & Files & LOC & Audit & Primary responsibility \\
 \midrule
-\lean{Basic/} & 15 & 5{,}649 & 38 & Mathlib, \lean{Integral.\allowbreak ChernGaussBonnet.\allowbreak LeviCivita4} & \lean{MetricField}, Christoffel, Riemann, Bianchi, Weyl, $C^3$ diffeos, \lean{MetricAtlas}, geodesics, Killing \\
-\lean{Diagonal/} & 2 & 572 & 1 & \lean{Basic} & Diagonal Christoffel, Riemann, Ricci, Einstein, Kretschmann reductions \\
-\lean{Frame/} & 6 & 2{,}864 & 10 & \lean{Basic} & \lean{OrthonormalCoframe}, Cartan equations, \lean{curvForm\_eq\_riemann}, Bianchi Class~A \\
-\lean{Hypersurface/} & 22 & 9{,}839 & 62 & \lean{Basic}, \lean{Diagonal}, \lean{Integral.\allowbreak VolumeDivergence}, \lean{Matter.\allowbreak StressEnergy} & Gaussian-normal, lapse, full shift \lean{ADMMetric} \& constraints, \lean{LevelSet}, general Raychaudhuri, transport \\
-\lean{Integral/} & 20 & 10{,}966 & 56 & \lean{Basic}, \lean{Frame}, \lean{Hypersurface}, \lean{Solutions.\allowbreak FLRW} & Box divergence, \lean{AtlasIntegral}, Palatini/GHY/York \& full-shift \lean{ADMVariation}, minisuperspace, 4D CGB \\
-\lean{Matter/} & 15 & 10{,}479 & 92 & \lean{Basic}, \lean{Frame}, \lean{Hypersurface}, \lean{Integral.\allowbreak ParamCalculus}, \lean{Solutions} & Stress-energy, energy conditions, focusing, caustics, causal cones, Hawking/Penrose \& witnesses, double-dual \\
-\lean{Solutions/} & 16 & 10{,}862 & 100 & \lean{Basic}, \lean{Diagonal}, \lean{Frame}, \lean{Integral} & Twelve exact spacetimes, \lean{StaticSpherical}, \lean{TimeFunctions}, Gauss--Bonnet densities \\
-\lean{Analysis/} & 2 & 1{,}377 & 11 & Mathlib & Whole-history bang-to-crunch ODEs, change-of-variables, endpoint limits \\
-\lean{Test/} & 2 & 1{,}537 & -- & \lean{PseudoRiemannian} & 370-theorem \lean{\#print axioms} audit (\lean{Audit.lean}) and non-vacuity (\lean{Instantiation.lean}) \\
+\lean{Basic/} & 15 & 5{,}649 & 38 & \lean{MetricField}, Christoffel, Riemann, Bianchi, Weyl, $C^3$ coordinate changes, chart overlaps, geodesics, Killing fields \\
+\lean{Diagonal/} & 2 & 572 & 1 & Curvature reductions for diagonal metrics \\
+\lean{Frame/} & 6 & 2{,}864 & 10 & Orthonormal coframes, Cartan equations, frame-to-coordinate curvature, Bianchi class~A \\
+\lean{Hypersurface/} & 22 & 9{,}839 & 62 & Gaussian-normal, lapse, full-shift ADM and constraints, level sets, Raychaudhuri \\
+\lean{Integral/} & 20 & 10{,}966 & 56 & Box divergence, chart-overlap integrals, Palatini/GHY/York and ADM variations, 4D Euler density \\
+\lean{Matter/} & 15 & 10{,}479 & 92 & Stress-energy, energy conditions, focusing, caustics, causal cones, double-dual Riemann \\
+\lean{Solutions/} & 16 & 10{,}862 & 100 & Spacetime models and metric families (Table~\ref{tab:solutions}) \\
+\lean{Analysis/} & 2 & 1{,}377 & 11 & Bang-to-crunch cosmological ODEs, endpoint limits \\
+\lean{Test/} & 2 & 1{,}537 & -- & Axiom audit (\lean{Audit.lean}) and non-vacuity instances (\lean{Instantiation.lean}) \\
 \midrule
-\textbf{Core total} & \textbf{100}\textsuperscript{*} & \textbf{54{,}145} & \textbf{370} & Mathlib only & \textsuperscript{*}Plus root umbrella \lean{PseudoRiemannian.lean} (88 LOC) \\
-\lean{bridge-physlib/} & 4 & 1{,}078 & 10 & Core + PhysLib & Standalone PhysLib (\lean{d0fd6654}) equivalence, concrete witnesses \& axiom audit \\
+\textbf{Total} & \textbf{100} & \textbf{54{,}145} & \textbf{370} & Plus the 88-line umbrella module \lean{PseudoRiemannian.lean} \\
+\lean{bridge-physlib/} & 4 & 1{,}078 & 10 & Separate Lake package: agreement with PhysLib \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 % ============================================================================
-\section{Tensor calculus, multi-chart atlases, and Cartan frames}
+\section{Core tensor calculus and chart overlaps}
 \label{sec:core}
 
-\subsection{Arbitrary-signature tensor identities and multi-chart atlases}
+In arbitrary dimension and arbitrary non-degenerate signature, \lean{Basic/} proves: symmetry of the Christoffel symbols and metric compatibility; the antisymmetries and pair symmetry of $R_{\alpha\beta\mu\nu}$ ($C^2$); the first, second and contracted Bianchi identities, including $\nabla^\mu G_{\mu\nu} = 0$ (\lean{contracted\_bianchi}, $C^3$); that the Weyl tensor is trace-free for $n \ge 3$; and, for affine geodesics, constancy of $g(\dot\gamma,\dot\gamma)$ and conservation of Killing quantities.
 
-Across \lean{PseudoRiemannian/Basic/}, all core tensor identities hold in arbitrary dimension $n$ and arbitrary non-degenerate signature:
-\begin{itemize}
-  \item \textbf{Connection, Riemann, Bianchi, and Weyl:} Torsion-freeness (\lean{christoffel\_symm}) and metric compatibility ($\nabla_\lambda g_{\mu\nu} = 0$, $C^1$); $(0,4)$ Riemann antisymmetries and pair symmetry ($C^2$); first ($C^2$), second ($C^3$), and contracted Bianchi $\nabla^\mu G_{\mu\nu} = 0$ (\lean{contracted\_bianchi}, $C^3$); trace-free Weyl tensor $g^{\alpha\mu} C_{\alpha\beta\mu\nu} = 0$ for all $n \ge 3$ (\lean{weyl\_trace\_free}, $C^2$), Kretschmann $K$, and Gauss--Bonnet density $\mathcal{G}$; constant rescaling and product-metric additivity (\lean{Basic/Sanity.lean}); and affine geodesics (\lean{IsGeodesic}) with norm constancy (\lean{geodesic\_normSq\_const}) and Killing conservation (\lean{killingInner\_const}, \lean{Basic/Geodesic.lean}).
-  \item \textbf{$C^3$ diffeomorphisms and multi-chart \lean{MetricAtlas}} (\lean{Basic/Diffeomorphism/}, \lean{Basic/Atlas.lean}): For any $C^3$ local diffeomorphism $\Phi : U' \to U$, we prove the inhomogeneous Christoffel law and exact tensoriality of Riemann, Ricci, and Einstein, plus scalar invariance of $R$. Moving beyond a single chart, \lean{Basic/Atlas.lean} proves open-neighborhood locality (\lean{riemann\_eq\_of\_eqOn}, etc.) and defines \lean{ChartTransition g$_1$ g$_2$} (a $C^3$ transition map $\tau$ on an open overlap where $g_1$ equals the pullback $\tau^* g_2$) and \lean{MetricAtlas $\iota$ n} (an indexed family of charts with pairwise transitions; no triple-overlap cocycle condition is required for pairwise invariance). Across every chart overlap we prove exact transition laws for $R^\rho{}_{\sigma\mu\nu}$, $R_{\mu\nu}$, $G_{\mu\nu}$, full invariance of the Einstein field equations (\lean{ChartTransition.\allowbreak einstein\_field\_eq\_iff}), and atlas-wide well-definedness of $R$, $K$, and 4D $\mathcal{G}$ (\lean{MetricAtlas.\allowbreak scalarCurvature\_wellDefined}, \lean{kretschmann\_wellDefined}, \lean{gaussBonnetDensity\_wellDefined}).
-\end{itemize}
+For a $C^3$ local diffeomorphism $\Phi : U' \to U$ we prove the inhomogeneous transformation law of the Christoffel symbols and exact tensoriality of the Riemann, Ricci and Einstein tensors, with invariance of $R$. A \lean{ChartTransition g$_1$ g$_2$} is a $C^3$ map $\tau$ on an open overlap where $g_1 = \tau^* g_2$. A \lean{MetricAtlas} is an indexed family of charts with a transition for each pair. It has no covering, Hausdorff or cocycle condition, and an empty transition is allowed. Across each declared transition we prove the transformation laws for $R^\rho{}_{\sigma\mu\nu}$, $R_{\mu\nu}$ and $G_{\mu\nu}$, invariance of the Einstein equations (\lean{ChartTransition.einstein\_field\_eq\_iff}), and agreement of $R$, $\Kr$ and (in 4D) $\GB$ on overlaps.
 
-\subsection{Orthonormal coframes and Cartan's structure equations}
+% ============================================================================
+\section{Case study: from Cartan frames to coordinate curvature}
+\label{sec:frames}
 
-For signature $(s, +, \dots, +)$ with $s^2 = 1$, \lean{Frame/Coframe.lean} defines an \lean{OrthonormalCoframe n g s} as an invertible matrix field $e^a{}_\mu$ satisfying $g_{\mu\nu} = \sum_a \eta_a e^a{}_\mu e^a{}_\nu$ ($\eta = \operatorname{diag}(s, 1, \dots, 1)$) with dual frame $E^\mu{}_a = (e^{-1})^\mu{}_a$. In \lean{Frame/Cartan.lean}, the spin connection $\omega^a{}_{b\mu}$ (\lean{e.connForm}) satisfies metric compatibility ($\eta_a \omega^a{}_{b\mu} + \eta_b \omega^b{}_{a\mu} = 0$), Cartan's first structure equation ($de^a + \omega^a{}_b \wedge e^b = 0$), and uniqueness (\lean{connForm\_unique}): any $\tilde\omega^a{}_{b\mu}$ satisfying those two algebraic equations equals \lean{e.connForm}, bypassing coordinate Christoffel computation entirely. Via the Ricci identity for $C^2$ vector fields, \lean{Frame/Equivalence.lean} proves \lean{curvForm\_eq\_riemann} (Listing~\ref{lst:frame-kerr}), together with \lean{ricci\_eq\_sum\_frameR} and \lean{kretschmann\_eq\_sum\_frameR}.
+For signature $(s,+,\dots,+)$ with $s^2 = 1$, an \lean{OrthonormalCoframe} is an invertible matrix field $e^a{}_\mu$ with $g_{\mu\nu} = \sum_a \eta_a e^a{}_\mu e^a{}_\nu$. Its spin connection $\omega^a{}_{b\mu}$ (\lean{e.connForm}) satisfies metric compatibility, $\eta_a\omega^a{}_{b\mu} + \eta_b\omega^b{}_{a\mu} = 0$, and Cartan's first structure equation, $de^a + \omega^a{}_b \wedge e^b = 0$. The uniqueness theorem \lean{connForm\_unique} says that any $\tilde\omega$ satisfying these two algebraic conditions equals \lean{e.connForm}. A proposed connection can therefore be \emph{certified} by checking two algebraic identities, instead of being computed from Christoffel symbols. The bridge to coordinates is Listing~\ref{lst:frame-kerr}: for a $C^2$ coframe the Cartan curvature 2-form is the coordinate Riemann tensor in frame components. Corollaries express $R_{\mu\nu}$ and $\Kr$ as sums over frame curvature.
 
-\begin{lstlisting}[caption={Cartan-to-Riemann bridge (\lean{Frame/Equivalence.lean}) and 4D Kerr Kretschmann scalar (\lean{Solutions/Kerr.lean}).},label={lst:frame-kerr}]
+\begin{lstlisting}[caption={Frame-to-coordinate curvature (\lean{Frame/Equivalence.lean}) and the Kerr Kretschmann scalar (\lean{Solutions/Kerr.lean}; coordinates $x = (t, r, \theta, \phi)$, so \lean{x 1} $= r$ and \lean{x 2} $= \theta$).},label={lst:frame-kerr}]
 theorem curvForm_eq_riemann {x : Fin (n + 1) → ℝ} (hx : x ∈ g.domain)
     (he : e.IsSmooth 2) (a b μ ν : Fin (n + 1)) :
     e.curvForm a b μ ν x =
@@ -224,78 +233,83 @@ theorem kerr_kretschmann (M a : ℝ) {x : Fin 4 → ℝ} (hx : x ∈ kerrDomain 
         (kerrSigma a (x 1) (x 2)) ^ 6
 \end{lstlisting}
 
-% ============================================================================
-\section{Twelve exact spacetimes and the moving-frame advantage}
-\label{sec:solutions}
+\paragraph{Kerr.} \lean{kerrMetric M a} is defined as $e^{\mathsf T}\eta\, e$ for Carter's coframe~\cite{Carter1968} in Boyer--Lindquist coordinates: $e^0 = \sqrt{\Delta/\Sigma}\,(dt - a\sin^2\theta\,d\phi)$, $e^1 = \sqrt{\Sigma/\Delta}\,dr$, $e^2 = \sqrt{\Sigma}\,d\theta$, $e^3 = \frac{\sin\theta}{\sqrt{\Sigma}}((r^2+a^2)\,d\phi - a\,dt)$, with $\Sigma = r^2 + a^2\cos^2\theta$ and $\Delta = r^2 - 2Mr + a^2$, on the domain $\{\Sigma > 0,\ \Delta > 0,\ \sin\theta \ne 0\}$. This domain contains the region outside the outer horizon and also regions with $r < r_-$, including $r < 0$. We certify a proposed spin connection with \lean{connForm\_unique}, compute the curvature 2-form from 16 one-variable derivatives, and express the frame Riemann tensor through
+\[
+  I = \frac{Mr(r^2 - 3a^2\cos^2\theta)}{\Sigma^3}, \qquad J = \frac{Ma\cos\theta\,(3r^2 - a^2\cos^2\theta)}{\Sigma^3}, \qquad I + iJ = \frac{M}{(r - ia\cos\theta)^3} = -\Psi_2,
+\]
+where $\Psi_2 = -M/(r - ia\cos\theta)^3$ in the convention we follow. Through Listing~\ref{lst:frame-kerr} this gives coordinate Ricci-flatness, $R_{\mu\nu} = R = G_{\mu\nu} = 0$, and $\Kr = 48(I^2 - J^2)$ for all $M$ and $a$ on the domain. Because Ricci-flatness alone would not detect a wrong sign or size of the rotation term, the SymPy cross-check (Section~\ref{sec:eval}) rebuilds $e^{\mathsf T}\eta\, e$ from the coframe as encoded in Lean and compares it with the textbook Boyer--Lindquist components~\cite{Kerr1963,MTW1973}, including $g_{t\phi} = -2Mar\sin^2\theta/\Sigma$. A kernel-checked lemma for these components is future work.
 
-Under \lean{PseudoRiemannian/Solutions/}, we verify twelve exact spacetimes spanning flat, constant-curvature, cosmological, anisotropic, spherically symmetric, electrovacuum, rotating black-hole, and radiative wave geometries (Table~\ref{tab:solutions}).
+We chose the frame route because it keeps every intermediate expression small. We have not measured a direct coordinate computation in our setting, and concurrent work reports Kerr Ricci-flatness in Lean by coordinate computation (Section~\ref{sec:related}). Our contribution is the reusable frame-to-coordinate theorem, not the first proof that Kerr is Ricci-flat. The two Kerr modules compile in 63\,s and 71\,s on the CI runner (Section~\ref{sec:eval}).
+
+\paragraph{Bianchi~IX.} \lean{Frame/BianchiClassA.lean} treats metrics that are diagonal in a left-invariant coframe of a class~A Bianchi group. \lean{Solutions/BianchiIX.lean} specializes to the $\mathrm{SU}(2)$ coframe in Euler angles. It proves the spatial scalar curvature $^3R$, the 4D scalar curvature $R$, the component $G_{00} = \frac{\mathcal{Q}}{2} + \frac{^3R}{2}$ (the Hamiltonian constraint), the identity $VR = 2\ddot V - V\mathcal{Q} + V\,{}^3R$, and agreement with closed FLRW when $a_1 = a_2 = a_3$; here $V = a_1a_2a_3$ and $\mathcal{Q} = 2\sum_{i<j}\dot a_i\dot a_j/(a_ia_j)$. The spatial Einstein components, and hence the Mixmaster evolution equations, are not formalized.
+
+\paragraph{Other models.} Table~\ref{tab:solutions} lists the twelve spacetime models and metric families. Some rows are exact solutions; others (FLRW, Bianchi~I, Kantowski--Sachs) are metric families whose field equations are proved equivalent to ODEs. \lean{Solutions/StaticSpherical.lean} derives the curvature of $ds^2 = -f(r)\,dt^2 + f(r)^{-1}dr^2 + r^2 d\Omega^2$ once for any $C^2$ profile $f$ and specializes it to Schwarzschild, Schwarzschild--de~Sitter and Reissner--Nordstr\"om. For the Brinkmann metric $ds^2 = H(u,x,y)\,du^2 + 2\,du\,dv + dx^2 + dy^2$ with $C^2$ profile $H$, \lean{Solutions/PPWave.lean} proves $R_{00} = -\frac12(\partial_x^2 H + \partial_y^2 H)$, $R = \Kr = \GB = 0$, and vacuum if and only if $\Delta_\perp H = 0$. For the plane wave $H = A(u)(x^2 - y^2)$ it proves $R^1{}_{202} = -A(u)$, which is non-zero wherever $A(u) \ne 0$: a curved vacuum spacetime whose quadratic invariants vanish.
 
 \begin{table}[t]
 \centering
-\caption{The twelve formally verified exact spacetimes in \lean{PseudoRiemannian/Solutions/} ($c := \cos\theta$ in Kerr).}
+\caption{The twelve spacetime models and metric families in \lean{Solutions/}. ``Proved'' summarizes the formal statements; $\Kr$ is the Kretschmann scalar, $c := \cos\theta$, and for Bianchi~IX $V$ and $\mathcal{Q}$ are defined in Section~\ref{sec:frames}.}
 \label{tab:solutions}
 \footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.145\textwidth} >{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.115\textwidth} @{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.09\textwidth} @{}}
 \toprule
-Spacetime & Dim / Domain & Field equations & Curvature invariants & Method \\
+Model & Chart / domain & Proved & Invariants & Method \\
 \midrule
-Minkowski & $n{+}1$, $\mathbb{R}^{n+1}$ & $R_{\mu\nu} = G_{\mu\nu} = 0$ & $R = K = \mathcal{G} = 0$ & Diagonal \\
-de~Sitter & 4D, $\mathbb{R}^4$ ($H \in \mathbb{R}$) & $G_{\mu\nu} + 3H^2 g_{\mu\nu} = 0$ & Const.\ $H^2$, $K = 24H^4$ & Diagonal \\
-anti-de~Sitter & 4D, $z > 0$ ($L \neq 0$) & $G_{\mu\nu} - \frac{3}{L^2} g_{\mu\nu} = 0$ & Const.\ $-\frac{1}{L^2}$, $K = \frac{24}{L^4}$ & Diagonal \\
-FLRW (+ lapse) & 4D, $a \neq 0$, $r > 0$, $1{-}kr^2 > 0$, $\sin\theta \neq 0$ & Friedmann (free $\kappa$, $N$, multi-fluid) & $K = 12\bigl((\frac{a''}{a})^2 + \frac{(a'^2+k)^2}{a^4}\bigr)$ & Diagonal \\
-Bianchi~I / Kasner & 4D, $a_i \neq 0$ / $t > 0$ & Kasner vacuum ($\sum p_i = \sum p_i^2 = 1$) & $K_{\mathrm{Kas}} = -16 p_1 p_2 p_3 / t^4$ & Diagonal \\
-Bianchi~IX & 4D, $a_i \neq 0$, $\sin\theta \neq 0$ & $G_{00} = \frac{Q}{2} + \frac{^3R}{2}$, closed-FLRW match & $^3R$, $R$, $VR = 2\ddot V - VQ + V\,^3R$ & $\mathrm{SU}(2)$ Cartan \\
-Schwarzschild & 4D, $r > 0$, $r \neq 2M$, $\sin\theta \neq 0$ & Vacuum $R_{\mu\nu} = G_{\mu\nu} = 0$ & $K = \mathcal{G} = 48 M^2 / r^6$ & \lean{Static\allowbreak Spherical} \\
-Schwarzschild--dS & 4D, $r > 0$, $f(r) \neq 0$, $\sin\theta \neq 0$ & $G_{\mu\nu} + \Lambda g_{\mu\nu} = 0$ & $R = 4\Lambda$, $K = \mathcal{G} = \frac{48M^2}{r^6} + \frac{8}{3}\Lambda^2$ & \lean{Static\allowbreak Spherical} \\
-Reissner--Nordstr\"om & 4D, $r > 0$, $f(r) \neq 0$, $\sin\theta \neq 0$ & $G_{\mu\nu} = 8\pi T^{\mathrm{EM}}_{\mu\nu}$ ($F_{01} = -\frac{Q}{r^2}$) & $R = 0$, $K = \frac{48M^2}{r^6} - \frac{96MQ^2}{r^7} + \frac{56Q^4}{r^8}$ & \lean{Static\allowbreak Spherical} \\
-Kantowski--Sachs & 4D, $a,b \neq 0$, $\sin\theta \neq 0$ & Vacuum/dust/fluid ODEs, 1st integral & Closed-form $R$, $K$, $\mathcal{G}$, $VR$ identity & Diagonal \\
-4D Kerr & 4D, $\Sigma > 0$, $\Delta > 0$, $\sin\theta \neq 0$ & Vacuum $R_{\mu\nu} = R = G_{\mu\nu} = 0$ & $K = \frac{48 M^2}{\Sigma^6}(r^6 - 15 r^4 a^2 c^2 + 15 r^2 a^4 c^4 - a^6 c^6)$ & Carter tetrad \\
-4D pp-wave / plane & 4D, $\mathbb{R}^4$ ($C^2$ $H(u,x,y)$) & $R_{00} = -\frac{1}{2}\Delta_\perp H$, vac $\iff \Delta_\perp H = 0$ & $R = K = \mathcal{G} = 0$; $R^1{}_{202} = -A(u) \neq 0$ & Brinkmann \\
+Minkowski & $\mathbb{R}^{n+1}$ & Flat: $R_{\mu\nu} = G_{\mu\nu} = 0$ & $R = \Kr = \GB = 0$ & Diagonal \\
+de~Sitter & Flat slicing, $\mathbb{R}^4$, $H \in \mathbb{R}$ & $G_{\mu\nu} + 3H^2 g_{\mu\nu} = 0$ & Const.\ curvature $H^2$; $\Kr = 24H^4$ & Diagonal \\
+anti-de~Sitter & Poincar\'e patch $z > 0$, $L \ne 0$ & $G_{\mu\nu} - \frac{3}{L^2} g_{\mu\nu} = 0$ & Const.\ curvature $-\frac{1}{L^2}$; $\Kr = \frac{24}{L^4}$ & Diagonal \\
+FLRW (lapse $N$) & $a \ne 0$, $r > 0$, $1{-}kr^2 > 0$, $\sin\theta \ne 0$ & Einstein tensor; Friedmann equations $\Leftrightarrow$ $G + \Lambda g = \kappa^2 T$ (free $\kappa$, multi-fluid) & For $N = 1$ (proper time): $\Kr = 12\bigl((\frac{\ddot a}{a})^2 + \frac{(\dot a^2+k)^2}{a^4}\bigr)$ & Diagonal \\
+Bianchi~I / Kasner & $a_i \ne 0$ / $t > 0$ & Einstein tensor; Kasner vacuum if $\sum p_i = \sum p_i^2 = 1$ & $\Kr_{\mathrm{Kas}} = -16 p_1 p_2 p_3 / t^4$ & Diagonal \\
+Bianchi~IX & $a_i \ne 0$, $\sin\theta \ne 0$ & Curvature only: $^3R$, $R$, $G_{00}$ (Hamiltonian constraint); closed-FLRW limit & $VR = 2\ddot V - V\mathcal{Q} + V\,{}^3R$ & $\mathrm{SU}(2)$ coframe \\
+Schwarzschild & $r > 0$, $r \ne 2M$, $\sin\theta \ne 0$ (horizon excluded) & Vacuum: $R_{\mu\nu} = G_{\mu\nu} = 0$ & $\Kr = \GB = 48 M^2 / r^6$ & Static spherical \\
+Schwarzschild--de~Sitter & $r > 0$, $f(r) \ne 0$, $\sin\theta \ne 0$ & $G_{\mu\nu} + \Lambda g_{\mu\nu} = 0$ & $R = 4\Lambda$; $\Kr = \GB = \frac{48M^2}{r^6} + \frac{8}{3}\Lambda^2$ & Static spherical \\
+Reissner--Nordstr\"om & $r > 0$, $f(r) \ne 0$, $\sin\theta \ne 0$ & $G_{\mu\nu} = 8\pi T^{\mathrm{EM}}_{\mu\nu}$ for prescribed $F_{01} = -\frac{Q}{r^2}$ (Maxwell's equations not formalized) & $R = 0$; $\Kr = \frac{48M^2}{r^6} - \frac{96MQ^2}{r^7} + \frac{56Q^4}{r^8}$ & Static spherical \\
+Kantowski--Sachs & $a, b \ne 0$, $\sin\theta \ne 0$ & Einstein tensor; vacuum, dust and fluid $\Leftrightarrow$ ODEs; first integral & Closed-form $R$, $\Kr$, $\GB$ & Diagonal \\
+Kerr & $\Sigma > 0$, $\Delta > 0$, $\sin\theta \ne 0$ & Vacuum: $R_{\mu\nu} = R = G_{\mu\nu} = 0$ & $\Kr = \frac{48 M^2}{\Sigma^6}(r^6 - 15 r^4 a^2 c^2 + 15 r^2 a^4 c^4 - a^6 c^6)$ & Carter coframe \\
+pp-wave / plane wave & $\mathbb{R}^4$, $C^2$ profile $H$ & $R_{00} = -\frac12\Delta_\perp H$; vacuum $\Leftrightarrow \Delta_\perp H = 0$ & $R = \Kr = \GB = 0$; plane wave $R^1{}_{202} = -A(u)$ & Brinkmann \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\paragraph{Static spherical unification.}
-\lean{Solutions/\allowbreak StaticSpherical.lean} formalizes the general one-function ansatz $ds^2 = -f(r)\,dt^2 + f(r)^{-1}\,dr^2 + r^2(d\theta^2 + \sin^2\theta\,d\phi^2)$ for any $C^2$ radial profile $f$, deriving all Christoffel, Riemann, Ricci, Einstein, and Kretschmann formulas once in terms of $(r, f, f', f'')$. Instantiating $f(r) = 1 - 2M/r$, $1 - 2M/r - \frac{\Lambda}{3}r^2$, and $1 - 2M/r + Q^2/r^2$ immediately yields Schwarzschild (exterior and interior in one chart), Schwarzschild--de~Sitter (Kottler), and electrovacuum Reissner--Nordstr\"om ($F_{01} = -Q/r^2$).
-
-\paragraph{Non-diagonal moving-frame case studies.}
-In Boyer--Lindquist coordinates $(t, r, \theta, \phi)$, direct coordinate expansion of Kerr's Riemann tensor generates thousands of rational terms in $\Sigma = r^2 + a^2\cos^2\theta$ and $\Delta = r^2 - 2Mr + a^2$, stalling both Lean and naive SymPy simplification. Equipping \lean{kerrMetric M a} with Carter's orthonormal coframe~\cite{Carter1968} ($\omega^0 = \sqrt{\Delta/\Sigma}(dt - a\sin^2\theta\,d\phi)$, $\omega^1 = \sqrt{\Sigma/\Delta}\,dr$, $\omega^2 = \sqrt{\Sigma}\,d\theta$, $\omega^3 = \frac{\sin\theta}{\sqrt{\Sigma}}((r^2+a^2)\,d\phi - a\,dt)$), we certify \lean{kerrSpinConn} via \lean{connForm\_unique} and compute Cartan's curvature 2-form from just 16 one-variable partial derivatives. The frame Riemann tensor collapses to expressions in the real and imaginary parts $I, J$ of $\Psi_2 = -M/(r - i a\cos\theta)^3$, giving Ricci-flatness and $K = 48(I^2 - J^2)$ (Listing~\ref{lst:frame-kerr}) in seconds under default heartbeats. Analogously, \lean{Frame/BianchiClassA.lean} and \lean{Solutions/BianchiIX.lean} treat diagonal-in-coframe Bianchi Class~A metrics and specialize to the $\mathrm{SU}(2)$ left-invariant coframe in Euler angles, yielding $^3R$, $R$, the Hamiltonian constraint $G_{00} = \frac{Q}{2} + \frac{^3R}{2}$, and closed-FLRW ($k = +1$) recovery when $a_1 = a_2 = a_3$.
-
-\paragraph{Radiative 4D pp-waves.}
-In \lean{Solutions/PPWave.lean}, the Brinkmann metric $ds^2 = H(u,x,y)\,du^2 + 2\,du\,dv + dx^2 + dy^2$ ($\det g = -1$ globally on $\mathbb{R}^4$) for any $C^2$ profile $H$ yields $R_{00} = -\frac{1}{2}(\partial_x^2 H + \partial_y^2 H)$, $R = K = \mathcal{G} = 0$, and the vacuum equivalence $G_{\mu\nu} = 0 \iff \Delta_\perp H = 0$. The plus-polarized gravitational plane wave $H = A(u)(x^2 - y^2)$ provides a global vacuum spacetime with vanishing quadratic curvature invariants yet non-vanishing curvature $R^1{}_{202} = -A(u) \neq 0$.
-
 % ============================================================================
-\section{Hypersurfaces, full-shift ADM constraints and variations, atlas integration, and 4D CGB}
+\section{Hypersurfaces, boundary terms and integrals}
 \label{sec:hypersurface}
 
-\subsection{Four tiers of hypersurface decomposition and full ADM constraints}
+\subsection{Hypersurface decompositions and ADM constraints}
 
-\lean{PseudoRiemannian/Hypersurface/} formalizes intrinsic/extrinsic geometry across four progressively more general settings:
-\begin{enumerate}
-  \item \textbf{Gaussian normal (\lean{GaussianNormalMetric m s}) and zero-shift lapse (\lean{LapseMetric m s}):} $ds^2 = s N(t,x)^2(dx^0)^2 + h_{ij}\,dx^i dx^j$ ($N = 1$ or general $N > 0$, $K_{ij} = \frac{1}{2N}\partial_0 h_{ij}$); complete Christoffel split, Gauss, Codazzi, Ricci, Hamiltonian/momentum constraints, scalar-curvature density identities, and exact $N = 1$ recovery.
-  \item \textbf{Embedded level sets and chart transport} (\lean{LevelSet/}, \lean{ChartTransport.lean}): Gauss and Codazzi equations for any regular level set $f(x) = c$ with non-null normal, plus $C^3$ diffeomorphism transport of constraints and Raychaudhuri.
-  \item \textbf{Full ADM decomposition and constraints with arbitrary non-zero shift}~\cite{ADM1962} (\lean{ADM.lean}, \lean{ADMCurvature.lean}): For \lean{ADMMetric m s} ($g_{00} = s N^2 + h_{ij} N^i N^j$, $g_{0i} = h_{ij} N^j$, $g_{ij} = h_{ij}$), we prove the exact block inverse (\lean{admMatrix\_mul\_admInvMatrix}), Schur-complement determinant $\det g = s N^2 \det h$ (\lean{admMatrix\_det}), shift-independent volume density $\sqrt{|g|} = N\sqrt{|h|}$ (\lean{adm\_volDensity}), symmetry of $K_{ij} = \frac{1}{2N}(\partial_0 h_{ij} - \mathcal{L}_{\vec N} h_{ij})$ (\lean{extCurv\_symm}), $\mathcal{L}_{\vec N} h_{ij} = \hat\nabla_i N_j + \hat\nabla_j N_i$ (\lean{lieDerivShift\_eq\_covDeriv\_sum}), and exact zero-shift embedding \lean{LapseMetric.\allowbreak toADMMetric}. In \lean{ADMCurvature.lean}, proving the shifted Christoffel identity $\Gamma^0{}_{ij} = -(s/N) K_{ij}$ (\lean{adm\_christoffel\_0\_ij}) embeds any $x^0 = t$ slice into \lean{LevelSetHypersurface} (\lean{toLevelSetHypersurface}) with unit normal $n^\mu = (1/N, -N^i/N)$, yielding the full non-zero-shift ADM Gauss, Codazzi, Hamiltonian, and momentum constraints:
-  \[
-    2 G_{\mu\nu} n^\mu n^\nu = -s\hat{R} + K^2 - K_{ij} K^{ij}, \qquad
-    G_{\mu i} n^\mu = \hat\nabla_j K^j{}_i - \partial_i K
-  \]
-  (\lean{ADMMetric.\allowbreak gauss\_equation}, \lean{codazzi\_equation}, \lean{hamiltonian\_constraint}, \lean{momentum\_constraint}).
-\end{enumerate}
+\lean{Hypersurface/} formalizes three decompositions. (i) Gaussian-normal and zero-shift lapse metrics, $ds^2 = sN^2(dx^0)^2 + h_{ij}\,dx^i dx^j$ with $K_{ij} = \frac{1}{2N}\partial_0 h_{ij}$: the Christoffel split, the Gauss and Codazzi equations, and the Hamiltonian and momentum constraints. (ii) Regular level sets $f(x) = c$ with non-null normal, the most general setting: the Gauss and Codazzi equations, plus transport of constraints and of the Raychaudhuri equation under $C^3$ coordinate changes. (iii) The ADM form with arbitrary shift~\cite{ADM1962}, $g_{00} = sN^2 + h_{ij}N^iN^j$, $g_{0i} = h_{ij}N^j$, $g_{ij} = h_{ij}$. For (iii) we prove the block inverse, $\det g = sN^2\det h$, $\sqrt{|g|} = N\sqrt{|h|}$, symmetry of $K_{ij}$, and $\mathcal{L}_{\vec N}h_{ij} = \hat\nabla_i N_j + \hat\nabla_j N_i$. The identity $\Gamma^0{}_{ij} = -(s/N)K_{ij}$ embeds each slice $x^0 = t$ into the level-set setting with unit normal $n^\mu = (1/N, -N^i/N)$. This yields the Gauss and Codazzi equations and the constraints
+\[
+  2 G_{\mu\nu} n^\mu n^\nu = -s\hat{R} + K^2 - K_{ij} K^{ij}, \qquad
+  G_{\mu i} n^\mu = \hat\nabla_j K^j{}_i - \partial_i K
+\]
+(\lean{ADMMetric.hamiltonian\_constraint}, \lean{ADMMetric.momentum\_constraint}).
 
-\subsection{Atlas integration, full-shift ADM variations, and 4D Chern--Gauss--Bonnet}
+\subsection{Boundary-term variations}
 
-\begin{itemize}
-  \item \textbf{Box divergence and partition-of-unity global atlas integrals} (\lean{VolumeDivergence.lean}, \lean{AtlasIntegral.lean}): From Mathlib's Bochner box divergence theorem we derive Jacobi's determinant derivative, Voss--Weyl, and the metric divergence theorem on boxes $[a,b]$. Across any $C^3$ \lean{ChartTransition}, \lean{AtlasIntegral.lean} proves $\sqrt{|\det g_1|} = |\det D\tau|\,\sqrt{|\det g_2 \circ \tau|}$ (\lean{ChartTransition.\allowbreak volDensity\_eq}) and applies Mathlib's change-of-variables theorem to establish exact chart invariance of volume integrals (\lean{integral\_volDensity\_eq}), Einstein--Hilbert actions (\lean{integral\_einsteinHilbert\_eq}), Kretschmann integrals, and 4D Gauss--Bonnet integrals (\lean{integral\_gaussBonnet\_eq}). For a finite consistent \lean{MetricAtlas} with a continuous \lean{AtlasPartitionOfUnity} $\{\psi_i\}$, we define \lean{atlasIntegral A $\psi$ f} and prove independence of the partition of unity (\lean{atlasIntegral\_eq\_of\_partitionOfUnity}, specialized to Einstein--Hilbert and 4D Gauss--Bonnet). We also prove per-chart boundary-vanishing box divergence vanishing (\lean{atlasIntegral\_divVector\_eq\_zero}) and single-chart boundary-vanishing Palatini stationarity (\lean{firstVariation\_ehBox\_of\_vanish\_boundary}).
-  \item \textbf{Palatini, GHY, York ($\frac{1}{3}$~GHY), and full-shift ADM variations} (\lean{PalatiniVariation.lean}, \lean{FirstVariation.lean}, \lean{ADMVariation.lean}): We prove $\delta(\sqrt{|g|}R) = -\sqrt{|g|} G^{\mu\nu}\delta g_{\mu\nu} + \partial_\mu(\sqrt{|g|}w^\mu)$ and its box integral. Generalizing \lean{LapseFamily} to arbitrary non-zero shift $N^i(\lambda, t, x)$, \lean{ADMFamily m s} (\lean{ADMVariation.lean}) proves the exact shifted Palatini face identity (\lean{adm\_palatiniFace\_eq}):
-  \[
-    \sqrt{|g|}\,w^0 = -2s\,\delta(\sqrt{|h|} K) - s\,\pi^{ij}\delta h_{ij} + \sum_{k=1}^m \partial_k\!\left(-\frac{s\sqrt{|h|}\,\delta N^k}{N}\right),
-  \]
-  showing that shift variations enter strictly through a pure spatial slice divergence. Adding the GHY density $2s\sqrt{|h|}K$~\cite{York1972,GibbonsHawking1977} cancels all normal-derivative variations (\lean{ADMFamily.\allowbreak eh\_add\_ghy\_faceVariation}), leaving only $-s\,\pi^{ij}\delta h_{ij}$ plus the spatial shift-variation divergence (which vanishes pointwise when $\delta N^k = 0$, \lean{eh\_add\_ghy\_faceVariation\_fixedShift}, or upon integration over a closed/periodic slice). Likewise, the York conformal--volume split~\cite{York1986} (\lean{ADMFamily.\allowbreak york\_split}, \lean{york\_split\_4d}) proves that $\mathrm{EH} + \frac{1}{m}\mathrm{GHY}$ ($\mathrm{EH} + \frac{1}{3}\mathrm{GHY}$ in 4D, \lean{ADMFamily.\allowbreak eh\_add\_yorkGHY\_faceVariation\_4d}) cancels $\delta\sqrt{|h|}$ identically, leaving only $\delta_{\mathrm{conf}} h_{ij}$, $\delta K$, and the spatial shift-variation divergence. \lean{Minisuperspace.lean} verifies $\partial L/\partial N = (2V/N^2)G_{00}$ for FLRW, Kantowski--Sachs, and Bianchi~I.
-  \item \textbf{4D Chern--Gauss--Bonnet and Myers--Chern boundary term} (\lean{Integral/\allowbreak ChernGaussBonnet/}): Across 11 submodules, we prove $\mathrm{Pf}(\Omega) = \det(e)\,\mathcal{G}$ (\lean{pfaffianDensity\_eq\_det\_mul\_gaussBonnet}), the transgression divergence $\sum_\mu \partial_\mu J^\mu = \mathrm{Pf}(\Omega)$ (\lean{sum\_partialDeriv\_chernTransgression})~\cite{Chern1945}, its 4D box integral, and for any $C^2$ adapted coframe on a 4D Gaussian-normal metric with $\det(e) > 0$, the exact Myers--Chern boundary identity~\cite{Myers1987} for both $s \in \{-1, +1\}$ (Listing~\ref{lst:myers}), plus the 3D expansion--shear split and periodic spatial side-flux cancellation (\lean{MyersCosmology.lean}).
-\end{itemize}
+For a one-parameter family of metrics, jointly smooth in the parameter and the coordinates, we prove the Palatini identity $\delta(\sqrt{|g|}R) = -\sqrt{|g|}\,G^{\mu\nu}\delta g_{\mu\nu} + \partial_\mu(\sqrt{|g|}\,w^\mu)$ and its box integral. For ADM families with arbitrary shift (\lean{ADMFamily}), the normal flux on a constant-$x^0$ face is
+\[
+  \sqrt{|g|}\,w^0 = -2s\,\delta(\sqrt{|h|} K) - s\,\pi^{ij}\delta h_{ij} + \sum_{k=1}^m \partial_k\Bigl(-\frac{s\sqrt{|h|}\,\delta N^k}{N}\Bigr)
+\]
+(\lean{adm\_palatiniFace\_eq}): shift variations enter only through a spatial divergence. Adding the Gibbons--Hawking--York density $2s\sqrt{|h|}K$~\cite{York1972,GibbonsHawking1977} cancels the normal-derivative term (\lean{ADMFamily.eh\_add\_ghy\_faceVariation}), leaving $-s\,\pi^{ij}\delta h_{ij}$ plus the spatial divergence. If $\delta N^k = 0$ on the whole domain, the divergence term vanishes (\lean{eh\_add\_ghy\_faceVariation\_fixedShift}). We do not formalize the corollary that it integrates to zero over a closed slice. York's split~\cite{York1986} is also proved: $\mathrm{EH} + \frac{1}{m}\mathrm{GHY}$ ($\frac13$ in 4D) cancels the $\delta\sqrt{|h|}$ term exactly. \lean{Minisuperspace.lean} proves $\partial L/\partial N = (2V/N^2)G_{00}$ for FLRW, Kantowski--Sachs and Bianchi~I.
 
-\begin{lstlisting}[caption={4D Myers--Chern boundary identity from \lean{Integral/ChernGaussBonnet/MyersBoundary.lean}.},label={lst:myers}]
+\subsection{Integrals over boxes and across chart overlaps}
+\label{sec:integrals}
+
+From Mathlib's divergence theorem on rectangular boxes we derive Jacobi's formula, the Voss--Weyl formula and the metric divergence theorem on boxes. Across a $C^3$ \lean{ChartTransition} we prove $\sqrt{|\det g_1|} = |\det D\tau|\,\sqrt{|\det g_2\circ\tau|}$. With Mathlib's change-of-variables theorem, this gives equality of volume integrals for any measurable set in the overlap on which $\tau$ is injective (\lean{integral\_volDensity\_eq}). It specializes to the Einstein--Hilbert, Kretschmann and 4D Gauss--Bonnet integrals.
+
+For a finite family of charts with declared transitions and a continuous partition of unity, we define \lean{atlasIntegral} and prove that, under compatibility and integrability hypotheses, its value does not depend on the partition of unity (\lean{atlasIntegral\_eq\_of\_partitionOfUnity}). Because \lean{MetricAtlas} has no covering condition, the integral is relative to the declared overlaps. For example, two copies of one chart with an empty cross-transition count that chart twice. The theorem \lean{atlasIntegral\_divVector\_eq\_zero} is a sum of single-chart box results: each chart's field vanishes on its own box boundary, and no gluing is involved. A divergence theorem on a closed manifold is future work (Section~\ref{sec:limitations}).
+
+\subsection{The 4D Euler density and the Myers boundary term}
+
+In \lean{Integral/ChernGaussBonnet/} (11 modules), the Pfaffian density of an orthonormal coframe is defined in coordinate components as
+\[
+  \mathrm{Pf}(\Omega) = \tfrac14 \textstyle\sum \varepsilon_{abcd}\,\varepsilon^{\mu\nu\rho\sigma}\,\Omega^{ab}{}_{\mu\nu}\,\Omega^{cd}{}_{\rho\sigma}, \qquad \Omega^{ab}{}_{\mu\nu} = \eta_b\,\Omega^a{}_{b\mu\nu},
+\]
+with numerical $\varepsilon$-symbols. With the usual curvature 2-form convention this is 8 times the coefficient of the standard Pfaffian 4-form, whose prefactor is $\frac{1}{32}$. We prove $\mathrm{Pf}(\Omega) = \det(e)\,\GB$ in both signatures (\lean{pfaffianDensity\_eq\_det\_mul\_gaussBonnet}). For a $C^3$ coframe we prove the pointwise transgression $\sum_\mu \partial_\mu J^\mu = \mathrm{Pf}(\Omega)$ for an explicit frame-dependent current $J$~\cite{Chern1945}. Integrating gives \lean{integral\_chernGaussBonnet\_box}: on a coordinate box inside one chart with a $C^3$ coframe, $\int \det(e)\,\GB$ equals the signed sum of the face fluxes of $J$. For a $C^2$ coframe adapted to a 4D Gaussian-normal metric with $\det e > 0$, the normal flux $J^0$ is the Myers boundary density~\cite{Myers1987} plus a tangential divergence, for both $s = \pm 1$ (Listing~\ref{lst:myers}).
+
+No statement relating $\int\GB$ to an Euler characteristic is formalized. (For a closed oriented Riemannian 4-manifold, $\frac{1}{32\pi^2}\int\GB\,dV = \chi$.) For example, a flat box with a constant coframe gives zero on both sides of the box identity, although a box has Euler characteristic one: the corner and global contributions are outside the present results.
+
+\begin{lstlisting}[caption={Normal flux of the transgression current on a Gaussian-normal face (\lean{Integral/ChernGaussBonnet/MyersBoundary.lean}).},label={lst:myers}]
 theorem chernTransgression_zero_eq_myers
     {e : OrthonormalCoframe 3 gn.toMetricField s}
     (had : gn.IsAdaptedCoframe e) {x : Fin 4 → ℝ} (hx : x ∈ gn.domain)
@@ -310,62 +324,97 @@ theorem chernTransgression_zero_eq_myers
 \end{lstlisting}
 
 % ============================================================================
-\section{Matter, focusing, trapped surfaces, congruence breakdown, and ODEs}
+\section{Matter, focusing and congruence breakdown}
 \label{sec:matter}
 
-\paragraph{Matter sources and higher-curvature building blocks.}
-\lean{PseudoRiemannian/Matter/} formalizes perfect-fluid and minimally coupled scalar stress-energy tensors, Einstein trace identities, $\nabla^\mu T^\phi_{\mu\nu} = (\Box\phi - V'(\phi))\partial_\nu\phi$, fluid continuity and Klein--Gordon equations on FLRW, Kantowski--Sachs, and Bianchi~I (including free-coupling, general-lapse, and multi-fluid Friedmann equivalences), the divergence-free double-dual Riemann tensor $\nabla_\mu P^{\mu\nu\alpha\beta} = 0$ (\lean{DoubleDualRiemann.lean}), and reduced scalar-tensor FLRW Lagrangians (\lean{ScalarTensorFLRW.lean}).
+\paragraph{Matter.} \lean{Matter/} formalizes perfect-fluid and minimally coupled scalar stress-energy tensors; the identity $\nabla^\mu T^\phi_{\mu\nu} = (\Box\phi - V'(\phi))\partial_\nu\phi$; continuity and Klein--Gordon equations on FLRW, Kantowski--Sachs and Bianchi~I; the divergence-free double-dual Riemann tensor; and reduced scalar-tensor Lagrangians on FLRW. The energy conditions NEC, WEC (over causal vectors), SEC (with the $1/(n-2)$ trace term) and DEC are defined for any dimension. DEC includes WEC as a conjunct, and WEC implies NEC by restriction to null vectors; Lorentzian reverse Cauchy--Schwarz is used for the perfect-fluid and scalar-field characterizations.
 
-\paragraph{Focusing, Riccati caustics, causal cones, and Hawking/Penrose congruence breakdown.}
-For any $C^2$ unit timelike congruence $u$ ($n \ge 2$), \lean{Hypersurface/\allowbreak GeneralRaychaudhuri.lean} proves the pointwise, divergence, and box-integrated Raychaudhuri equation~\cite{Raychaudhuri1955}: $R_{\mu\nu}u^\mu u^\nu = \nabla_\mu(a^\mu - \theta u^\mu) + \frac{n-2}{n-1}\theta^2 - \sigma^2 + \omega^2$. \lean{Matter/\allowbreak EnergyConditions/} builds a layered focusing pipeline:
-\begin{itemize}
-  \item \textbf{Energy conditions \& local focusing} (\lean{Basic.lean}, \lean{Focusing.lean}, \lean{NullFocusing.lean}): NEC/WEC/SEC/DEC with $\mathrm{DEC} \Rightarrow \mathrm{WEC} \Rightarrow \mathrm{NEC}$ via Lorentzian reverse Cauchy--Schwarz; algebraic proof of $0 \le \sigma^2$ on any Lorentzian orthonormal coframe (\lean{congruenceShearSq\_nonneg}); timelike focusing under SEC ($u^\mu\partial_\mu\theta \le -\theta^2/(n-1)$, \lean{raychaudhuri\_focusing\_of\_sec\_orthonormal}); and null optical focusing under NEC with arbitrary $\Lambda$ ($k^\mu\partial_\mu\theta \le -\theta^2/(n-2)$, \lean{null\_raychaudhuri\_focusing\_of\_nec}).
-  \item \textbf{Finite-parameter Riccati caustics} (\lean{Caustic.lean}): Integrating $\theta'(\tau) \le -\theta(\tau)^2/d$ yields $\theta(\tau) \le \theta_0/(1 + \tau\theta_0/d)$ (\lean{riccati\_comparison\_bound}) and finite-parameter blow-up (\lean{riccati\_no\_extension\_past\_caustic}), giving $T < -3/\theta_0$ for 4D timelike SEC congruences (\lean{timelike\_caustic\_bound\_of\_sec\_4d}) and $T < -2/\theta_0$ for 4D null NEC congruences (\lean{null\_caustic\_bound\_of\_nec\_4d}).
-  \item \textbf{Causal structure and Hawking/Penrose congruence breakdown} (\lean{CausalStructure.lean}, \lean{Singularity.lean}): Extending \lean{Basic.lean}'s causal predicates with \lean{IsSpacelike} and \lean{OrthonormalCoframe.\allowbreak IsFutureDirected}, we prove causal trichotomy and convex future-cone closure (\lean{futureCausal\_add\_isCausal}). Defining \lean{IsFutureCompleteCongruence} (a smooth integral curve staying in \lean{g.domain} for all $t \ge 0$) and pointwise trapped null pairs \lean{IsTrappedNullPair} ($\theta_+ < 0$ and $\theta_- < 0$ for both twist-free affine null congruences), we prove:
-  \begin{enumerate}
-    \item \textbf{Hawking-type timelike breakdown}~\cite{Hawking1967} (\lean{hawking\_timelike\_incompleteness\_of\_sec\_4d}): No 4D irrotational timelike geodesic congruence satisfying SEC with $\theta(\gamma(0)) < 0$ can remain smooth and complete in \lean{g.domain}; any smooth extension satisfies $T < -3/\theta(\gamma(0))$ (plus uniform-slice bound \lean{hawking\_slice\_caustic\_bound\_4d}).
-    \item \textbf{Penrose-type trapped-surface null breakdown}~\cite{Penrose1965} (\lean{penrose\_trapped\_surface\_null\_incompleteness\_4d}): Under NEC (arbitrary $\Lambda$), neither the outgoing nor incoming null congruence from a trapped surface can remain smooth and complete in \lean{g.domain}, with $T_\pm < -2/\theta_\pm(0)$.
-  \end{enumerate}
-  In particular, $\neg$\,\lean{IsFutureCompleteCongruence} proves finite-parameter breakdown of a \emph{smooth congruence within a single chart} (a caustic or chart exit, which can occur even for inward radial rays in geodesically complete Minkowski space); upgrading congruence breakdown to true spacetime geodesic incompleteness requires global causal topology (Section~\ref{sec:limitations}).
-  \item \textbf{Concrete black-hole and cosmological witnesses} (\lean{SingularityWitnesses.lean}): On the Schwarzschild interior $0 < r < 2M$, the radial null congruences $k_\pm = (\mp f(r)^{-1}, -1, 0, 0)$ are twist-free, affine, future-directed, and have $\theta_\pm = -2/r < 0$, witnessing a pointwise trapped surface on the interior region and hence on every interior 2-sphere (\lean{schwarzschild\_interior\_trapped\_surface}) whose integral curves hit $r = 0$ at $\lambda = r_0 = -2/\theta_\pm(0)$, saturating the Penrose caustic bound with exact equality (\lean{schwarzschildNull\_integral\_curve\_bound}). On contracting 4D FLRW under SEC ($\rho + 3p \ge 0$, $\Lambda = 0$), we prove \lean{flrw\_hawking\_caustic\_bound\_of\_sec} ($T < -3/\theta_0 = -1/H_0$) and \lean{flrw\_no\_global\_future\_extension}.
-\end{itemize}
+\paragraph{Raychaudhuri and focusing.} For a $C^2$ unit timelike congruence $u$ in dimension $n \ge 2$, with expansion $\theta$, shear $\sigma^2 = \sigma_{ab}\sigma^{ab}$, vorticity $\omega^2 = \omega_{ab}\omega^{ab}$ and acceleration $a^\mu$, we prove pointwise, divergence and box-integrated forms of the Raychaudhuri equation~\cite{Raychaudhuri1955},
+\[
+  R_{\mu\nu}u^\mu u^\nu = \nabla_\mu(a^\mu - \theta u^\mu) + \tfrac{n-2}{n-1}\theta^2 - \sigma^2 + \omega^2,
+\]
+and $\sigma^2 \ge 0$ from an orthonormal coframe. \emph{Timelike focusing}: for a geodesic, irrotational congruence satisfying $G_{\mu\nu} = \kappa^2 T_{\mu\nu}$ (so $\Lambda = 0$) and SEC, $u^\mu\partial_\mu\theta \le -\theta^2/(n-1)$. The hypothesis $\Lambda = 0$ matters: in the contracting flat-slicing patch of de~Sitter space, comoving geodesics are irrotational with $\theta = 3H < 0$, vacuum satisfies SEC, and the geodesics are complete. \emph{Null focusing}: for an affinely parametrized null geodesic congruence $k$ that is twist-free in the sense below, NEC with $G_{\mu\nu} + \Lambda g_{\mu\nu} = \kappa^2 T_{\mu\nu}$ for any $\Lambda$ gives $k^\mu\partial_\mu\theta \le -\theta^2/(n-2)$. Integrating the Riccati inequality $\theta' \le -\theta^2/d$ (\lean{Caustic.lean}) gives $\theta(\lambda) \le \theta_0/(1 + \lambda\theta_0/d)$, and hence, in 4D, the bounds $T < -3/\theta_0$ (timelike) and $T < -2/\theta_0$ (null) on the parameter length of a smooth segment with $\theta_0 < 0$.
 
-\paragraph{Whole-history cosmological ODEs.}
-\lean{PseudoRiemannian/Analysis/} constructs global $C^2$ symmetric bang-to-crunch solutions of $a^2\dot{a}^2 = P(a)$ on $(0, 2t_m)$ via time-of-flight inversion (\lean{exists\_bang\_to\_crunch\_solution\_of\_simple\_zeros}), proves $\int_0^{2t_m} f(a(t))\,dt = 2\int_0^{a_m} f(u)\,u/\sqrt{P(u)}\,du$, and establishes dust/radiation and kinetic-scalar singularity endpoint limits (\lean{EndpointLimits.lean}).
+\paragraph{What the breakdown theorems state.} \lean{IsFutureCompleteCongruence u $\gamma$} says that $\gamma$ is an integral curve of $u$ that stays in \lean{g.domain} for all $\lambda \ge 0$. The theorems that the source names \lean{hawking\_timelike\_incompleteness\_of\_sec\_4d} and \lean{penrose\_trapped\_surface\_null\_incompleteness\_4d} conclude $\neg$\lean{IsFutureCompleteCongruence}, together with the bounds above. They are the focusing-to-caustic lemmas in the style of Wald~\cite[\S9.2--9.3]{Wald1984} and Hawking--Ellis~\cite[\S4.4]{HawkingEllis1973}, in contrapositive form, with ``leaves the chart or the congruence ceases to be smooth'' as the outcome. They are not the Hawking or Penrose singularity theorems~\cite{Hawking1967,Penrose1965,HawkingPenrose1970}: there is no global hyperbolicity, Cauchy surface, compactness or maximal-curve argument. Breakdown in this sense also occurs in geodesically complete spacetimes, for example for inward radial null rays in Minkowski space.
+
+Two definitions are weaker than their names suggest. First, ``twist-free'' in \lean{IsTwistFree\allowbreak AffineNull\allowbreak Congruence} requires the full lowered derivative $\nabla_\beta k_\alpha$ to be symmetric, which says the 1-form $k^\flat$ is closed. This is stronger than hypersurface orthogonality: in Minkowski space $k = e^y(\partial_t + \partial_x)$ is affine and normal to the null hypersurfaces $x - t = \text{const}$, but $dk^\flat \ne 0$. Second, \lean{IsTrappedNullPair S k$_+$ k$_-$} requires only two such fields with $\theta_\pm < 0$ on an arbitrary set $S$. It does not require $S$ to be a spacelike 2-surface, the fields to be normal to it or future-directed, or $k_+ \ne k_-$. Minkowski space satisfies it with $k_+ = k_- = (1, -1, 0, 0)$ in a spherical chart, where $\theta = -2/r$. The Penrose-named theorem is therefore the null bound applied to each field.
+
+\paragraph{Schwarzschild and FLRW examples.} These are direct computations; they do not instantiate the abstract theorems above. On the Schwarzschild interior $0 < r < 2M$, the radial null fields $k_\pm = (\mp f(r)^{-1}, -1, 0, 0)$ are twist-free, affine and future-directed, with $\theta_\pm = -2/r < 0$ (\lean{schwarzschild\_interior\_trapped\_surface}, where $S$ is the open interior region, not a 2-sphere). Any in-domain integral curve on $[0,T]$ has $r(\lambda) = r_0 - \lambda$ and $T < r_0 = -2/\theta(0)$ (\lean{schwarzschildNull\_integral\_curve\_bound}). This matches the null caustic bound; constructing a curve on all of $[0, r_0)$, and proving $r \to 0$ along it, is not formalized. On contracting 4D FLRW with $\rho + 3p \ge 0$ (implied by SEC) and $\Lambda = 0$, with the Friedmann equations as hypotheses, a concavity argument gives $T < -3/\theta_0 = -1/H_0$ (\lean{flrw\_hawking\_caustic\_bound\_of\_sec}).
+
+\paragraph{Cosmological ODEs.} \lean{Analysis/} constructs $C^2$ symmetric bang-to-crunch solutions of $a^2\dot a^2 = P(a)$ on $(0, 2t_m)$ by inverting the time of flight, proves interior regularity through the turnaround and continuity at the endpoints, and gives a concrete example. It also proves $\int_0^{2t_m} f(a(t))\,dt = 2\int_0^{a_m} f(u)\,u/\sqrt{P(u)}\,du$ and endpoint limits for dust, radiation and kinetic scalar fields.
 
 % ============================================================================
-\section{Proof engineering, verification, and related work}
+\section{Verification and evaluation}
 \label{sec:eval}
 
-\paragraph{Lean~4 proof-engineering lessons.}
-Compiling 54{,}145 lines under \emph{zero} \lean{maxHeartbeats} overrides rests on five reusable practices: (i)~avoiding \lean{whnf} blowup on \lean{Matrix.det} and $4^4$ nested sums via \lean{Finset.induction\_on} and symbolic outer-index pairing before \lean{Fin.sum\_univ\_four}; (ii)~Cramer's-rule smoothness (\lean{contDiffOn\_inv}) for arbitrary $n$ and $k \in \mathbb{N}_\infty$; (iii)~Cartan moving frames (\lean{connForm\_unique} + \lean{curvForm\_eq\_riemann}) for non-diagonal metrics (Kerr compiles in seconds across 1{,}917 lines); (iv)~theorem-free records with external minimal $C^k$ hypotheses; and (v)~splitting large subsystems into focused submodules behind thin umbrellas (e.g.\ separating \lean{CausalStructure}, \lean{Singularity}, and \lean{SingularityWitnesses} so core theorems carry zero \lean{Solutions/} imports).
+\paragraph{Build.} No module raises \lean{maxHeartbeats}. Table~\ref{tab:eval} reports measurements from GitHub Actions on the standard \lean{ubuntu-latest} runner, after downloading Mathlib's prebuilt cache. The library build step took 294\,s and 427\,s in two runs on the same sources. The per-module compile times reported by \lean{lake build} sum to 1{,}083\,s.
 
-\paragraph{Four-layer CI verification pipeline.}
-Every push and PR is checked in GitHub Actions (\lean{ci.yml}, \lean{bridge-physlib.yml}):
-\begin{enumerate}
-  \item \textbf{Full build:} \lean{lake build}, \lean{Test.Instantiation}, and \lean{Test.Audit} under default \lean{maxHeartbeats} ($\sim$8\,min cold on \lean{ubuntu-latest} with Mathlib cache); \lean{bridge-physlib/} builds and audits in a separate workflow so core remains strictly Mathlib-only.
-  \item \textbf{Axiom \& hygiene audit:} \lean{Test/Audit.lean} checks \lean{\#print axioms} on 370 core headline theorems (and \lean{BridgePhyslib/Audit.lean} checks 10 bridge theorems) exclusively against \lean{[propext, Classical.choice, Quot.sound]}, alongside a zero-tolerance grep for \lean{sorry}, \lean{admit}, \lean{native\_decide}, custom \lean{axiom}, and \lean{maxHeartbeats}.
-  \item \textbf{Non-vacuity witnesses:} \lean{Test/Instantiation.lean} constructs concrete points, coframes, ADM metrics, chart transitions, Schwarzschild-interior trapped surfaces, geodesics, focusing/caustic witnesses, and all twelve exact spacetimes.
-  \item \textbf{Independent SymPy cross-check:} \lean{scripts/verify\_sympy.py} ($\sim$25\,s) independently verifies 77 symbolic identities (76 \lean{check\_eq} checks plus $\mathrm{SU}(2)$ Maurer--Cartan, covering the exact spacetimes, lapse cosmologies, matter, minisuperspace, and Gauss--Bonnet identities), guarding against consistent sign-convention errors.
-\end{enumerate}
+\begin{table}[t]
+\centering
+\caption{Size, build and automation profile (core library, \lean{v0.4.1}; declaration and tactic counts are from a source scan and are approximate).}
+\label{tab:eval}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Size & 54{,}145 physical lines (50{,}259 non-blank), 1{,}537 of them in \lean{Test/}; about 2{,}100 theorems and lemmas, 350 definitions, 20 structures \\
+Audit & 370 selected theorems ($\approx$18\% of theorems and lemmas) plus 10 in the bridge \\
+Build & Library build step 294\,s and 427\,s (two CI runs); Mathlib cache download 76--98\,s; sum of module times 1{,}083\,s \\
+Slowest modules & \lean{Solutions.Kerr} 71\,s, \lean{Solutions.KerrTetrad} 63\,s, \lean{ChernGaussBonnet.PfaffianAlgebra} 53\,s, \lean{Integral.PalatiniVariation} 47\,s, \lean{EnergyConditions.Caustic} 34\,s \\
+Tactic uses & \lean{ring} 1{,}734; \lean{simp} 1{,}563 (713 \lean{simp only}); \lean{field\_simp} 504; \lean{linarith} 363; \lean{norm\_num} 322; \lean{fin\_cases} 205; \lean{Fin.sum\_univ\_four} 172; \lean{nlinarith} 24; \lean{linear\_combination} 24 \\
+SymPy & 85 assertions in about 10\,s \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\paragraph{Related work and the standalone PhysLib bridge.}
-Upstream Mathlib4~\cite{Mathlib2020}, \lean{DifferentialGeometry}, and \lean{OpenGALib} currently target positive-definite Riemannian geometry; \lean{LeanStokes} treats singular cubes in $\mathbb{R}^m$; in Isabelle/HOL, Immler--Zhan~\cite{ImmlerZhan2019} formalized smooth manifolds and Stannett--N\'emeti~\cite{StannettNemeti2014} formalized axiomatic special relativity, without smooth pseudo-Riemannian curvature or GR spacetimes. Compared with tensor CAS tools (\texttt{xAct}, \texttt{Cadabra}, \texttt{SageManifolds}), kernel-verified formalization complements exploratory algebra by enforcing exact $C^k$ regularity, non-degeneracy domains, non-vacuity, and global bulk/boundary sign consistency.
+\paragraph{Proof-engineering lessons.} Three techniques kept heartbeats at the default. (i) Avoid unfolding \lean{Matrix.det} and fully expanded $4^4$-term sums: prove determinant facts by induction, and pair outer indices symbolically before expanding with \lean{Fin.sum\_univ\_four}. (ii) Certify rather than compute: for non-diagonal metrics, check a proposed spin connection with \lean{connForm\_unique} and transfer curvature with \lean{curvForm\_eq\_riemann}. (iii) Keep modules small and imports narrow; for example, the focusing theorems do not import any spacetime model, and the examples live in a separate module.
 
-Within Lean~4, PhysLib~\cite{ToobySmith2025} (compared at commit \lean{d0fd6654} on the same Lean~\lean{v4.36.0} / Mathlib~\lean{fc4f59e5} toolchain) intersects \lean{PseudoRiemannian} in two areas: \lean{PhyslibAlpha}'s \lean{CoordinateMetric d} (basic $\Gamma, R^\rho{}_{\sigma\mu\nu}, R_{\sigma\nu}, R$ without higher Bianchi, Weyl/Einstein, curved spacetimes, frames, or variations) and \lean{Physlib}'s algebraic/ODE \lean{FirstOrderFriedmann} / \lean{SecondOrderFriedmann} predicates. Our optional standalone Lake package \lean{bridge-physlib/} (4 files, 1{,}078 lines) formally bridges both without adding PhysLib to core dependencies: \lean{BridgePhyslib/\allowbreak CoordinateMetric.lean} maps any \lean{CoordinateMetric d} to \lean{MetricField (d+1)} and proves term-by-term equality of $\Gamma, R^\rho{}_{\sigma\mu\nu}, R_{\sigma\nu}, R$ (\lean{toMetricField\_scalarCurvature}), while \lean{BridgePhyslib/\allowbreak Friedmann.lean} proves logical equivalence between \lean{PseudoRiemannian}'s geometric FLRW Einstein equations ($G_{\mu\nu} + \Lambda g_{\mu\nu} = \kappa^2 T_{\mu\nu}$, general \lean{SpeedOfLight}) and PhysLib's Friedmann predicates (\lean{flrw\_einstein\_iff\_physlib\_friedmann\_kappa}). \lean{BridgePhyslib/\allowbreak Audit.lean} also verifies end-to-end concrete output agreement on flat 4D Minkowski ($R = 0$), curved 4D de~Sitter ($R = 12H^2$, and $12$ at $H = 1, x = 0$), and de~Sitter FLRW (both geometric Einstein equations and PhysLib's Friedmann predicates holding simultaneously at a concrete chart point), alongside a CI \lean{\#print axioms} check on all 10 headline bridge theorems.
+\paragraph{Continuous integration.} Every push and pull request to \lean{main} runs four checks. (1) \lean{lake build}, then \lean{Test.Instantiation} and \lean{Test.Audit}. (2) \lean{Test/Audit.lean} runs \lean{\#print axioms} on 370 selected headline theorems, and CI requires every result to use only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}; a source grep rejects \lean{sorry}, \lean{admit}, \lean{native\_decide}, \lean{maxHeartbeats} and lines beginning with \lean{axiom}. (3) \lean{Test/Instantiation.lean} builds concrete instances: points in each domain, coframes, ADM metrics, chart transitions, the Schwarzschild interior fields, geodesics, and focusing and caustic inputs. These show that hypotheses are satisfiable; the focusing breakdown theorems themselves are not instantiated (Section~\ref{sec:matter}). (4) A SymPy~\cite{Meurer2017} script runs independently of Lean. The \lean{bridge-physlib} workflow runs only when bridge-relevant paths change.
+
+\paragraph{SymPy cross-check.} \lean{scripts/verify\_sympy.py} makes 85 assertions (84 equality checks and an $\mathrm{SU}(2)$ Maurer--Cartan check). It recomputes curvature from the metric for most models and compares with literature values; it also checks lapse-cosmology, minisuperspace, matter and Gauss--Bonnet identities. It uses the same conventions as the library, so it detects transcription and algebra errors and disagreements with published values, not a convention error shared by both. For Kerr it checks the coframe-to-metric step and the algebra of $I$ and $J$, not the frame curvature itself. It does not check the ADM constraints or the focusing results. Review for this version found a bug in the script: for diagonal metrics it used only the diagonal of the Ricci tensor in $R_{\mu\nu}R^{\mu\nu}$, although a diagonal metric can have off-diagonal Ricci components. For $g = e^{2(x+y)}I_4$ at the origin, the correct value $R_{\mu\nu}R^{\mu\nu} = 48$ and $\GB = 0$ became 40 and 32. The Lean definitions use the full contraction. No published check was affected, because every diagonal metric it tested has diagonal Ricci tensor. Version \lean{v0.4.1} fixes the script and adds this metric as a regression test.
+
+\paragraph{PhysLib bridge.} The separate package \lean{bridge-physlib/} maps PhysLib's \lean{CoordinateMetric d}~\cite{Physlib} to \lean{MetricField (d+1)} on the interior of its domain and proves that $\Gamma$, $R^\rho{}_{\sigma\mu\nu}$, $R_{\sigma\nu}$ and $R$ agree there. It also proves that, for a comoving perfect fluid and under the stated regularity and unit conventions, our FLRW Einstein equations are equivalent to PhysLib's Friedmann predicates. Concrete instances (Minkowski, de~Sitter with $R = 12H^2$, de~Sitter FLRW) and a 10-theorem axiom audit run in CI.
 
 % ============================================================================
-\section{Scope, limitations, and future work}
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Differential geometry in Lean.} Mathlib~\cite{Mathlib2020} develops manifolds, vector bundles and higher differential calculus~\cite{Gouezel2025}. Its Riemannian metrics and Levi-Civita connection are positive definite. Earlier work in Lean~3 is surveyed by Bordg and Cavalleri~\cite{BordgCavalleri2021}. Chow, Liao and Qin~\cite{ChowLiaoQin2026} build Riemannian tensor calculus on Mathlib for Hamilton's three-manifold theorem. The libraries DifferentialGeometry~\cite{DifferentialGeometryLean} and OpenGA~\cite{OpenGA} target positive-definite geometry and geometric analysis. Hulak, Ramos and de~Queiroz~\cite{Hulak2026} prove Stokes' theorem for smooth singular cubes. None of these handles indefinite signature or GR spacetimes; conversely, our library has no intrinsic manifold layer.
+
+\paragraph{Physics and GR in Lean.} PhysLib (formerly HepLean)~\cite{Physlib,ToobySmith2025} formalizes physics in Lean, including index notation~\cite{ToobySmith2024}. At the commit we compared against (\lean{d0fd6654}, 7 December 2026) its \lean{CoordinateMetric d} provided Christoffel symbols and the Riemann, Ricci and scalar curvatures, which our bridge matches. PhysLib's GR code is changing quickly. An open pull request by Vergara Gil~\cite{VergaraGil2026} adds Kerr curvature in Boyer--Lindquist coordinates by a coordinate computation, the contracted Bianchi identity and further Schwarzschild material, and parts of it have been merged since our pin. Wang~\cite{Wang2026} reports Lean vacuum certificates for Kerr in Boyer--Lindquist and ingoing coordinates, together with Schwarzschild in several charts and the coordinate relations between them. We have not built either artifact. In this context, our distinctive contributions are the frame-to-coordinate theorem with the certified Carter connection, the Kerr Kretschmann scalar through it, and the full-shift ADM, boundary-term and Myers results, which we have not found formalized elsewhere.
+
+\paragraph{Other proof assistants.} In Isabelle/HOL, Immler and Zhan~\cite{ImmlerZhan2019} formalize smooth manifolds, Stannett and N\'emeti~\cite{StannettNemeti2014} formalize axiomatic special relativity, and Schmoetten, Palmer and Fleuriot~\cite{Schmoetten2022} formalize Schutz's axioms for Minkowski spacetime. We found no formalization of curvature of GR spacetimes in Isabelle, Rocq, HOL Light or Mizar.
+
+\paragraph{Computer algebra.} Tensor computer algebra, including xAct/xPerm~\cite{MartinGarcia2008}, Cadabra~\cite{Peeters2018} and SageManifolds~\cite{Gourgoulhon2015}, performs these calculations far faster than a proof assistant; MacCallum~\cite{MacCallum2018} surveys the field. A formalization adds checked domains and regularity hypotheses, non-vacuity, and sign consistency between bulk and boundary terms.
+
+\paragraph{AI-assisted formalization.} Large formalizations produced with AI assistance are appearing~\cite{Zhang2026}. Krippendorf, Sarra and Tooby-Smith~\cite{Krippendorf2026} argue that kernel-checked proofs do not certify that definitions match the intended physics. That is the main residual risk here as well (Section~\ref{sec:method}).
+
+% ============================================================================
+\section{Limitations and future work}
 \label{sec:limitations}
 
-Release \lean{v0.4.0} closes the core chart- and atlas-level substance of partition-of-unity integration, full-shift ADM constraints and boundary variations, and congruence-level focusing/caustic breakdown, leaving three open areas for future work:
 \begin{itemize}
-  \item \textbf{Multi-chart atlases and global manifold integration} (\lean{Basic/Atlas.lean}, \lean{Integral/\allowbreak AtlasIntegral.lean}): Curvature invariants, Einstein field equations, Einstein--Hilbert and 4D Gauss--Bonnet actions, and finite continuous partition-of-unity integrals are proved chart- and partition-independent, alongside per-chart boundary-vanishing box divergence vanishing and single-chart Palatini stationarity. What remains is a $C^1$ partition-of-unity closed-manifold Stokes/divergence theorem (cancelling $\sum_i (\partial_\mu\psi_i)V^\mu$ across chart overlaps) and connecting \lean{MetricAtlas} to upstream Mathlib's \lean{ChartedSpace} / smooth-manifold-with-boundary API once indefinite-signature vector bundles and manifold integration land upstream.
-  \item \textbf{Full non-zero-shift ADM constraints and variations vs.\ ADM evolution equations} (\lean{ADM.lean}, \lean{ADMCurvature.lean}, \lean{ADMVariation.lean}): Shifted ADM Gauss, Codazzi, Hamiltonian, and momentum constraints, together with full-shift Palatini, GHY, and 4D York ($\frac{1}{3}$~GHY) face variations, are formalized. Formalizing the dynamical ADM evolution equations ($\partial_0 K_{ij} - \mathcal{L}_{\vec N} K_{ij}$ and canonical Hamiltonian equations of motion) and extending the 4D Myers--Chern boundary identity (\lean{MyersBoundary.lean}) from Gaussian-normal to general lapse-and-shift ADM slicings are direct next steps.
-  \item \textbf{Congruence breakdown vs.\ global spacetime singularity theorems} (\lean{CausalStructure.lean}, \lean{Singularity.lean}, \lean{SingularityWitnesses.lean}): Lorentzian causal cones, Hawking-type (SEC) and Penrose trapped-surface (NEC) congruence-incompleteness theorems, and explicit Schwarzschild-interior trapped-surface and FLRW witnesses are formalized. Because $\neg$\,\lean{IsFutureCompleteCongruence} certifies finite-parameter caustic formation or chart exit for a smooth congruence (which occurs even in complete Minkowski space), upgrading to the full classical Hawking--Penrose spacetime geodesic-incompleteness theorems~\cite{Penrose1965,Hawking1967,HawkingEllis1973} requires the global topological half: compact trapped 2-manifolds, global hyperbolicity, compactness of achronal boundaries $\partial I^+(S)$, and existence of maximizing causal curves on Lorentzian manifolds.
+  \item \textbf{No manifold layer.} \lean{MetricAtlas} is a family of charts with declared transitions, not a manifold. Future work is a $C^1$ partition-of-unity divergence theorem on closed manifolds, and a connection to Mathlib's \lean{ChartedSpace} and Levi-Civita API once indefinite metrics are available there. A first step is a bridge theorem showing that, for a positive-definite \lean{MetricField}, our Christoffel symbols agree with Mathlib's Levi-Civita connection in the trivial chart.
+  \item \textbf{Singularity theorems.} The focusing results are the local half of the Hawking--Penrose argument. The global half (trapped surfaces as embedded spacelike 2-surfaces with future null normals, global hyperbolicity, compactness of $\partial I^+(S)$, maximal causal curves) is not formalized. Strengthening \lean{IsTrappedNullPair} to an embedded surface with distinct future-directed normals, and renaming the current theorems, are planned for the next release.
+  \item \textbf{Euler characteristic.} Relating $\int\GB$ to $\chi$ requires corner terms on boxes and a global argument.
+  \item \textbf{Dynamics and remaining components.} The ADM evolution equations, the Myers identity for general lapse and shift, the spatial Einstein components of Bianchi~IX, and Maxwell's equations for Reissner--Nordstr\"om are not formalized.
+  \item \textbf{Specification checks.} A kernel-checked lemma giving the Boyer--Lindquist components of \lean{kerrMetric}, and instances of the focusing theorems on concrete spacetimes, would remove reliance on the SymPy script for these points.
 \end{itemize}
 
-Because \lean{PseudoRiemannian} uses standard Mathlib types (\lean{Fin n $\to$ $\mathbb{R}$}, \lean{Matrix}, \lean{fderiv}, \lean{ContDiffOn}), its theorems can connect directly to upstream Mathlib once indefinite-signature bundles land, and reusable components (such as Cramer's-rule \lean{contDiffOn\_inv} and the audited \lean{bridge-physlib/} bridges) are ready for upstreaming to Mathlib and PhysLib.
+% ============================================================================
+\section{Development methodology and use of AI tools}
+\label{sec:method}
+
+% TODO(author): Check every sentence in this section against your actual process.
+% Name the tools and models used (and, if useful, versions and dates), and adjust
+% the description of which parts you designed, wrote, or reviewed yourself.
+The library and this manuscript were developed with substantial assistance from large-language-model coding agents [\emph{author: name the tools}]. They drafted Lean proofs, refactorings, documentation and prose under the author's direction. The author chose the representation and conventions, reviewed the definitions and the statements of the headline theorems, and is responsible for all content. The Lean kernel establishes that the proofs are correct relative to the definitions. The main residual risk of AI-assisted formalization is that a definition or statement does not mean what the prose says. We addressed it with the axiom audit, non-vacuity instances, a cross-check against literature values, and independent reviews of the manuscript against the source, themselves AI-assisted. Those reviews led to the corrections in this version: the narrowed descriptions of the focusing, trapped-pair, atlas and Gauss--Bonnet results, and the fix to the SymPy script described in Section~\ref{sec:eval}.
+
+% ============================================================================
+\section{Conclusion}
+
+A chart-level Lean library can carry a substantial part of classical GR: curvature of non-diagonal metrics such as Kerr through certified Cartan frames, ADM constraints with shift, boundary terms, and the local half of the focusing arguments. All of it is kernel-checked and builds in minutes. Its value depends on stating precisely what is proved, and we have tried to do so: the global theorems that the local results point toward remain future work.
+
+\paragraph{Code availability.} Source, CI configuration and the SymPy script are at \url{https://github.com/drdedge/pseudo-riemannian-lean}, tag \lean{v0.4.1}. To reproduce: \lean{lake exe cache get}, \lean{lake build}, \lean{lake build PseudoRiemannian.Test.Instantiation PseudoRiemannian.Test.Audit}, and \lean{python3 scripts/verify\_sympy.py}.
 
 \bibliographystyle{plain}
 \bibliography{references}
