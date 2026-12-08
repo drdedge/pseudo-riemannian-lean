@@ -369,8 +369,11 @@ theorem main_null_pair_congruence_breakdown_of_nec_4d
   MetricField.null_pair_congruence_breakdown_of_nec_4d e hg htrapped hγPlus0 hγMinus0
     hEPlus hnecPlus hEMinus hnecMinus
 
-/-- For contracting FLRW satisfying SEC on `[t₀, t₀ + T]`, the comoving congruence reaches a
-caustic before proper time `3 / |θ(t₀)|`. -/
+/-- Contracting FLRW caustic bound from Friedmann + SEC: if `a > 0` on `[t₀, t₀ + T]`,
+`a'(t₀) < 0`, and the Friedmann equations (`Λ = 0`) and the SEC (`0 ≤ ρ + 3 p`) hold there, then
+`T < -a t₀ / a' t₀ = -3 / θ(x₀) = 1 / |H₀|` for the comoving congruence. Equivalently, these
+hypotheses cannot all hold on an interval of length `3 / |θ(t₀)|` or more. A statement about the
+scale-factor ODE and the comoving congruence only; it does not assert that a caustic is reached. -/
 theorem main_flrw_caustic_bound_of_sec {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a)
     {t₀ T κ : ℝ} (hT : 0 ≤ T) {ρ p : ℝ → ℝ}
     (ha_pos : ∀ t ∈ Set.Icc t₀ (t₀ + T), 0 < a t)
