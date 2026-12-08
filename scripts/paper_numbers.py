@@ -12,9 +12,11 @@ What is counted
 ---------------
 * **Table 1 (organization)**: for each top-level directory of ``PseudoRiemannian/`` that the
   paper lists (Basic, Diagonal, Frame, Hypersurface, Integral, Matter, Solutions, Analysis,
-  Test), the number of ``.lean`` files (recursively), physical lines (every line, including
-  comments and blank lines; what the paper calls LOC), and non-blank lines. Files in other
-  subdirectories of ``PseudoRiemannian/`` (if any are added later) are reported as "other".
+  Test) plus Examples (the tutorial example, added after the paper), the number of ``.lean``
+  files (recursively), physical lines (every line, including comments and blank lines; what the
+  paper calls LOC), and non-blank lines. ``.lean`` files directly in ``PseudoRiemannian/`` (the
+  reviewer's index ``MainResults.lean``) form a "(top level)" row. Files in other subdirectories
+  of ``PseudoRiemannian/`` (if any are added later) are reported as "other".
   The umbrella module ``PseudoRiemannian.lean`` is reported separately, as in the paper, and so
   is the separate ``bridge-physlib/`` Lake package (its ``.lean`` files only, excluding ``.lake``).
 * **Audit column**: the ``#print axioms`` lines of ``PseudoRiemannian/Test/Audit.lean`` are
@@ -50,7 +52,8 @@ from collections import OrderedDict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIB = os.path.join(ROOT, "PseudoRiemannian")
 TABLE1_DIRS = ["Basic", "Diagonal", "Frame", "Hypersurface", "Integral", "Matter",
-               "Solutions", "Analysis", "Test"]
+               "Solutions", "Analysis", "Test", "Examples"]
+TOP_LEVEL = "(top level)"
 TACTICS = OrderedDict([
     ("ring", r"\bring\b"),
     ("simp", r"\bsimp\b"),
@@ -98,8 +101,10 @@ def line_counts(text: str) -> tuple[int, int]:
 
 def top_dir(path: str) -> str:
     rel = os.path.relpath(path, LIB)
-    first = rel.split(os.sep)[0]
-    return first if first in TABLE1_DIRS else "other"
+    parts = rel.split(os.sep)
+    if len(parts) == 1:
+        return TOP_LEVEL
+    return parts[0] if parts[0] in TABLE1_DIRS else "other"
 
 
 def build_name_index(files: list[str]) -> dict[str, list[str]]:
@@ -169,7 +174,7 @@ def main() -> int:
 
     files = lean_files(LIB)
     per_dir: "OrderedDict[str, dict]" = OrderedDict(
-        (d, {"files": 0, "loc": 0, "nonblank": 0}) for d in TABLE1_DIRS + ["other"])
+        (d, {"files": 0, "loc": 0, "nonblank": 0}) for d in TABLE1_DIRS + [TOP_LEVEL, "other"])
     total = {"files": 0, "loc": 0, "nonblank": 0}
     decls = {k: 0 for k in DECL_RE}
     tactics = {k: 0 for k in TACTICS}
@@ -186,8 +191,9 @@ def main() -> int:
             decls[k] += len(rx.findall(text))
         for k, rx in tactic_re.items():
             tactics[k] += len(rx.findall(text))
-    if per_dir["other"]["files"] == 0:
-        del per_dir["other"]
+    for d in (TOP_LEVEL, "other"):
+        if per_dir[d]["files"] == 0:
+            del per_dir[d]
 
     n_audit, audit_per_dir, unresolved = count_audit(
         os.path.join(LIB, "Test", "Audit.lean"), files, LIB, top_dir)
@@ -227,7 +233,8 @@ def main() -> int:
     print("Table 1: organization of PseudoRiemannian/")
     print(f"{'Directory':<15}{'Files':>7}{'LOC':>9}{'Non-blank':>11}{'Audit':>7}")
     for d, v in per_dir.items():
-        print(f"{d + '/':<15}{v['files']:>7}{v['loc']:>9,}{v['nonblank']:>11,}{v['audit']:>7}")
+        label = d + "/" if d in TABLE1_DIRS else d
+        print(f"{label:<15}{v['files']:>7}{v['loc']:>9,}{v['nonblank']:>11,}{v['audit']:>7}")
     print(f"{'Total':<15}{total['files']:>7}{total['loc']:>9,}{total['nonblank']:>11,}"
           f"{n_audit:>7}")
     print(f"Umbrella PseudoRiemannian.lean: {umbrella_loc} lines")
