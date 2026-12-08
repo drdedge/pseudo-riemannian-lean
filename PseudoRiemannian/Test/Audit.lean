@@ -503,6 +503,9 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.schwarzschildCoframe
 #print axioms PseudoRiemannian.schwarzschildCoframe_interior_e0
 #print axioms PseudoRiemannian.schwarzschild_interior_null_pair_breakdown
+#print axioms PseudoRiemannian.schwarzschildRadialNullCurve_zero
+#print axioms PseudoRiemannian.schwarzschildRadialNullCurve_integral
+#print axioms PseudoRiemannian.schwarzschild_interior_null_pair_nonvacuous
 
 -- Reviewer's index (PseudoRiemannian/MainResults.lean)
 #print axioms PseudoRiemannian.main_partialDeriv_comm

@@ -1,4 +1,6 @@
 import PseudoRiemannian.Matter.EnergyConditions.SingularityWitnesses
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Instantiating the Chart-Level Focusing Theorems on Exact Solutions
@@ -7,17 +9,33 @@ The congruence-breakdown theorems of `Singularity.lean`
 (`MetricField.timelike_congruence_breakdown_of_sec_4d` and
 `MetricField.null_pair_congruence_breakdown_of_nec_4d`) carry many hypotheses: an
 `OrthonormalCoframe`, `C^2` regularity, a unit / null geodesic congruence with vanishing
-vorticity / closed `k♭`, the field equations and an energy condition. This file checks that these
-hypotheses are jointly satisfiable on exact solutions, by discharging every one of them for
+vorticity / closed `k♭`, the field equations and an energy condition. This file checks that such
+hypotheses are jointly satisfiable on exact solutions. It first proves domain-guarded wrappers
+(`timelike_congruence_breakdown_of_sec_4d_onDomain` and
+`null_pair_congruence_breakdown_of_nec_4d_onDomain`, see below) and then discharges every
+hypothesis of these *wrappers* for the models below. The
+hypotheses of the original theorems themselves are not all discharged: their field-equation and
+energy-condition hypotheses (`hE`, `hsec` / `hnec`) also quantify over parameters at which the
+curve has left the chart, and those off-domain instances are not proved here.
 
 * **FLRW** with the comoving congruence `u = ∂_t`, a diagonal orthonormal coframe, and a
   perfect fluid solving the Friedmann equations (`Λ = 0`) with `ρ + p ≥ 0`, `ρ + 3 p ≥ 0`
   (`flrw_timelike_congruence_breakdown`), and concretely for the coasting solution `a(t) = -t`,
-  `k = 0` (`coastingFLRW_timelike_congruence_breakdown`), where the resulting bound is attained
-  by the comoving worldlines (`coastingFLRW_comoving_worldline`);
+  `k = 0` (`coastingFLRW_timelike_congruence_breakdown`). The resulting bound `T < -t₀` is strict
+  and is only approached, not attained: the comoving worldlines satisfy the interval hypotheses for
+  every `T < -t₀` (`coastingFLRW_comoving_worldline`), so the bound is sharp in the limit;
 * **Schwarzschild** (`T = 0`, `Λ = 0`) with an orthonormal coframe adapted to the interior
   (`e⁰ ∝ dr` for `r < 2M`) and the radial trapped null pair of `SingularityWitnesses.lean`
-  (`schwarzschild_interior_null_pair_breakdown`).
+  (`schwarzschild_interior_null_pair_breakdown`). Again the bound `T < r₀` is strict and sharp in
+  the limit: explicit radial null integral curves exist on `[0, T]` for every `T < r₀`
+  (`schwarzschild_interior_null_pair_nonvacuous`).
+
+**What the bounds mean.** In both models the focusing bound coincides with the parameter time at
+which the curve leaves the chart: `T < -t₀` is the time for the comoving worldline to reach
+`a = 0` (`t → 0`), and `T < r₀` is the affine time for the radial null curve `r(λ) = r₀ - λ` to
+reach `r = 0`. So in these examples the theorems carry no focusing information beyond the
+(elementary) fact that the integral curves run off the chart at those parameter values; their role
+here is to show that the hypotheses of the general theorems can be met, not to locate caustics.
 
 **Domain-guarded variants.** The matter hypotheses of the original theorems are stated for all
 `t ≥ 0` along the curve, including parameters where the curve has left the chart and the
@@ -412,8 +430,10 @@ theorem coastingFLRW_timelike_congruence_breakdown {κ : ℝ} (hκ : κ ≠ 0)
 
 /-- The comoving worldline `t ↦ (t₀ + t, r₀, θ₀, φ₀)` from a point `x₀` of the coasting chart
 with `t₀ = x₀ 0 < 0` is an integral curve of `∂_t` inside the chart on `[0, T]` for every
-`T < -t₀`. Hence the bound `T < -t₀` of `coastingFLRW_timelike_congruence_breakdown` is sharp:
-the hypotheses of the interval statement are satisfied for every `T ∈ [0, -t₀)`. -/
+`T < -t₀`. Hence the strict bound `T < -t₀` of `coastingFLRW_timelike_congruence_breakdown` is
+sharp in the limit: the hypotheses of the interval statement are satisfied for every
+`T ∈ [0, -t₀)`, and `-t₀` is exactly the time at which the worldline reaches `a = 0` and leaves
+the chart. -/
 theorem coastingFLRW_comoving_worldline {x₀ : Fin 4 → ℝ}
     (hx₀ : x₀ ∈ flrwDomain coastingScale 0) {T : ℝ} (hT : T < -x₀ 0) :
     ∀ t ∈ Set.Icc 0 T,
@@ -468,8 +488,11 @@ noncomputable def schwarzschildFrameCoeff (M : ℝ) (i : Fin 4) (x : Fin 4 → �
       x 1 * Real.sin (x 2)] i
 
 /-- Orthonormal Lorentzian coframe for Schwarzschild on the whole chart `schwarzschildDomain M`,
-adapted to the interior (`e⁰ ∝ dr` where `r < 2M`). It is smooth on each of the two connected
-regions `r > 2M` and `0 < r < 2M` of the chart (the horizon is not in the chart). -/
+adapted to the interior (`e⁰ ∝ dr` where `r < 2M`). Its coefficients are given by one formula on
+the exterior part `r > 2M` of the chart and by another on the interior part `0 < r < 2M` (the
+horizon `r = 2M` is not in the chart). Each part is open but not connected, since the chart also
+excludes the loci `sin θ = 0` (infinitely many components in `θ`). On each part the coefficients
+are smooth in `x` (an informal remark: `OrthonormalCoframe` requires no regularity in `x`). -/
 noncomputable def schwarzschildCoframe (M : ℝ) : OrthonormalCoframe 3 (schwarzschild M) (-1) :=
   (schwarzschildDiag M).permCoframe (-1) (by norm_num) (schwarzschildFramePerm M)
     (schwarzschildFrameCoeff M)
@@ -521,7 +544,14 @@ pair `schwarzschildNullPlus M`, `schwarzschildNullMinus M` on the interior regio
 hypothesis of the domain-guarded null breakdown theorem holds. Consequently, for integral curves
 starting inside the horizon, neither radial null field is future-complete in the chart, and any
 integral curves on `[0, T₊]`, `[0, T₋]` satisfy `T₊ < r(γ₊ 0)`, `T₋ < r(γ₋ 0)`
-(`-2 / θ = r` since `θ = -2 / r`). -/
+(`-2 / θ = r` since `θ = -2 / r`).
+
+The statement holds for every `M`, but for `M ≤ 0` the interior `0 < r < 2M` is empty and the
+theorem is vacuous; the meaningful case is `0 < M`. For that case
+`schwarzschild_interior_null_pair_nonvacuous` exhibits, from any interior point, explicit radial
+null integral curves satisfying the interval hypotheses for every `T < r(γ± 0)`, so the bound is
+strict and sharp in the limit. As noted in the module docstring, `r(γ± 0)` is exactly the affine
+time for these curves to reach `r = 0`, where they leave the chart. -/
 theorem schwarzschild_interior_null_pair_breakdown (M : ℝ) {γPlus γMinus : ℝ → Fin 4 → ℝ}
     (hγPlus0 : γPlus 0 ∈ schwarzschildInterior M)
     (hγMinus0 : γMinus 0 ∈ schwarzschildInterior M) :
@@ -558,6 +588,92 @@ theorem schwarzschild_interior_null_pair_breakdown (M : ℝ) {γPlus γMinus : �
   have e2 : -2 / (-2 / γMinus 0 1) = γMinus 0 1 := by field_simp
   rw [e1, e2] at hb
   exact hb
+
+/-- Explicit radial integral curve of `schwarzschildNull M s` (`s = -1`: `k₊`, `s = 1`: `k₋`)
+from a point `x₀` inside the horizon, with affine parameter `λ`:
+`r(λ) = r₀ - λ`, `t(λ) = t₀ + s (λ - 2M log((2M - r₀ + λ) / (2M - r₀)))`, `θ, φ` constant.
+Indeed `dt/dλ = s (1 - 2M / (2M - r₀ + λ)) = s r / (r - 2M) = s (1 - 2M/r)⁻¹`. -/
+noncomputable def schwarzschildRadialNullCurve (M s : ℝ) (x₀ : Fin 4 → ℝ) (l : ℝ) :
+    Fin 4 → ℝ :=
+  ![x₀ 0 + s * (l - 2 * M * Real.log ((2 * M - x₀ 1 + l) / (2 * M - x₀ 1))), x₀ 1 - l, x₀ 2,
+    x₀ 3]
+
+/-- The radial null curve starts at `x₀` (when `r₀ ≠ 2M`). -/
+theorem schwarzschildRadialNullCurve_zero (M s : ℝ) (x₀ : Fin 4 → ℝ) (hc : 2 * M - x₀ 1 ≠ 0) :
+    schwarzschildRadialNullCurve M s x₀ 0 = x₀ := by
+  ext i
+  fin_cases i <;> simp [schwarzschildRadialNullCurve, div_self hc]
+
+/-- From a point `x₀` of `schwarzschildInterior M` with `r₀ = x₀ 1`, the curve
+`schwarzschildRadialNullCurve M s x₀` stays in the interior and is an integral curve of
+`schwarzschildNull M s` at every `λ ∈ [0, T]`, for every `T < r₀`. -/
+theorem schwarzschildRadialNullCurve_integral {M s : ℝ} {x₀ : Fin 4 → ℝ}
+    (hx₀ : x₀ ∈ schwarzschildInterior M) {T : ℝ} (hT : T < x₀ 1) :
+    ∀ l ∈ Set.Icc 0 T,
+      schwarzschildRadialNullCurve M s x₀ l ∈ schwarzschildInterior M ∧
+      HasDerivAt (schwarzschildRadialNullCurve M s x₀)
+        (schwarzschildNull M s (schwarzschildRadialNullCurve M s x₀ l)) l := by
+  intro l hl
+  obtain ⟨hr₀, hr₀M, hsin⟩ := hx₀
+  have hr : 0 < x₀ 1 - l := by linarith [hl.2]
+  have hrM : x₀ 1 - l < 2 * M := by linarith [hl.1]
+  have hc : 0 < 2 * M - x₀ 1 := by linarith
+  have hu : 0 < 2 * M - x₀ 1 + l := by linarith [hl.1]
+  refine ⟨⟨by simpa [schwarzschildRadialNullCurve] using hr,
+    by simpa [schwarzschildRadialNullCurve] using hrM,
+    by simpa [schwarzschildRadialNullCurve] using hsin⟩, ?_⟩
+  rw [hasDerivAt_pi]
+  intro i
+  fin_cases i
+  · -- `t` component
+    have hf : HasDerivAt (fun l => (2 * M - x₀ 1 + l) / (2 * M - x₀ 1))
+        (1 / (2 * M - x₀ 1)) l :=
+      ((hasDerivAt_id l).const_add (2 * M - x₀ 1)).div_const _
+    have hlog := hf.log (div_pos hu hc).ne'
+    have h := (((hasDerivAt_id l).sub (hlog.const_mul (2 * M))).const_mul s).const_add (x₀ 0)
+    refine h.congr_deriv ?_
+    simp only [schwarzschildNull, schwarzschildRadialNullCurve, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Fin.zero_eta, Fin.isValue]
+    have hr' : x₀ 1 - l ≠ 0 := hr.ne'
+    have hd : x₀ 1 - l - 2 * M ≠ 0 := by linarith
+    rw [show 1 - 2 * M / (x₀ 1 - l) = (x₀ 1 - l - 2 * M) / (x₀ 1 - l) by field_simp, inv_div]
+    field_simp
+    ring
+  · -- `r` component
+    simpa [schwarzschildNull, schwarzschildRadialNullCurve] using
+      (hasDerivAt_id l).const_sub (x₀ 1)
+  · simpa [schwarzschildNull, schwarzschildRadialNullCurve] using hasDerivAt_const l (x₀ 2)
+  · simpa [schwarzschildNull, schwarzschildRadialNullCurve] using hasDerivAt_const l (x₀ 3)
+
+/-- **Non-vacuity of `schwarzschild_interior_null_pair_breakdown`.** If `x₀` lies inside the
+horizon (which forces `0 < M`), then the explicit radial curves `γ₊ = schwarzschildRadialNullCurve
+M (-1) x₀` and `γ₋ = schwarzschildRadialNullCurve M 1 x₀` start at `x₀ ∈ schwarzschildInterior M`
+and, for every `T < r₀ = x₀ 1`, satisfy the interval hypotheses of that theorem on `[0, T]`: they
+stay in `schwarzschildDomain M` and are integral curves of `k₊` resp. `k₋`. Hence all hypotheses
+of the theorem, including those of its interval clause with `T₊ = T₋ = T` for any `T ∈ [0, r₀)`,
+are satisfied, and its bound `T < r₀` is sharp in the limit `T → r₀`. -/
+theorem schwarzschild_interior_null_pair_nonvacuous {M : ℝ} {x₀ : Fin 4 → ℝ}
+    (hx₀ : x₀ ∈ schwarzschildInterior M) {T : ℝ} (hT : T < x₀ 1) :
+    0 < M ∧
+    schwarzschildRadialNullCurve M (-1) x₀ 0 = x₀ ∧
+    schwarzschildRadialNullCurve M 1 x₀ 0 = x₀ ∧
+    (∀ t ∈ Set.Icc 0 T, schwarzschildRadialNullCurve M (-1) x₀ t ∈ schwarzschildDomain M ∧
+      HasDerivAt (schwarzschildRadialNullCurve M (-1) x₀)
+        (schwarzschildNullPlus M (schwarzschildRadialNullCurve M (-1) x₀ t)) t) ∧
+    (∀ t ∈ Set.Icc 0 T, schwarzschildRadialNullCurve M 1 x₀ t ∈ schwarzschildDomain M ∧
+      HasDerivAt (schwarzschildRadialNullCurve M 1 x₀)
+        (schwarzschildNullMinus M (schwarzschildRadialNullCurve M 1 x₀ t)) t) := by
+  have hc : 2 * M - x₀ 1 ≠ 0 := by linarith [hx₀.2.1]
+  have hP : schwarzschildNullPlus M = schwarzschildNull M (-1) := by
+    ext x μ; fin_cases μ <;> simp [schwarzschildNullPlus, schwarzschildNull]
+  have hM : schwarzschildNullMinus M = schwarzschildNull M 1 := by
+    ext x μ; fin_cases μ <;> simp [schwarzschildNullMinus, schwarzschildNull]
+  refine ⟨by linarith [hx₀.1, hx₀.2.1], schwarzschildRadialNullCurve_zero M _ x₀ hc,
+    schwarzschildRadialNullCurve_zero M _ x₀ hc, fun t ht => ?_, fun t ht => ?_⟩
+  · obtain ⟨hmem, hd⟩ := schwarzschildRadialNullCurve_integral (s := -1) hx₀ hT t ht
+    exact ⟨mem_schwarzschildDomain_of_interior hmem, hP ▸ hd⟩
+  · obtain ⟨hmem, hd⟩ := schwarzschildRadialNullCurve_integral (s := 1) hx₀ hT t ht
+    exact ⟨mem_schwarzschildDomain_of_interior hmem, hM ▸ hd⟩
 
 end Schwarzschild
 
