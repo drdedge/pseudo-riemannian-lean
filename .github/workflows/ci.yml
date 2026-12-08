@@ -53,30 +53,18 @@ jobs:
         run: lake build PseudoRiemannian.Test.FullAudit
 
       - name: Kernel replay of all PseudoRiemannian modules (leanchecker)
-        shell: bash
-        run: |
-          # `leanchecker` is the upstreamed lean4checker and ships with the Lean toolchain, so its
-          # version always matches lean-toolchain. It re-checks every declaration of every module
-          # whose name starts with `PseudoRiemannian` with the kernel, replayed on top of that
-          # module's imports.
-          set +e
-          lake env leanchecker PseudoRiemannian 2>&1 | tee leanchecker.log
-          status=${PIPESTATUS[0]}
-          set -e
-          if [ "$status" -eq 0 ]; then
-            echo "OK: leanchecker replayed all PseudoRiemannian modules."
-            exit 0
-          fi
-          if grep -q "found a problem" leanchecker.log; then
-            exit 1
-          fi
-          # A multi-module run crashed without reporting a kernel error (observed locally on
-          # Windows with the v4.36.0 binary). Fall back to one module per invocation.
-          echo "Multi-module replay exited with status $status; replaying module by module."
-          for m in $(find PseudoRiemannian -name '*.lean' | sed -e 's#/#.#g' -e 's#\.lean$##' | sort); do
-            lake env leanchecker "$m" || { echo "leanchecker FAILED on $m"; exit 1; }
-          done
-          echo "OK: leanchecker replayed every PseudoRiemannian module individually."
+        # `leanchecker` is the upstreamed lean4checker and ships with the Lean toolchain, so its
+        # version always matches lean-toolchain. `leanchecker M` selects every module whose name
+        # has `M` as a PREFIX and replays them all in parallel inside one process, so it must not
+        # be called on the root or on an umbrella module (that crashed with exit 139 here).
+        # scripts/kernel_replay.py runs one `lake env leanchecker -v M` process per LEAF module,
+        # asserts that exactly `M` was replayed, skips umbrella modules only after checking that
+        # they contain nothing but imports and comments, and fails on a kernel error
+        # ("found a problem"), a crash or signal, any other non-zero exit, or a timeout.
+        # Measured locally: ~20-30 s and ~1.3 GB peak per module, ~96 leaf modules, so about
+        # 40 min serially; with 3 processes at a time expect roughly 15-25 min on ubuntu-latest.
+        timeout-minutes: 60
+        run: python3 scripts/kernel_replay.py --jobs 3
 
       - name: Hygiene check (no sorry / admit / native_decide / maxHeartbeats / custom axiom)
         run: |
