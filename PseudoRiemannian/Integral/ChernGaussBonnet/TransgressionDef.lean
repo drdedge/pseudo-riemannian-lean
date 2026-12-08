@@ -35,13 +35,6 @@ theorem connUp_antisymm {g : MetricField 4} {s : ℝ}
       (sigDiag 3 s a * e.connForm b a μ x) * hb
   linarith
 
-private theorem connUp_self {g : MetricField 4} {s : ℝ}
-    (e : OrthonormalCoframe 3 g s) {x : Fin 4 → ℝ} (hx : x ∈ g.domain) (he : e.IsSmooth 1)
-    (a μ : Fin 4) :
-    e.connUp a a μ x = 0 := by
-  have h := e.connUp_antisymm hx he a a μ
-  linarith
-
 theorem contDiffOn_connUp {g : MetricField 4} {s : ℝ}
     (e : OrthonormalCoframe 3 g s) {k : WithTop ℕ∞} (he : e.IsSmooth (k + 1))
     (a b μ : Fin 4) :

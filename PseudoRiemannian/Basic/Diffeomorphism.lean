@@ -136,7 +136,6 @@ private theorem pullback_inv_matrix (g : MetricField n) (Φ : (Fin n → ℝ) �
     (g.pullback Φ U hU hmaps hJ).inv x =
       (jacobian Φ x)⁻¹ * g.inv (Φ x) * (jacobian Φ x)⁻¹ᵀ := by
   have hJu : IsUnit (jacobian Φ x).det := isUnit_iff_ne_zero.mpr (hJ x hx)
-  have hGu : IsUnit (g.val (Φ x)).det := g.isUnit_det (hmaps hx)
   have hJTu : IsUnit ((jacobian Φ x)ᵀ).det := by rw [Matrix.det_transpose]; exact hJu
   have hmul : ((jacobian Φ x)ᵀ * g.val (Φ x) * jacobian Φ x) *
       ((jacobian Φ x)⁻¹ * g.inv (Φ x) * (jacobian Φ x)⁻¹ᵀ) = 1 := by

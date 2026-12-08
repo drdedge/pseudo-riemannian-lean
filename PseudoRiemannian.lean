@@ -1,3 +1,4 @@
+-- Basic: differential calculus, metric fields, curvature, Bianchi, diffeomorphisms, geodesics
 import PseudoRiemannian.Basic.PartialDeriv
 import PseudoRiemannian.Basic.MetricField
 import PseudoRiemannian.Basic.Christoffel
@@ -8,21 +9,20 @@ import PseudoRiemannian.Basic.Bianchi
 import PseudoRiemannian.Basic.RicciEinstein
 import PseudoRiemannian.Basic.WeylKretschmann
 import PseudoRiemannian.Basic.Sanity
+import PseudoRiemannian.Basic.Diffeomorphism
+import PseudoRiemannian.Basic.Geodesic
+
+-- Diagonal metric reductions
 import PseudoRiemannian.Diagonal.Basic
 import PseudoRiemannian.Diagonal.Curvature
-import PseudoRiemannian.Solutions.Minkowski
-import PseudoRiemannian.Solutions.FLRW
-import PseudoRiemannian.Solutions.Schwarzschild
-import PseudoRiemannian.Solutions.DeSitter
-import PseudoRiemannian.Solutions.BianchiKasner
-import PseudoRiemannian.Solutions.ReissnerNordstrom
-import PseudoRiemannian.Solutions.KantowskiSachs
-import PseudoRiemannian.Solutions.TimeFunctions
+
+-- Orthonormal frames & Cartan structure equations
 import PseudoRiemannian.Frame.Coframe
 import PseudoRiemannian.Frame.Cartan
 import PseudoRiemannian.Frame.Equivalence
 import PseudoRiemannian.Frame.BianchiClassA
-import PseudoRiemannian.Solutions.BianchiIX
+
+-- Hypersurfaces, 3+1 decomposition & congruences
 import PseudoRiemannian.Hypersurface.GaussianNormal
 import PseudoRiemannian.Hypersurface.GaussCodazzi
 import PseudoRiemannian.Hypersurface.Constraints
@@ -32,30 +32,46 @@ import PseudoRiemannian.Hypersurface.LapseCurvature
 import PseudoRiemannian.Hypersurface.LapseCosmology
 import PseudoRiemannian.Hypersurface.CongruenceKinematics
 import PseudoRiemannian.Hypersurface.GeneralRaychaudhuri
+import PseudoRiemannian.Hypersurface.LevelSet
+import PseudoRiemannian.Hypersurface.ChartTransport
+
+-- Integral identities, first variations & 4D Chern-Gauss-Bonnet
 import PseudoRiemannian.Integral.VolumeDivergence
 import PseudoRiemannian.Integral.EinsteinHilbert
-import PseudoRiemannian.Integral.ChernGaussBonnet
-import PseudoRiemannian.Integral.ChernGaussBonnet.MyersCosmology
-import PseudoRiemannian.Solutions.GaussBonnetSolutions
 import PseudoRiemannian.Integral.ParamCalculus
 import PseudoRiemannian.Integral.PalatiniVariation
 import PseudoRiemannian.Integral.FirstVariation
 import PseudoRiemannian.Integral.Minisuperspace
+import PseudoRiemannian.Integral.ChernGaussBonnet
+import PseudoRiemannian.Integral.ChernGaussBonnet.MyersCosmology
+
+-- Standard matter, energy conditions & scalar-tensor building blocks
 import PseudoRiemannian.Matter.StressEnergy
 import PseudoRiemannian.Matter.CosmologyMatter
 import PseudoRiemannian.Matter.KantowskiSachsMatter
 import PseudoRiemannian.Matter.DoubleDualRiemann
 import PseudoRiemannian.Matter.ScalarTensorFLRW
-import PseudoRiemannian.Basic.Diffeomorphism
-import PseudoRiemannian.Hypersurface.LevelSet
-import PseudoRiemannian.Hypersurface.ChartTransport
-import PseudoRiemannian.Analysis.BangToCrunch
-import PseudoRiemannian.Analysis.EndpointLimits
-import PseudoRiemannian.Basic.Geodesic
 import PseudoRiemannian.Matter.EnergyConditions
+
+-- Exact solutions & 1D time-function / geodesic / Gauss-Bonnet bridges
+import PseudoRiemannian.Solutions.Minkowski
+import PseudoRiemannian.Solutions.DeSitter
+import PseudoRiemannian.Solutions.FLRW
+import PseudoRiemannian.Solutions.BianchiKasner
+import PseudoRiemannian.Solutions.BianchiIX
+import PseudoRiemannian.Solutions.Schwarzschild
 import PseudoRiemannian.Solutions.SchwarzschildDeSitter
+import PseudoRiemannian.Solutions.ReissnerNordstrom
+import PseudoRiemannian.Solutions.KantowskiSachs
 import PseudoRiemannian.Solutions.KerrTetrad
 import PseudoRiemannian.Solutions.Kerr
+import PseudoRiemannian.Solutions.TimeFunctions
+import PseudoRiemannian.Solutions.GaussBonnetSolutions
+import PseudoRiemannian.Solutions.Geodesics
+
+-- Whole-history ODE & asymptotic analysis
+import PseudoRiemannian.Analysis.BangToCrunch
+import PseudoRiemannian.Analysis.EndpointLimits
 
 /-!
 # PseudoRiemannian

@@ -5,6 +5,7 @@ import PseudoRiemannian.Solutions.KantowskiSachs
 import PseudoRiemannian.Solutions.Schwarzschild
 import PseudoRiemannian.Solutions.ReissnerNordstrom
 import PseudoRiemannian.Solutions.DeSitter
+import PseudoRiemannian.Solutions.SchwarzschildDeSitter
 
 /-!
 # 4D Gauss–Bonnet Density on Standard Exact Solutions
@@ -12,7 +13,7 @@ import PseudoRiemannian.Solutions.DeSitter
 This file proves a diagonal reduction lemma `DiagonalMetric.gaussBonnetDensity_diag` for the 4D
 Gauss–Bonnet (Euler) scalar curvature density
 `𝒢 = R_{αβμν} R^{αβμν} - 4 R_{μν} R^{μν} + R²`,
-and evaluates it in closed form on six standard 4D exact solutions:
+and evaluates it in closed form on seven standard 4D exact solutions:
 
 1. **FLRW** (`flrw a k ha`):
    `𝒢 = 24 a'' (a'² + k) / a³`
@@ -26,6 +27,8 @@ and evaluates it in closed form on six standard 4D exact solutions:
    `𝒢 = 8 (6 M² r² - 12 M Q² r + 5 Q⁴) / r⁸`
 6. **de Sitter** (`deSitter H`) and **anti-de Sitter** (`antiDeSitter L hL`):
    `𝒢 = 24 H⁴` and `𝒢 = 24 / L⁴`.
+7. **Schwarzschild–de Sitter** (`schwarzschildDeSitter M Λ`):
+   `𝒢 = 48 M² / r⁶ + (8 / 3) Λ²`.
 -/
 
 namespace PseudoRiemannian
@@ -354,5 +357,35 @@ theorem antiDeSitter_gaussBonnetDensity_eq_timeFn (L : ℝ) (hL : L ≠ 0) (t : 
   antiDeSitter_gaussBonnetDensity_eq L hL hx
 
 end DeSitter
+
+/-! ### 7. Schwarzschild–de Sitter Spacetime -/
+
+section SchwarzschildDeSitter
+
+/-- The 4D Gauss–Bonnet (Euler) scalar curvature density of Schwarzschild–de Sitter spacetime
+equals its Kretschmann scalar: `𝒢 = 48 M² / r⁶ + (8 / 3) Λ²`. -/
+theorem sds_gaussBonnetDensity {M Λ : ℝ} {x : Fin 4 → ℝ} (hx : x ∈ sdsDomain M Λ) :
+    (schwarzschildDeSitter M Λ).gaussBonnetDensity x =
+      48 * M ^ 2 / (x 1) ^ 6 + 8 / 3 * Λ ^ 2 := by
+  have hric_off : ∀ μ ν : Fin 4, μ ≠ ν → (schwarzschildDeSitter M Λ).ricci μ ν x = 0 := by
+    intro μ ν hμν
+    rw [sds_ricci hx μ ν, schwarzschildDeSitter,
+        DiagonalMetric.toMetricField_val_offDiag _ x hμν, mul_zero]
+  rw [schwarzschildDeSitter, DiagonalMetric.gaussBonnetDensity_diag _ hx hric_off]
+  change (schwarzschildDeSitter M Λ).kretschmann x -
+      4 * (∑ μ : Fin 4,
+        ((sdsDiag M Λ).diag μ x)⁻¹ ^ 2 * ((schwarzschildDeSitter M Λ).ricci μ μ x) ^ 2) +
+      ((schwarzschildDeSitter M Λ).scalarCurvature x) ^ 2 = _
+  have hterm : ∀ μ : Fin 4,
+      ((sdsDiag M Λ).diag μ x)⁻¹ ^ 2 * ((schwarzschildDeSitter M Λ).ricci μ μ x) ^ 2 = Λ ^ 2 := by
+    intro μ
+    have hμ : (sdsDiag M Λ).diag μ x ≠ 0 := (sdsDiag M Λ).diag_ne_zero x hx μ
+    rw [sds_ricci hx μ μ, schwarzschildDeSitter, DiagonalMetric.toMetricField_val_diag]
+    field_simp [hμ]
+  simp_rw [hterm]
+  rw [Fin.sum_univ_four, sds_kretschmann hx, sds_scalarCurvature hx]
+  ring
+
+end SchwarzschildDeSitter
 
 end PseudoRiemannian

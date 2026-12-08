@@ -5,6 +5,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Partial derivatives on `Fin n → ℝ`
@@ -186,6 +187,46 @@ theorem partialDeriv_comp_coord {φ : ℝ → ℝ} {x : Fin n → ℝ} (μ ν : 
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply,
     ContinuousLinearMap.toSpanSingleton_apply, Pi.single_apply, smul_eq_mul]
   split_ifs <;> simp
+
+/-- Chain rule for a single-variable function with explicit derivative `d` applied to one
+coordinate `x ↦ φ (x ν)`. -/
+theorem partialDeriv_comp_coord_of_hasDerivAt {φ : ℝ → ℝ} {d : ℝ}
+    {x : Fin n → ℝ} (μ ν : Fin n) (hφ : HasDerivAt φ d (x ν)) :
+    partialDeriv μ (fun y : Fin n → ℝ => φ (y ν)) x = if ν = μ then d else 0 := by
+  rw [partialDeriv_comp_coord μ ν hφ.differentiableAt, hφ.deriv]
+
+/-- If `f` is differentiable at `x`, then `t ↦ f (x + t • Pi.single μ 1)` has derivative
+`partialDeriv μ f x` at `0`. -/
+theorem hasDerivAt_line_partialDeriv {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} (μ : Fin n)
+    (hf : DifferentiableAt ℝ f x) :
+    HasDerivAt (fun t : ℝ => f (x + t • (Pi.single μ (1 : ℝ) : Fin n → ℝ)))
+      (partialDeriv μ f x) (0 : ℝ) := by
+  let v : Fin n → ℝ := Pi.single μ (1 : ℝ)
+  have hline : HasDerivAt (fun t : ℝ => x + t • v) v (0 : ℝ) := by
+    have h1 : HasDerivAt (fun t : ℝ => t • v) ((1 : ℝ) • v) (0 : ℝ) :=
+      (hasDerivAt_id (0 : ℝ)).smul_const v
+    rw [one_smul] at h1
+    exact h1.const_add x
+  have h0 : x + (0 : ℝ) • v = x := by simp
+  have hcomp := (h0 ▸ hf.hasFDerivAt).comp_hasDerivAt (0 : ℝ) hline
+  simpa [partialDeriv, Function.comp_def, v] using hcomp
+
+/-- Partial derivative of the squared radial coordinate `y ↦ (y 1) ^ 2` on `Fin 4 → ℝ`. -/
+theorem partialDeriv_r_sq (μ : Fin 4) (x : Fin 4 → ℝ) :
+    partialDeriv μ (fun y : Fin 4 → ℝ => (y 1) ^ 2) x =
+      if (1 : Fin 4) = μ then 2 * x 1 else 0 := by
+  have h : HasDerivAt (fun u : ℝ => u ^ 2) (2 * x 1) (x 1) := by
+    simpa using hasDerivAt_pow 2 (x 1)
+  exact partialDeriv_comp_coord_of_hasDerivAt μ 1 h
+
+/-- Partial derivative of `y ↦ Real.sin (y 2) ^ 2` on `Fin 4 → ℝ`. -/
+theorem partialDeriv_sin_sq (μ : Fin 4) (x : Fin 4 → ℝ) :
+    partialDeriv μ (fun y : Fin 4 → ℝ => Real.sin (y 2) ^ 2) x =
+      if (2 : Fin 4) = μ then 2 * Real.sin (x 2) * Real.cos (x 2) else 0 := by
+  have h : HasDerivAt (fun u : ℝ => Real.sin u ^ 2)
+      (2 * Real.sin (x 2) * Real.cos (x 2)) (x 2) := by
+    simpa [mul_assoc] using (Real.hasDerivAt_sin (x 2)).fun_pow 2
+  exact partialDeriv_comp_coord_of_hasDerivAt μ 2 h
 
 end RealValued
 

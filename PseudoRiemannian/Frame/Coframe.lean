@@ -206,6 +206,27 @@ theorem sum_val_mul_frame {x : Fin (n + 1) → ℝ} (hx : x ∈ g.domain) (ρ a 
         refine Finset.sum_congr rfl fun c _ => by rw [e.sum_coframe_mul_frame hx c a]
     _ = sigDiag n s a * e.coframe x a ρ := by simp
 
+/-- Contracting a coframe component with the inverse metric raises the index into the dual frame:
+`∑ ρ, g^{α ρ} e^a_ρ = η_a E^α_a`. -/
+theorem sum_inv_mul_coframe {x : Fin (n + 1) → ℝ} (hx : x ∈ g.domain) (α a : Fin (n + 1)) :
+    ∑ ρ : Fin (n + 1), g.inv x α ρ * e.coframe x a ρ = sigDiag n s a * e.frame x α a := by
+  calc
+    ∑ ρ : Fin (n + 1), g.inv x α ρ * e.coframe x a ρ
+      = ∑ ρ : Fin (n + 1),
+          (∑ p : Fin (n + 1), sigDiag n s p * e.frame x α p * e.frame x ρ p) *
+          e.coframe x a ρ := by
+        refine Finset.sum_congr rfl fun ρ _ => by rw [e.inv_metric_eq hx α ρ]
+    _ = ∑ p : Fin (n + 1), (sigDiag n s p * e.frame x α p) *
+          ∑ ρ : Fin (n + 1), e.coframe x a ρ * e.frame x ρ p := by
+        simp_rw [Finset.sum_mul]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun p _ => ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun ρ _ => by ring
+    _ = ∑ p : Fin (n + 1), (sigDiag n s p * e.frame x α p) * (if a = p then 1 else 0) := by
+        refine Finset.sum_congr rfl fun p _ => by rw [e.sum_coframe_mul_frame hx a p]
+    _ = sigDiag n s a * e.frame x α a := by simp
+
 /-- Orthonormality of the dual frame vectors:
 `∑ ρ, ∑ σ, g_{ρσ} E^ρ_a E^σ_b = if a = b then sigDiag n s a else 0`. -/
 theorem sum_val_mul_frame_mul_frame {x : Fin (n + 1) → ℝ} (hx : x ∈ g.domain)
@@ -249,35 +270,14 @@ theorem contDiffOn_det {k : WithTop ℕ∞} (he : e.IsSmooth k) :
 /-- If the coframe is `C^k` on `g.domain`, then every entry of its adjugate is `C^k`
 on `g.domain`. -/
 theorem contDiffOn_adjugate {k : WithTop ℕ∞} (he : e.IsSmooth k) (μ a : Fin (n + 1)) :
-    ContDiffOn ℝ k (fun x => (e.coframe x).adjugate μ a) g.domain := by
-  have hadj : (fun x => (e.coframe x).adjugate μ a) =
-      fun x => (Matrix.updateRow (e.coframe x) a
-        (Pi.single (M := fun _ : Fin (n + 1) => ℝ) μ 1)).det := by
-    ext x
-    simp [Matrix.adjugate_apply]
-  rw [hadj]
-  refine MetricField.contDiffOn_det_of_entries fun i j => ?_
-  by_cases hi : i = a
-  · subst hi
-    have heq : (fun x => Matrix.updateRow (e.coframe x) i
-        (Pi.single (M := fun _ : Fin (n + 1) => ℝ) μ 1) i j) =
-        (fun _ => Pi.single (M := fun _ : Fin (n + 1) => ℝ) μ 1 j) := by
-      ext x; simp [Matrix.updateRow_self]
-    rw [heq]
-    exact contDiffOn_const
-  · simpa [Matrix.updateRow_ne hi] using he i j
+    ContDiffOn ℝ k (fun x => (e.coframe x).adjugate μ a) g.domain :=
+  MetricField.contDiffOn_adjugate_of_entries he μ a
 
 /-- If the coframe is `C^k` on `g.domain`, then every entry of the dual frame `E^μ_a` is `C^k`
 on `g.domain`. -/
 theorem contDiffOn_frame {k : WithTop ℕ∞} (he : e.IsSmooth k) (μ a : Fin (n + 1)) :
-    ContDiffOn ℝ k (fun x => e.frame x μ a) g.domain := by
-  have hinv : (fun x => e.frame x μ a) =
-      fun x => (e.coframe x).det⁻¹ * (e.coframe x).adjugate μ a := by
-    ext x
-    simp [frame, Matrix.inv_def, smul_eq_mul]
-  rw [hinv]
-  exact ((e.contDiffOn_det he).inv (fun x hx => e.det_ne_zero x hx)).mul
-    (e.contDiffOn_adjugate he μ a)
+    ContDiffOn ℝ k (fun x => e.frame x μ a) g.domain :=
+  MetricField.contDiffOn_inv_of_entries he e.det_ne_zero μ a
 
 /-- Coframe entries are differentiable at every point of `g.domain` when `e` is `C^1`. -/
 theorem differentiableAt_coframe {k : WithTop ℕ∞} {x : Fin (n + 1) → ℝ} (hx : x ∈ g.domain)
@@ -297,47 +297,8 @@ theorem partialDeriv_frame {x : Fin (n + 1) → ℝ} (hx : x ∈ g.domain) (he :
     (μ ρ b : Fin (n + 1)) :
     partialDeriv μ (fun y => e.frame y ρ b) x =
       - ∑ c : Fin (n + 1), ∑ σ : Fin (n + 1),
-          e.frame x ρ c * partialDeriv μ (fun y => e.coframe y c σ) x * e.frame x σ b := by
-  have hprod : ∀ c : Fin (n + 1),
-      ∑ σ : Fin (n + 1), (partialDeriv μ (fun y => e.coframe y c σ) x * e.frame x σ b +
-        e.coframe x c σ * partialDeriv μ (fun y => e.frame y σ b) x) = 0 := by
-    intro c
-    have h0 : partialDeriv μ (fun y => ∑ σ : Fin (n + 1), e.coframe y c σ * e.frame y σ b) x = 0 := by
-      rw [partialDeriv_congr_on μ g.isOpen_domain hx
-        (fun y hy => e.sum_coframe_mul_frame hy c b)]
-      exact partialDeriv_const μ _ x
-    rw [partialDeriv_sum Finset.univ μ (fun σ _ =>
-      (e.differentiableAt_coframe hx le_rfl he c σ).fun_mul
-        (e.differentiableAt_frame hx le_rfl he σ b))] at h0
-    simpa [partialDeriv_mul μ (e.differentiableAt_coframe hx le_rfl he c _)
-      (e.differentiableAt_frame hx le_rfl he _ b)] using h0
-  have hsum : ∑ c : Fin (n + 1), e.frame x ρ c *
-      (∑ σ : Fin (n + 1), (partialDeriv μ (fun y => e.coframe y c σ) x * e.frame x σ b +
-        e.coframe x c σ * partialDeriv μ (fun y => e.frame y σ b) x)) = 0 := by
-    simp [hprod]
-  have hsplit : ∑ c : Fin (n + 1), e.frame x ρ c *
-      (∑ σ : Fin (n + 1), (partialDeriv μ (fun y => e.coframe y c σ) x * e.frame x σ b +
-        e.coframe x c σ * partialDeriv μ (fun y => e.frame y σ b) x)) =
-      (∑ c : Fin (n + 1), ∑ σ : Fin (n + 1),
-        e.frame x ρ c * partialDeriv μ (fun y => e.coframe y c σ) x * e.frame x σ b) +
-      partialDeriv μ (fun y => e.frame y ρ b) x := by
-    simp_rw [Finset.mul_sum, mul_add, Finset.sum_add_distrib]
-    congr 1
-    · refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun σ _ => by ring
-    · rw [Finset.sum_comm]
-      calc
-        ∑ σ : Fin (n + 1), ∑ c : Fin (n + 1),
-            e.frame x ρ c * (e.coframe x c σ * partialDeriv μ (fun y => e.frame y σ b) x)
-          = ∑ σ : Fin (n + 1), (∑ c : Fin (n + 1), e.frame x ρ c * e.coframe x c σ) *
-              partialDeriv μ (fun y => e.frame y σ b) x := by
-            refine Finset.sum_congr rfl fun σ _ => ?_
-            rw [Finset.sum_mul]
-            refine Finset.sum_congr rfl fun c _ => by ring
-        _ = ∑ σ : Fin (n + 1), (if ρ = σ then (1 : ℝ) else 0) *
-              partialDeriv μ (fun y => e.frame y σ b) x := by
-            refine Finset.sum_congr rfl fun σ _ => by rw [e.sum_frame_mul_coframe hx ρ σ]
-        _ = partialDeriv μ (fun y => e.frame y ρ b) x := by simp
-  linarith
+          e.frame x ρ c * partialDeriv μ (fun y => e.coframe y c σ) x * e.frame x σ b :=
+  MetricField.partialDeriv_inv_of_entries g.isOpen_domain hx he e.det_ne_zero μ ρ b
 
 end OrthonormalCoframe
 

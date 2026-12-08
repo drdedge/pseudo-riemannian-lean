@@ -57,11 +57,6 @@ private theorem adapted_frame_eq_block {e : OrthonormalCoframe 3 gn.toMetricFiel
   refine Matrix.inv_eq_right_inv ?_
   rw [blockMatrix_mul, one_mul, Matrix.mul_nonsing_inv _ hdet, blockMatrix_one]
 
-private theorem adapted_frame_00 {e : OrthonormalCoframe 3 gn.toMetricField s}
-    (had : gn.IsAdaptedCoframe e) {x : Fin 4 → ℝ} (hx : x ∈ gn.domain) :
-    e.frame x 0 0 = 1 := by
-  rw [gn.adapted_frame_eq_block had hx]; rfl
-
 private theorem adapted_frame_0i {e : OrthonormalCoframe 3 gn.toMetricField s}
     (had : gn.IsAdaptedCoframe e) {x : Fin 4 → ℝ} (hx : x ∈ gn.domain) (p : Fin 3) :
     e.frame x 0 p.succ = 0 := by
@@ -90,14 +85,6 @@ private theorem adapted_sum_coframe_frame {e : OrthonormalCoframe 3 gn.toMetricF
       if p = q then 1 else 0 := by
   have h := e.sum_coframe_mul_frame hx p.succ q.succ
   rw [Fin.sum_univ_succ, (had x hx).2.2 p, zero_mul, zero_add] at h
-  simpa [Fin.succ_inj] using h
-
-private theorem adapted_sum_frame_coframe {e : OrthonormalCoframe 3 gn.toMetricField s}
-    (had : gn.IsAdaptedCoframe e) {x : Fin 4 → ℝ} (hx : x ∈ gn.domain) (i j : Fin 3) :
-    ∑ p : Fin 3, e.frame x i.succ p.succ * e.coframe x p.succ j.succ =
-      if i = j then 1 else 0 := by
-  have h := e.sum_frame_mul_coframe hx i.succ j.succ
-  rw [Fin.sum_univ_succ, gn.adapted_frame_i0 had hx i, zero_mul, zero_add] at h
   simpa [Fin.succ_inj] using h
 
 private theorem adapted_inv_metric_eq {e : OrthonormalCoframe 3 gn.toMetricField s}
