@@ -30,9 +30,9 @@ imply the original ones); the quantitative bounds come from the interval caustic
 `timelike_caustic_bound_of_sec_4d` / `null_caustic_bound_of_nec_4d` used inside them.
 
 All statements are chart-level: they concern integral curves of the given vector fields inside
-the coordinate domain, not geodesic incompleteness of a spacetime. In the FLRW and coasting
-examples the breakdown is the crunch `a → 0` (a genuine curvature singularity for the fluid
-solution); in Schwarzschild it is the approach to `r = 0` inside the chart.
+the coordinate domain, not geodesic incompleteness of a spacetime. In the coasting example the
+comoving curves leave the chart at the crunch `t → 0` (where `a → 0` and `ρ = 3 / (κ² t²) → ∞`);
+in Schwarzschild the bound is `T < r₀`, the starting radius, coming from `θ± = -2 / r`.
 
 **Library limitation noted here.** `flrw a k ha` requires a scale factor that is `C^2` on all of
 `ℝ`, so the dust solution `a ∝ (t_c - t)^{2/3}` (not differentiable at the crunch) cannot be fed in
