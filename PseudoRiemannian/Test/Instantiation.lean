@@ -1043,6 +1043,23 @@ example :
       (schwarzschildNullPlus 1) (schwarzschildNullMinus 1) :=
   (schwarzschild_interior_trapped_surface 1).1
 
+/-- Kerr rotation specification witness: from the Carter coframe, `g_{tφ} = -2 M a r sin²θ / Σ`
+evaluates to `-48 / 257` at `M = 1, a = 1/2, r = 4, θ = π/3`. -/
+example :
+    (kerrMetric 1 (1 / 2)).val ![0, 4, Real.pi / 3, 0] 0 3 = -48 / 257 := by
+  have hx : (![0, 4, Real.pi / 3, 0] : Fin 4 → ℝ) ∈ kerrDomain 1 (1 / 2) := by
+    refine ⟨?_, ?_, ?_⟩
+    · show 0 < (4 : ℝ) ^ 2 + (1 / 2 : ℝ) ^ 2 * Real.cos (Real.pi / 3) ^ 2
+      rw [Real.cos_pi_div_three]; norm_num
+    · show 0 < (4 : ℝ) ^ 2 - 2 * 1 * 4 + (1 / 2 : ℝ) ^ 2; norm_num
+    · show Real.sin (Real.pi / 3) ≠ 0
+      rw [Real.sin_pi_div_three]; positivity
+  rw [kerrMetric_val_03 1 (1 / 2) hx]
+  show -2 * 1 * (1 / 2 : ℝ) * 4 * Real.sin (Real.pi / 3) ^ 2 /
+      ((4 : ℝ) ^ 2 + (1 / 2 : ℝ) ^ 2 * Real.cos (Real.pi / 3) ^ 2) = -48 / 257
+  rw [Real.sin_pi_div_three, Real.cos_pi_div_three, div_pow, Real.sq_sqrt (by norm_num)]
+  norm_num
+
 end V040Additions
 
 end PseudoRiemannian.Test

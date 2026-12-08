@@ -18,7 +18,7 @@
 - **Orthonormal frames & Cartan equivalence:** Signature $(s, +, \dots, +)$ with $s^2 = 1$, spin connection 1-forms, Cartan's two structure equations, uniqueness, and the bridge theorem `curvForm_eq_riemann` equating Cartan curvature to coordinate Riemann.
 - **Full ADM hypersurfaces, causal cones, trapped surfaces & singularity theorems:** Gaussian normal, general lapse, embedded level sets, and **full non-zero-shift ADM** (`ADMMetric`: exact block inverse, Schur-complement $\sqrt{|g|} = N\sqrt{|h|}$, $K_{ij} = \frac{1}{2N}(\partial_0 h_{ij} - \mathcal{L}_{\vec N} h_{ij})$, full Gauss, Codazzi, Hamiltonian, and momentum constraints in `ADMCurvature.lean`); general $C^2$ congruence Raychaudhuri equation; affine geodesics & Killing conserved quantities; perfect fluid & scalar stress tensors; NEC/WEC/SEC/DEC, timelike (SEC) & null (NEC) Raychaudhuri focusing, finite-parameter Riccati caustic blow-up, Lorentzian causal cones, **Hawking-type (SEC) & Penrose trapped-surface (NEC) congruence-incompleteness theorems** (with Schwarzschild-interior trapped-surface and contracting FLRW witnesses); and bang-to-crunch ODEs.
 - **Box/atlas integrals & full-shift first variations:** Jacobi's formula, Voss–Weyl identity, box divergence & partition-of-unity global atlas integrals (`AtlasIntegral.lean`), Palatini first variation, **full non-zero-shift ADM Palatini/GHY/4D York ($\frac{1}{3}$ GHY) face variations** (`ADMVariation.lean`), minisuperspace lapse derivatives, and **4D Chern–Gauss–Bonnet** with the Myers–Chern boundary term $8\sqrt{|h|}(\det K + s\,\hat{G}_{ab} K^{ab})$ plus periodic side-flux cancellation.
-- **Audited end-to-end:** **0** `sorry`, **0** `admit`, **0** `native_decide`, **0** custom axioms, **0** `maxHeartbeats` overrides; **370 core + 10 bridge headline theorems** audited via `#print axioms` strictly to `[propext, Classical.choice, Quot.sound]`; concrete non-vacuity & PhysLib output-agreement witnesses; and **77 independent SymPy assertions** running in CI.
+- **Audited end-to-end:** **0** `sorry`, **0** `admit`, **0** `native_decide`, **0** custom axioms, **0** `maxHeartbeats` overrides; **372 core + 10 bridge headline theorems** audited via `#print axioms` strictly to `[propext, Classical.choice, Quot.sound]`; concrete non-vacuity & PhysLib output-agreement witnesses; and **79 independent SymPy assertions** running in CI.
 
 ---
 
@@ -56,8 +56,8 @@ git clone https://github.com/drdedge/pseudo-riemannian-lean.git
 cd pseudo-riemannian-lean
 lake exe cache get                        # download prebuilt Mathlib .oleans
 lake build                                # build all library modules
-lake build PseudoRiemannian.Test.Audit    # non-vacuity tests + 370-theorem #print axioms audit
-python3 scripts/verify_sympy.py           # independent SymPy cross-check (77 assertions)
+lake build PseudoRiemannian.Test.Audit    # non-vacuity tests + 372-theorem #print axioms audit
+python3 scripts/verify_sympy.py           # independent SymPy cross-check (79 assertions)
 ```
 
 ---
@@ -118,9 +118,9 @@ python3 scripts/verify_sympy.py           # independent SymPy cross-check (77 as
 | Module | Purpose |
 |---|---|
 | `Test.Instantiation` | Non-vacuity tests with explicit domains, coframes, ADM metrics, chart transitions, Schwarzschild-interior trapped surfaces, geodesics, focusing/caustics, and solutions |
-| `Test.Audit` | Integration tests + `#print axioms` verification for all 370 core headline theorems |
+| `Test.Audit` | Integration tests + `#print axioms` verification for all 372 core headline theorems |
 | `bridge-physlib/BridgePhyslib/Audit.lean` | Concrete output-agreement witnesses (4D Minkowski, curved 4D de Sitter, de Sitter FLRW) + `#print axioms` audit of 10 bridge theorems |
-| `scripts/verify_sympy.py` | Independent SymPy cross-check of 77 symbolic assertions (76 `check_eq` identities + $\mathrm{SU}(2)$ Maurer–Cartan check) |
+| `scripts/verify_sympy.py` | Independent SymPy cross-check of 79 symbolic assertions (78 `check_eq` identities + $\mathrm{SU}(2)$ Maurer–Cartan check, including off-diagonal Ricci regression on $g = e^{2(x+y)}I_4$) |
 
 ---
 

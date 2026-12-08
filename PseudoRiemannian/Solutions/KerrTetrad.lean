@@ -202,6 +202,112 @@ noncomputable def kerrCoframe (M a : ℝ) : OrthonormalCoframe 3 (kerrMetric M a
   det_ne_zero := fun _ hx => kerrCoframeMatrix_det_ne_zero M a hx
   metric_eq := fun _ _ _ _ => rfl
 
+/-- Explicit Boyer–Lindquist off-diagonal frame-dragging component derived from the Carter coframe:
+`g_{tφ} = -2 M a r sin²θ / Σ`. -/
+theorem kerrMetric_val_03 (M a : ℝ) {x : Fin 4 → ℝ} (hx : x ∈ kerrDomain M a) :
+    (kerrMetric M a).val x 0 3 =
+      -2 * M * a * x 1 * Real.sin (x 2) ^ 2 / kerrSigma a (x 1) (x 2) := by
+  have hS : 0 < kerrSigma a (x 1) (x 2) := hx.1
+  have hD : 0 < kerrDelta M a (x 1) := hx.2.1
+  simp only [kerrMetric, Matrix.of_apply, Fin.sum_univ_four, kerrCoframeMatrix]
+  have hs0 : sigDiag 3 (-1) 0 = -1 := rfl
+  have hs1 : sigDiag 3 (-1) 1 = 1 := rfl
+  have hs2 : sigDiag 3 (-1) 2 = 1 := rfl
+  have hs3 : sigDiag 3 (-1) 3 = 1 := rfl
+  rw [hs0, hs1, hs2, hs3]
+  have hsqS : Real.sqrt (kerrSigma a (x 1) (x 2)) ^ 2 = kerrSigma a (x 1) (x 2) :=
+    Real.sq_sqrt hS.le
+  have hsqD : Real.sqrt (kerrDelta M a (x 1)) ^ 2 = kerrDelta M a (x 1) :=
+    Real.sq_sqrt hD.le
+  have hsS : Real.sqrt (kerrSigma a (x 1) (x 2)) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hS)
+  have hS_ne : kerrSigma a (x 1) (x 2) ≠ 0 := ne_of_gt hS
+  field_simp [hsS, hS_ne]
+  rw [hsqS, hsqD, kerrDelta]
+  ring
+
+/-- Explicit Boyer–Lindquist `g_{tt}` component: `g_{tt} = -(1 - 2 M r / Σ)`. -/
+theorem kerrMetric_val_00 (M a : ℝ) {x : Fin 4 → ℝ} (hx : x ∈ kerrDomain M a) :
+    (kerrMetric M a).val x 0 0 =
+      -(1 - 2 * M * x 1 / kerrSigma a (x 1) (x 2)) := by
+  have hS : 0 < kerrSigma a (x 1) (x 2) := hx.1
+  have hD : 0 < kerrDelta M a (x 1) := hx.2.1
+  simp only [kerrMetric, Matrix.of_apply, Fin.sum_univ_four, kerrCoframeMatrix]
+  have hs0 : sigDiag 3 (-1) 0 = -1 := rfl
+  have hs1 : sigDiag 3 (-1) 1 = 1 := rfl
+  have hs2 : sigDiag 3 (-1) 2 = 1 := rfl
+  have hs3 : sigDiag 3 (-1) 3 = 1 := rfl
+  rw [hs0, hs1, hs2, hs3]
+  have hsqS : Real.sqrt (kerrSigma a (x 1) (x 2)) ^ 2 = kerrSigma a (x 1) (x 2) :=
+    Real.sq_sqrt hS.le
+  have hsqD : Real.sqrt (kerrDelta M a (x 1)) ^ 2 = kerrDelta M a (x 1) :=
+    Real.sq_sqrt hD.le
+  have hsS : Real.sqrt (kerrSigma a (x 1) (x 2)) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hS)
+  have hS_ne : kerrSigma a (x 1) (x 2) ≠ 0 := ne_of_gt hS
+  have hsin : Real.sin (x 2) ^ 2 = 1 - Real.cos (x 2) ^ 2 := by
+    linarith [Real.sin_sq_add_cos_sq (x 2)]
+  field_simp [hsS, hS_ne]
+  rw [hsqS, hsqD, hsin, kerrSigma, kerrDelta]
+  ring
+
+/-- Explicit Boyer–Lindquist `g_{rr}` component: `g_{rr} = Σ / Δ`. -/
+theorem kerrMetric_val_11 (M a : ℝ) {x : Fin 4 → ℝ} (hx : x ∈ kerrDomain M a) :
+    (kerrMetric M a).val x 1 1 =
+      kerrSigma a (x 1) (x 2) / kerrDelta M a (x 1) := by
+  have hS : 0 < kerrSigma a (x 1) (x 2) := hx.1
+  have hD : 0 < kerrDelta M a (x 1) := hx.2.1
+  simp only [kerrMetric, Matrix.of_apply, Fin.sum_univ_four, kerrCoframeMatrix]
+  have hs0 : sigDiag 3 (-1) 0 = -1 := rfl
+  have hs1 : sigDiag 3 (-1) 1 = 1 := rfl
+  have hs2 : sigDiag 3 (-1) 2 = 1 := rfl
+  have hs3 : sigDiag 3 (-1) 3 = 1 := rfl
+  rw [hs0, hs1, hs2, hs3]
+  have hsqS : Real.sqrt (kerrSigma a (x 1) (x 2)) ^ 2 = kerrSigma a (x 1) (x 2) :=
+    Real.sq_sqrt hS.le
+  have hsqD : Real.sqrt (kerrDelta M a (x 1)) ^ 2 = kerrDelta M a (x 1) :=
+    Real.sq_sqrt hD.le
+  have hsD : Real.sqrt (kerrDelta M a (x 1)) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hD)
+  have hD_ne : kerrDelta M a (x 1) ≠ 0 := ne_of_gt hD
+  field_simp [hsD, hD_ne]
+  rw [hsqS, hsqD]
+  ring
+
+/-- Explicit Boyer–Lindquist `g_{θθ}` component: `g_{θθ} = Σ`. -/
+theorem kerrMetric_val_22 (M a : ℝ) {x : Fin 4 → ℝ} (hx : x ∈ kerrDomain M a) :
+    (kerrMetric M a).val x 2 2 = kerrSigma a (x 1) (x 2) := by
+  have hS : 0 < kerrSigma a (x 1) (x 2) := hx.1
+  simp only [kerrMetric, Matrix.of_apply, Fin.sum_univ_four, kerrCoframeMatrix]
+  have hs0 : sigDiag 3 (-1) 0 = -1 := rfl
+  have hs1 : sigDiag 3 (-1) 1 = 1 := rfl
+  have hs2 : sigDiag 3 (-1) 2 = 1 := rfl
+  have hs3 : sigDiag 3 (-1) 3 = 1 := rfl
+  rw [hs0, hs1, hs2, hs3]
+  simp only [mul_zero, add_zero, zero_add, one_mul]
+  exact Real.mul_self_sqrt hS.le
+
+/-- Explicit Boyer–Lindquist `g_{φφ}` component:
+`g_{φφ} = ((r² + a²)² - Δ a² sin²θ) sin²θ / Σ`. -/
+theorem kerrMetric_val_33 (M a : ℝ) {x : Fin 4 → ℝ} (hx : x ∈ kerrDomain M a) :
+    (kerrMetric M a).val x 3 3 =
+      (((x 1) ^ 2 + a ^ 2) ^ 2 - kerrDelta M a (x 1) * a ^ 2 * Real.sin (x 2) ^ 2) *
+        Real.sin (x 2) ^ 2 / kerrSigma a (x 1) (x 2) := by
+  have hS : 0 < kerrSigma a (x 1) (x 2) := hx.1
+  have hD : 0 < kerrDelta M a (x 1) := hx.2.1
+  simp only [kerrMetric, Matrix.of_apply, Fin.sum_univ_four, kerrCoframeMatrix]
+  have hs0 : sigDiag 3 (-1) 0 = -1 := rfl
+  have hs1 : sigDiag 3 (-1) 1 = 1 := rfl
+  have hs2 : sigDiag 3 (-1) 2 = 1 := rfl
+  have hs3 : sigDiag 3 (-1) 3 = 1 := rfl
+  rw [hs0, hs1, hs2, hs3]
+  have hsqS : Real.sqrt (kerrSigma a (x 1) (x 2)) ^ 2 = kerrSigma a (x 1) (x 2) :=
+    Real.sq_sqrt hS.le
+  have hsqD : Real.sqrt (kerrDelta M a (x 1)) ^ 2 = kerrDelta M a (x 1) :=
+    Real.sq_sqrt hD.le
+  have hsS : Real.sqrt (kerrSigma a (x 1) (x 2)) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hS)
+  have hS_ne : kerrSigma a (x 1) (x 2) ≠ 0 := ne_of_gt hS
+  field_simp [hsS, hS_ne]
+  rw [hsqS, hsqD]
+  ring
+
 /-- Smoothness (`C^2`) of `√Σ` on `kerrDomain M a`. -/
 theorem contDiffOn_sqrt_kerrSigma (M a : ℝ) :
     ContDiffOn ℝ 2 (fun x : Fin 4 → ℝ => Real.sqrt (kerrSigma a (x 1) (x 2))) (kerrDomain M a) := by

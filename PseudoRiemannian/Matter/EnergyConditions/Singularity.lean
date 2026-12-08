@@ -182,10 +182,25 @@ structure IsTrappedNullPair (S : Set (Fin n → ℝ))
   kPlus_cong : g.IsTwistFreeAffineNullCongruence kPlus
   /-- The incoming null congruence `kMinus` is twist-free, nonvanishing, and affinely geodesic. -/
   kMinus_cong : g.IsTwistFreeAffineNullCongruence kMinus
+  /-- The two null congruences are transverse (`g(k_+, k_-) < 0`) on `S`, ensuring they are
+  distinct linearly independent future-directed null directions rather than the same field twice. -/
+  transverse : ∀ x ∈ S, g.inner x (kPlus x) (kMinus x) < 0
   /-- Negative outgoing optical expansion `θ_+ < 0` on `S`. -/
   thetaPlus_neg : ∀ x ∈ S, g.nullExpansion kPlus x < 0
   /-- Negative incoming optical expansion `θ_- < 0` on `S`. -/
   thetaMinus_neg : ∀ x ∈ S, g.nullExpansion kMinus x < 0
+
+/-- Transversality (`g(k_+, k_-) < 0`) guarantees `kPlus x ≠ kMinus x` at every point of `S`. -/
+theorem IsTrappedNullPair.ne {g : MetricField n} {S : Set (Fin n → ℝ)}
+    {kPlus kMinus : (Fin n → ℝ) → (Fin n → ℝ)}
+    (htrapped : g.IsTrappedNullPair S kPlus kMinus) {x : Fin n → ℝ} (hx : x ∈ S)
+    (hx_dom : x ∈ g.domain) :
+    kPlus x ≠ kMinus x := by
+  intro heq
+  have hlt := htrapped.transverse x hx
+  rw [heq] at hlt
+  have hnull := htrapped.kMinus_cong.null x hx_dom
+  exact lt_irrefl (0 : ℝ) (hnull ▸ hlt)
 
 /-- **Penrose-type Trapped-Surface Null Incompleteness Theorem (NEC, general dimension
 `n = m + 1 ≥ 3`, arbitrary cosmological constant `Λ ∈ ℝ`)**:
