@@ -1093,7 +1093,7 @@ private lemma flrwLapseMetric_h_offDiag (x : Fin 4 → ℝ) {i j : Fin 3} (hij :
     (fun h => hij (Fin.succ_injective _ h))
 
 /-- Helper: `R^0_{i+1, 0, j+1} = (a'' / (a N²) - a' N' / (a N³)) h_{ij}` on `flrwLapseMetric`. -/
-private theorem flrwLapse_riemann_0i0j {x : Fin 4 → ℝ}
+theorem flrwLapse_riemann_0i0j {x : Fin 4 → ℝ}
     (hx : x ∈ (flrwLapseMetric a N k ha hN).domain) (i j : Fin 3) :
     (flrwLapseMetric a N k ha hN).toMetricField.riemann 0 i.succ 0 j.succ x =
       (iteratedDeriv 2 a (x 0) / (a (x 0) * N (x 0) ^ 2) -
@@ -1203,7 +1203,7 @@ private theorem flrwLapse_riemann_0i0j {x : Fin 4 → ℝ}
 
 /-- Helper: spatial Ricci tensor components of `flrwLapseMetric` expressed via comparison with
 unit-lapse `flrw`. -/
-private theorem flrwLapse_ricci_ij {x : Fin 4 → ℝ}
+theorem flrwLapse_ricci_ij {x : Fin 4 → ℝ}
     (hx : x ∈ (flrwLapseMetric a N k ha hN).domain) (i j : Fin 3) :
     (flrwLapseMetric a N k ha hN).toMetricField.ricci i.succ j.succ x =
       (if i = j then
