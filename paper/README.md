@@ -1,17 +1,20 @@
 # Preprint: PseudoRiemannian in Lean 4
 
-This directory contains the LaTeX source for the short arXiv preprint describing `PseudoRiemannian`:
+This directory contains the LaTeX source and BibTeX bibliography for the arXiv paper describing `PseudoRiemannian`:
 
-- [`pseudo-riemannian-lean.tex`](pseudo-riemannian-lean.tex) — self-contained single-file LaTeX manuscript (no external `.bib` or figure files needed; ready for direct arXiv upload).
+- [`pseudo-riemannian-lean.tex`](pseudo-riemannian-lean.tex) — arXiv-ready LaTeX manuscript (standard `article` class, `pdflatex` + `bibtex`, no external figure files needed).
+- [`references.bib`](references.bib) — BibTeX bibliography.
 
 ## Building locally
 
 ```bash
+pdflatex pseudo-riemannian-lean.tex
+bibtex pseudo-riemannian-lean
 pdflatex pseudo-riemannian-lean.tex
 pdflatex pseudo-riemannian-lean.tex
 ```
 
 ## Suggested arXiv categories
 
-- Primary: `gr-qc` (General Relativity and Quantum Cosmology) or `cs.LO` (Logic in Computer Science)
-- Cross-lists: `math.DG` (Differential Geometry), `cs.LO` / `gr-qc`
+- Primary: `cs.LO` (Logic in Computer Science)
+- Cross-lists: `gr-qc` (General Relativity and Quantum Cosmology), `math.DG` (Differential Geometry)
