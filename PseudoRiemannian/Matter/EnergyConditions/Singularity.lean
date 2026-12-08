@@ -2,35 +2,46 @@ import PseudoRiemannian.Matter.EnergyConditions.CausalStructure
 import PseudoRiemannian.Matter.EnergyConditions.Caustic
 
 /-!
-# Hawking-Type and Penrose-Type Geodesic-Incompleteness Singularity Theorems
+# Chart-Level Congruence Breakdown: the Focusing Half of Hawking-/Penrose-Type Arguments
 
-This file builds the Hawking-type (timelike, SEC) and Penrose-type (trapped-surface null, NEC
-with arbitrary cosmological constant `Λ`) geodesic-incompleteness theorems on top of
-`CausalStructure.lean` and the finite-parameter caustic engine `Caustic.lean`:
+This file builds chart-level congruence-breakdown theorems (timelike with the strong energy
+condition SEC; null with the null energy condition NEC and arbitrary cosmological constant `Λ`)
+on top of `CausalStructure.lean` and the finite-parameter Riccati caustic lemma `Caustic.lean`.
+The file name is historical: these are the local, focusing half of the Hawking and Penrose
+arguments, NOT the Hawking or Penrose singularity theorems. They do not prove geodesic
+incompleteness of a spacetime (there is no global hyperbolicity, Cauchy surface, compactness, or
+maximal-curve argument), and breakdown in this sense also occurs in complete spacetimes (e.g.
+inward radial null rays in Minkowski space leave the chart or focus). The theorems were formerly
+named `hawking_*` / `penrose_*`; those names are kept as deprecated aliases.
 
-1. **Hawking-type cosmological singularity theorems (SEC)**:
-   * `MetricField.IsFutureCompleteCongruence`: integral curve defined on `[0, ∞)` staying in
-     `g.domain`.
-   * `MetricField.hawking_timelike_incompleteness_of_sec` and
-     `MetricField.hawking_timelike_incompleteness_of_sec_4d`: an irrotational unit timelike
-     geodesic congruence with `θ(γ 0) < 0` solving `G_{μν} = κ² T_{μν}` with SEC cannot be
-     future-complete, and every smooth extension on `[0, T]` satisfies `T < -3 / θ(γ 0)` in 4D.
-   * `MetricField.hawking_slice_caustic_bound_4d`: uniform slice bound — if `θ ≤ θ_max < 0` on
-     an initial slice `S`, every integral curve starting in `S` on `[0, τ]` satisfies
-     `τ < -3 / θ_max`.
+1. **Timelike congruence breakdown under SEC** (`G_{μν} = κ² T_{μν}`, so `Λ = 0`):
+   * `MetricField.IsFutureCompleteCongruence`: a smooth integral curve defined for all parameters
+     `t ≥ 0` and staying in `g.domain`.
+   * `MetricField.timelike_congruence_breakdown_of_sec` and
+     `MetricField.timelike_congruence_breakdown_of_sec_4d`: a geodesic, irrotational unit timelike
+     congruence with `θ(γ 0) < 0` cannot remain a smooth integral curve in `g.domain` for all
+     `t ≥ 0` (`¬ IsFutureCompleteCongruence`), and in 4D every smooth extension on `[0, T]`
+     satisfies `T < -3 / θ(γ 0)`. (Formerly `hawking_timelike_incompleteness_of_sec[_4d]`.)
+   * `MetricField.timelike_slice_caustic_bound_4d`: uniform slice bound — if `θ ≤ θ_max < 0` on
+     a set `S`, every integral curve starting in `S` on `[0, τ]` satisfies `τ < -3 / θ_max`.
+     (Formerly `hawking_slice_caustic_bound_4d`.)
 
-2. **Trapped surfaces & Penrose-type null singularity theorems (NEC, arbitrary `Λ`)**:
-   * `MetricField.IsTwistFreeAffineNullCongruence` and `MetricField.IsTrappedNullPair`: a pair of
-     hypersurface-orthogonal (twist-free), nonvanishing, affinely parameterized null geodesic
-     congruences `(kPlus, kMinus)` whose optical expansions are both strictly negative on `S`.
-   * `MetricField.penrose_trapped_surface_null_incompleteness` and
-     `MetricField.penrose_trapped_surface_null_incompleteness_4d`: under
-     `G_{μν} + Λ g_{μν} = κ² T_{μν}` with NEC (for arbitrary `Λ ∈ ℝ`), neither outgoing nor
-     incoming null congruences from a trapped surface can be future-complete, and any smooth
-     intervals `[0, T₊]`, `[0, T₋]` satisfy `T₊ < -2 / θ₊(0)` and `T₋ < -2 / θ₋(0)` in 4D.
+2. **Null congruence breakdown under NEC (arbitrary `Λ`)**:
+   * `MetricField.IsTwistFreeAffineNullCongruence`: a nonvanishing, affinely parameterized null
+     geodesic congruence whose lowered 1-form `k♭` is closed (`∇_β k_α` symmetric), which is
+     stronger than hypersurface orthogonality.
+   * `MetricField.IsTrappedNullPair`: a pair `(kPlus, kMinus)` of such congruences on an arbitrary
+     set `S` with `θ± < 0` and `g(kPlus, kMinus) < 0` on `S` (no time orientation is encoded).
+   * `MetricField.null_pair_congruence_breakdown_of_nec` and
+     `MetricField.null_pair_congruence_breakdown_of_nec_4d`: under
+     `G_{μν} + Λ g_{μν} = κ² T_{μν}` with NEC (any `Λ ∈ ℝ`), neither field of an
+     `IsTrappedNullPair` can be future-complete in the above sense, and in 4D any smooth
+     intervals `[0, T₊]`, `[0, T₋]` satisfy `T₊ < -2 / θ₊(0)` and `T₋ < -2 / θ₋(0)`.
+     (Formerly `penrose_trapped_surface_null_incompleteness[_4d]`.)
    * `MetricField.velGradLower_eq_partialDeriv_lowerVec` and
      `MetricField.twistFree_and_geodesic_of_closed_null`: any `C^1` null vector field with closed
-     lowered 1-form `∂_β k_α = ∂_α k_β` is automatically twist-free and affinely geodesic.
+     lowered 1-form `∂_β k_α = ∂_α k_β` is automatically twist-free (in the sense above) and
+     affinely geodesic.
 -/
 
 namespace PseudoRiemannian
@@ -41,19 +52,23 @@ namespace MetricField
 
 variable {n : ℕ} (g : MetricField n)
 
-/-! ### 1. Geodesic congruence completeness & Hawking-type singularity theorems (SEC) -/
+/-! ### 1. Congruence completeness & timelike congruence breakdown (SEC) -/
 
 /-- A curve `γ : ℝ → Fin n → ℝ` is a future-complete integral curve of a vector field `v` on
-`g.domain` if for every parameter `t ≥ 0`, `γ t ∈ g.domain` and `HasDerivAt γ (v (γ t)) t`. -/
+`g.domain` if for every parameter `t ≥ 0`, `γ t ∈ g.domain` and `HasDerivAt γ (v (γ t)) t`.
+This is a chart-level notion (smooth integral curve inside the chart for all `t ≥ 0`), not
+geodesic completeness of a spacetime. -/
 def IsFutureCompleteCongruence (v : (Fin n → ℝ) → (Fin n → ℝ)) (γ : ℝ → Fin n → ℝ) : Prop :=
   ∀ t : ℝ, 0 ≤ t → γ t ∈ g.domain ∧ HasDerivAt γ (v (γ t)) t
 
-/-- **Hawking-type Timelike Geodesic Incompleteness Theorem (SEC, general dimension `n = m + 1 ≥ 3`)**:
-on a `C^2` Lorentzian spacetime with an `OrthonormalCoframe m g (-1)` (`2 ≤ m`), an irrotational
-unit timelike geodesic congruence `u` solving `G_{μν} = κ² T_{μν}` with the Strong Energy Condition
-and negative initial expansion `θ₀ = θ(γ 0) < 0` cannot be future-complete
-(`¬ IsFutureCompleteCongruence`). -/
-theorem hawking_timelike_incompleteness_of_sec {m : ℕ} (hm : 2 ≤ m)
+/-- **Timelike congruence breakdown under SEC (general dimension `n = m + 1 ≥ 3`)**:
+on a `C^2` chart metric with an `OrthonormalCoframe m g (-1)` (`2 ≤ m`), a geodesic, irrotational
+unit timelike congruence `u` solving `G_{μν} = κ² T_{μν}` (so `Λ = 0`) with the Strong Energy
+Condition and negative initial expansion `θ₀ = θ(γ 0) < 0` cannot remain a smooth integral curve
+inside `g.domain` for all `t ≥ 0` (`¬ IsFutureCompleteCongruence`): the congruence focuses to a
+caustic or leaves the chart. This is the local focusing half of the Hawking argument, not the
+Hawking singularity theorem, and it does not prove geodesic incompleteness of a spacetime. -/
+theorem timelike_congruence_breakdown_of_sec {m : ℕ} (hm : 2 ≤ m)
     {g : MetricField (m + 1)} (e : OrthonormalCoframe m g (-1))
     (hg : g.IsSmooth 2)
     {u : (Fin (m + 1) → ℝ) → (Fin (m + 1) → ℝ)}
@@ -87,11 +102,15 @@ theorem hawking_timelike_incompleteness_of_sec {m : ℕ} (hm : 2 ≤ m)
       hθ₀
   exact lt_irrefl τ hlt
 
-/-- **Four-dimensional Hawking-type Timelike Geodesic Incompleteness Theorem (SEC, `n = 4`)**:
-an irrotational unit timelike geodesic congruence `u` solving `G_{μν} = κ² T_{μν}` with SEC and
-`θ(γ 0) < 0` cannot be future-complete, and any smooth extension on `[0, T]` satisfies
-`T < -3 / θ(γ 0)`. -/
-theorem hawking_timelike_incompleteness_of_sec_4d
+@[deprecated (since := "2026-12-08")]
+alias hawking_timelike_incompleteness_of_sec := timelike_congruence_breakdown_of_sec
+
+/-- **Four-dimensional timelike congruence breakdown under SEC (`n = 4`)**:
+a geodesic, irrotational unit timelike congruence `u` solving `G_{μν} = κ² T_{μν}` with SEC and
+`θ(γ 0) < 0` cannot remain a smooth integral curve in `g.domain` for all `t ≥ 0`, and any smooth
+extension on `[0, T]` satisfies the caustic bound `T < -3 / θ(γ 0)`. Chart-level statement only;
+not the Hawking singularity theorem. -/
+theorem timelike_congruence_breakdown_of_sec_4d
     {g : MetricField 4} (e : OrthonormalCoframe 3 g (-1))
     (hg : g.IsSmooth 2)
     {u : (Fin 4 → ℝ) → (Fin 4 → ℝ)}
@@ -110,7 +129,7 @@ theorem hawking_timelike_incompleteness_of_sec_4d
       ∀ T : ℝ, 0 ≤ T →
         (∀ t ∈ Set.Icc 0 T, γ t ∈ g.domain ∧ HasDerivAt γ (u (γ t)) t) →
         T < -3 / g.congruenceExpansion u (γ 0) :=
-  ⟨g.hawking_timelike_incompleteness_of_sec (m := 3) (by decide) e hg hu hu_unit hgeod
+  ⟨g.timelike_congruence_breakdown_of_sec (m := 3) (by decide) e hg hu hu_unit hgeod
       hirrot hE hsec hθ₀,
    fun _ hT hγ =>
      g.timelike_caustic_bound_of_sec_4d e hg hu hu_unit hgeod hT hγ
@@ -119,6 +138,9 @@ theorem hawking_timelike_incompleteness_of_sec_4d
        (fun t ht => hsec t ht.1)
        hθ₀⟩
 
+@[deprecated (since := "2026-12-08")]
+alias hawking_timelike_incompleteness_of_sec_4d := timelike_congruence_breakdown_of_sec_4d
+
 private theorem neg_three_div_le_of_le {a b : ℝ} (hab : a ≤ b) (hb : b < 0) :
     -3 / a ≤ -3 / b := by
   have h3 : (3 : ℝ) / (-a) ≤ (3 : ℝ) / (-b) :=
@@ -126,11 +148,11 @@ private theorem neg_three_div_le_of_le {a b : ℝ} (hab : a ≤ b) (hb : b < 0) 
   rw [neg_div, neg_div, ← div_neg, ← div_neg]
   exact h3
 
-/-- **Uniform-slice Hawking caustic bound (4D, SEC)**: if `θ(x) ≤ θ_max < 0` everywhere on an
-initial slice `S`, then every integral curve `γ` starting in `S` on `[0, τ]` satisfies
-`τ < -3 / θ_max`, and in particular no integral curve starting in `S` can extend smoothly to
-`τ = -3 / θ_max`. -/
-theorem hawking_slice_caustic_bound_4d
+/-- **Uniform-slice timelike caustic bound (4D, SEC)**: if `θ(x) ≤ θ_max < 0` everywhere on a
+set `S` (an arbitrary set, e.g. an initial slice), then every integral curve `γ` starting in `S`
+on `[0, τ]` satisfies `τ < -3 / θ_max`, and in particular no integral curve starting in `S` can
+extend smoothly to `τ = -3 / θ_max`. -/
+theorem timelike_slice_caustic_bound_4d
     {g : MetricField 4} (e : OrthonormalCoframe 3 g (-1))
     (hg : g.IsSmooth 2)
     {u : (Fin 4 → ℝ) → (Fin 4 → ℝ)}
@@ -154,10 +176,14 @@ theorem hawking_slice_caustic_bound_4d
       (lt_of_le_of_lt (hslice (γ 0) hγ0) hθ_max))
     (neg_three_div_le_of_le (hslice (γ 0) hγ0) hθ_max)
 
-/-! ### 2. Trapped surfaces & Penrose-type null singularity theorems (NEC, arbitrary `Λ`) -/
+@[deprecated (since := "2026-12-08")]
+alias hawking_slice_caustic_bound_4d := timelike_slice_caustic_bound_4d
 
-/-- A `C^2` nonvanishing twist-free (hypersurface-orthogonal) affinely parameterized null geodesic
-congruence on `g.domain`. -/
+/-! ### 2. Trapped null pairs & null congruence breakdown (NEC, arbitrary `Λ`) -/
+
+/-- A `C^2` nonvanishing, affinely parameterized null geodesic congruence on `g.domain` whose
+covariant gradient is symmetric (`∇_β k_α = ∇_α k_β`), i.e. whose metric-dual 1-form `k♭` is
+closed. This is STRONGER than hypersurface orthogonality (Frobenius). -/
 structure IsTwistFreeAffineNullCongruence (k : (Fin n → ℝ) → (Fin n → ℝ)) : Prop where
   /-- `C^2` regularity of all coordinate components on `g.domain`. -/
   smooth : ∀ α : Fin n, ContDiffOn ℝ 2 (fun y => k y α) g.domain
@@ -168,22 +194,26 @@ structure IsTwistFreeAffineNullCongruence (k : (Fin n → ℝ) → (Fin n → �
   /-- Affinely parameterized geodesic equation `k^ν ∇_ν k^μ = 0` on `g.domain`. -/
   geodesic : ∀ y ∈ g.domain, ∀ μ : Fin n,
     ∑ ν : Fin n, k y ν * g.covDerivVector k ν μ y = 0
-  /-- Twist-free (hypersurface-orthogonal) symmetry `B_{αβ} = B_{βα}` on `g.domain`. -/
+  /-- Symmetry `B_{αβ} = B_{βα}` of `B_{αβ} = ∇_β k_α` on `g.domain` (`k♭` closed; stronger than
+  hypersurface orthogonality). -/
   twist_free : ∀ y ∈ g.domain, ∀ α β : Fin n,
     ∑ ρ : Fin n, g.val y α ρ * g.covDerivVector k β ρ y =
       ∑ ρ : Fin n, g.val y β ρ * g.covDerivVector k α ρ y
 
-/-- **Closed/pointwise trapped null congruence pair**: a subset/surface `S` equipped with two
-hypersurface-orthogonal affinely parameterized null geodesic congruences `kPlus` (outgoing) and
-`kMinus` (incoming) whose optical expansions are BOTH strictly negative on `S`. -/
+/-- **Trapped null congruence pair**: an ARBITRARY set `S` (not required to be nonempty, inside
+the domain, a surface, or spacelike) equipped with two closed-`k♭` affinely parameterized null
+geodesic congruences `kPlus`, `kMinus` (not required to be normal to `S`) whose optical expansions
+are BOTH strictly negative on `S`, and which are transverse on `S`. No time orientation is
+encoded. -/
 structure IsTrappedNullPair (S : Set (Fin n → ℝ))
     (kPlus kMinus : (Fin n → ℝ) → (Fin n → ℝ)) : Prop where
-  /-- The outgoing null congruence `kPlus` is twist-free, nonvanishing, and affinely geodesic. -/
+  /-- The null congruence `kPlus` is closed-`k♭`, nonvanishing, and affinely geodesic. -/
   kPlus_cong : g.IsTwistFreeAffineNullCongruence kPlus
-  /-- The incoming null congruence `kMinus` is twist-free, nonvanishing, and affinely geodesic. -/
+  /-- The null congruence `kMinus` is closed-`k♭`, nonvanishing, and affinely geodesic. -/
   kMinus_cong : g.IsTwistFreeAffineNullCongruence kMinus
   /-- The two null congruences are transverse (`g(k_+, k_-) < 0`) on `S`, ensuring they are
-  distinct linearly independent future-directed null directions rather than the same field twice. -/
+  distinct, linearly independent null directions (in the same half of the light cone) rather than
+  the same field twice. -/
   transverse : ∀ x ∈ S, g.inner x (kPlus x) (kMinus x) < 0
   /-- Negative outgoing optical expansion `θ_+ < 0` on `S`. -/
   thetaPlus_neg : ∀ x ∈ S, g.nullExpansion kPlus x < 0
@@ -202,15 +232,16 @@ theorem IsTrappedNullPair.ne {g : MetricField n} {S : Set (Fin n → ℝ)}
   have hnull := htrapped.kMinus_cong.null x hx_dom
   exact lt_irrefl (0 : ℝ) (hnull ▸ hlt)
 
-/-- **Penrose-type Trapped-Surface Null Incompleteness Theorem (NEC, general dimension
+/-- **Null congruence breakdown for a trapped null pair under NEC (general dimension
 `n = m + 1 ≥ 3`, arbitrary cosmological constant `Λ ∈ ℝ`)**:
-on a `C^2` Lorentzian spacetime with an `OrthonormalCoframe m g (-1)` (`2 ≤ m`) and a trapped
-null pair `(kPlus, kMinus)` on `S`, if `G_{μν} + Λ g_{μν} = κ² T_{μν}` with NEC holds along an
-outgoing integral curve `γPlus` (`γPlus 0 ∈ S`) and an incoming integral curve `γMinus`
-(`γMinus 0 ∈ S`), then NEITHER `γPlus` nor `γMinus` can be future-complete, and any smooth
-extensions on `[0, T₊]` and `[0, T₋]` must satisfy `T₊ < -(m - 1) / θ₊(γPlus 0)` and
-`T₋ < -(m - 1) / θ₋(γMinus 0)`. -/
-theorem penrose_trapped_surface_null_incompleteness {m : ℕ} (hm : 2 ≤ m)
+on a `C^2` chart metric with an `OrthonormalCoframe m g (-1)` (`2 ≤ m`) and an `IsTrappedNullPair`
+`(kPlus, kMinus)` on `S`, if `G_{μν} + Λ g_{μν} = κ² T_{μν}` with NEC holds along integral curves
+`γPlus` of `kPlus` (`γPlus 0 ∈ S`) and `γMinus` of `kMinus` (`γMinus 0 ∈ S`), then NEITHER can be
+future-complete (smooth integral curve in `g.domain` for all `t ≥ 0`), and any smooth extensions
+on `[0, T₊]` and `[0, T₋]` must satisfy `T₊ < -(m - 1) / θ₊(γPlus 0)` and
+`T₋ < -(m - 1) / θ₋(γMinus 0)`. This is the local focusing half of the Penrose argument, not the
+Penrose singularity theorem. -/
+theorem null_pair_congruence_breakdown_of_nec {m : ℕ} (hm : 2 ≤ m)
     {g : MetricField (m + 1)} (e : OrthonormalCoframe m g (-1))
     (hg : g.IsSmooth 2)
     {S : Set (Fin (m + 1) → ℝ)} {kPlus kMinus : (Fin (m + 1) → ℝ) → (Fin (m + 1) → ℝ)}
@@ -273,11 +304,15 @@ theorem penrose_trapped_surface_null_incompleteness {m : ℕ} (hm : 2 ≤ m)
       exact neg_nonneg.mpr (div_nonpos_of_nonneg_of_nonpos hm1_pos.le hθm.le)
     exact lt_irrefl τ (hboundMinus τ hτ (fun t ht => hcomp t ht.1))
 
-/-- **Four-dimensional Penrose-type Trapped-Surface Null Incompleteness Theorem (NEC, arbitrary `Λ`)**:
-under `G_{μν} + Λ g_{μν} = κ² T_{μν}` with NEC, neither the outgoing nor the incoming null
-geodesic congruence from a trapped surface can be future-complete, and any smooth intervals
-`[0, T₊]`, `[0, T₋]` must satisfy `T₊ < -2 / θ₊(0)` and `T₋ < -2 / θ₋(0)`. -/
-theorem penrose_trapped_surface_null_incompleteness_4d
+@[deprecated (since := "2026-12-08")]
+alias penrose_trapped_surface_null_incompleteness := null_pair_congruence_breakdown_of_nec
+
+/-- **Four-dimensional null congruence breakdown for a trapped null pair (NEC, arbitrary `Λ`)**:
+under `G_{μν} + Λ g_{μν} = κ² T_{μν}` with NEC, neither field of an `IsTrappedNullPair` can be
+future-complete (smooth integral curve in `g.domain` for all `t ≥ 0`), and any smooth intervals
+`[0, T₊]`, `[0, T₋]` must satisfy `T₊ < -2 / θ₊(0)` and `T₋ < -2 / θ₋(0)`. Chart-level statement
+only; not the Penrose singularity theorem. -/
+theorem null_pair_congruence_breakdown_of_nec_4d
     {g : MetricField 4} (e : OrthonormalCoframe 3 g (-1))
     (hg : g.IsSmooth 2)
     {S : Set (Fin 4 → ℝ)} {kPlus kMinus : (Fin 4 → ℝ) → (Fin 4 → ℝ)}
@@ -300,12 +335,15 @@ theorem penrose_trapped_surface_null_incompleteness_4d
       (∀ t ∈ Set.Icc 0 TMinus, γMinus t ∈ g.domain ∧ HasDerivAt γMinus (kMinus (γMinus t)) t) →
       TPlus < -2 / g.nullExpansion kPlus (γPlus 0) ∧
       TMinus < -2 / g.nullExpansion kMinus (γMinus 0)) := by
-  have h := g.penrose_trapped_surface_null_incompleteness (m := 3) (by decide) e hg htrapped
+  have h := g.null_pair_congruence_breakdown_of_nec (m := 3) (by decide) e hg htrapped
     hγPlus0 hγMinus0 hEPlus hnecPlus hEMinus hnecMinus
   refine ⟨h.1, h.2.1, fun TPlus TMinus hTp hTm hγp hγm => ?_⟩
   have hpair := h.2.2 TPlus TMinus hTp hTm hγp hγm
   norm_num at hpair
   exact hpair
+
+@[deprecated (since := "2026-12-08")]
+alias penrose_trapped_surface_null_incompleteness_4d := null_pair_congruence_breakdown_of_nec_4d
 
 /-! ### 3. Closed null 1-form criterion for twist-free affine null geodesics -/
 

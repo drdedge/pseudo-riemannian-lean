@@ -3,56 +3,66 @@ import PseudoRiemannian.Solutions.Schwarzschild
 import PseudoRiemannian.Solutions.FLRW
 
 /-!
-# Concrete Spacetime Singularity and Trapped-Surface Witnesses
+# Concrete Witnesses for the Chart-Level Congruence-Breakdown Theorems
 
-This file instantiates the abstract singularity and trapped-surface framework from
-`Singularity.lean` on two canonical exact solutions of General Relativity:
+This file instantiates the chart-level congruence-breakdown framework from `Singularity.lean`
+(the file name is historical) on two exact solutions of General Relativity. These are witnesses
+for the local focusing/caustic statements, NOT proofs of spacetime singularities or geodesic
+incompleteness. The renamed `schwarzschild_interior_trapped_null_pair`,
+`flrw_caustic_bound`, `flrw_caustic_bound_of_sec` were formerly
+`schwarzschild_interior_trapped_surface`, `flrw_hawking_caustic_bound`,
+`flrw_hawking_caustic_bound_of_sec`; the old names are kept as deprecated aliases.
 
-1. **Schwarzschild interior (`0 < r < 2M`) closed trapped surfaces**:
+1. **Schwarzschild interior (`0 < r < 2M`) trapped null pair**:
    * `schwarzschildNullPlus`, `schwarzschildNullMinus`, `schwarzschildNull`:
      explicit radial affine null congruences `k_± = (∓ f(r)⁻¹, -1, 0, 0)`.
    * `schwarzschildNull_isTwistFreeAffineNull`: both congruences are `C^2`, null, nonvanishing,
-     twist-free, and affinely parameterized null geodesics on `schwarzschildDomain M`.
+     closed-`k♭` (stronger than hypersurface orthogonal), and affinely parameterized null
+     geodesics on `schwarzschildDomain M`.
    * `schwarzschildNull_expansion`, `schwarzschildNullPlus_expansion`,
      `schwarzschildNullMinus_expansion`: exact optical expansion `θ_± = -2 / r < 0`.
    * `schwarzschild_interior_both_future_directed`: on `schwarzschildInterior M`, `-∂_r` is
-     timelike and BOTH `k_+` and `k_-` have strictly negative inner product with `-∂_r`.
+     timelike and BOTH `k_+` and `k_-` have strictly negative inner product with `-∂_r`
+     (future-directed only for the black-hole time orientation, which is not encoded).
    * `schwarzschildNull_integral_curve_bound`: every integral curve on `[0, T]` has
-     `γ t 1 = γ 0 1 - t` and satisfies `T < γ 0 1 = -2 / θ_±(γ 0)` (exact saturation of the 4D
-     Penrose caustic bound).
-   * `schwarzschild_interior_trapped_surface`: `IsTrappedNullPair` + future-incompleteness of
-     both radial null congruences on `schwarzschildInterior M`.
+     `γ t 1 = γ 0 1 - t` and satisfies `T < γ 0 1 = -2 / θ_±(γ 0)`.
+   * `schwarzschild_interior_trapped_null_pair`: `IsTrappedNullPair` on the open interior region
+     `schwarzschildInterior M` (not a sphere, not a closed trapped surface) + failure of
+     future-completeness (chart-level) of both radial null fields.
 
-2. **Contracting FLRW Hawking singularity witness**:
+2. **Contracting FLRW caustic-bound witness**:
    * `flrwComoving`, `flrwComoving_smooth`, `flrwComoving_unitTimelike`, `flrwComoving_geodesic`,
      `flrwComoving_expansion`: the comoving observer congruence `u = ∂_t` has exact expansion
      `θ = 3 a'(t) / a(t) = 3 H(t)`.
    * `flrw_accel_nonpos_of_sec`: Friedmann (`Λ = 0`) + 4D SEC (`0 ≤ ρ + 3 p`) implies `a'' ≤ 0`.
-   * `flrw_hawking_caustic_bound` and `flrw_hawking_caustic_bound_of_sec`: no smooth `a > 0`
-     contracting solution with `a'' ≤ 0` on `[t₀, t₀ + T]` can extend to
-     `T ≥ -a(t₀) / a'(t₀) = -3 / θ(x₀)`.
-   * `flrw_no_global_future_extension`: no global future nonsingular extension exists on `[t₀, ∞)`.
+   * `flrw_caustic_bound` and `flrw_caustic_bound_of_sec`: no smooth `a > 0` contracting solution
+     with `a'' ≤ 0` on `[t₀, t₀ + T]` can extend to `T ≥ -a(t₀) / a'(t₀) = -3 / θ(x₀)`
+     (`= -1 / H₀`), with the Friedmann equations and `ρ + 3 p ≥ 0` taken as hypotheses.
+   * `flrw_no_global_future_extension`: ODE statement that no such scale factor exists on
+     `[t₀, ∞)`.
 -/
 
 namespace PseudoRiemannian
 
 open scoped ContDiff
 
-/-! ### 1. Schwarzschild interior (`0 < r < 2M`) closed trapped surfaces -/
+/-! ### 1. Schwarzschild interior (`0 < r < 2M`) trapped null pair -/
 
 section SchwarzschildTrappedSurface
 
 /-- Outgoing radial affine null vector field in Schwarzschild coordinates `(t, r, θ, φ)`:
 `k_+ = (-(1 - 2M/r)⁻¹, -1, 0, 0) = ((-f)⁻¹, -1, 0, 0)`.
-Inside the horizon (`0 < r < 2M`, where `f < 0`), `k_+` is future-directed (pointing toward
-decreasing `r`) with expansion `θ_+ = -2 / r < 0`. -/
+Inside the horizon (`0 < r < 2M`, where `f < 0`), `k_+` points toward decreasing `r`
+(`k^r = -1`; future-directed in the black-hole time orientation, not encoded) with expansion
+`θ_+ = -2 / r < 0`. -/
 noncomputable def schwarzschildNullPlus (M : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![-(1 - 2 * M / x 1)⁻¹, -1, 0, 0]
 
 /-- Incoming radial affine null vector field in Schwarzschild coordinates `(t, r, θ, φ)`:
 `k_- = ((1 - 2M/r)⁻¹, -1, 0, 0) = (-(-f)⁻¹, -1, 0, 0)`.
-Inside the horizon (`0 < r < 2M`, where `f < 0`), `k_-` is also future-directed (pointing toward
-decreasing `r`) with expansion `θ_- = -2 / r < 0`. -/
+Inside the horizon (`0 < r < 2M`, where `f < 0`), `k_-` also points toward decreasing `r`
+(`k^r = -1`; future-directed in the black-hole time orientation, not encoded) with expansion
+`θ_- = -2 / r < 0`. -/
 noncomputable def schwarzschildNullMinus (M : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![(1 - 2 * M / x 1)⁻¹, -1, 0, 0]
 
@@ -227,8 +237,9 @@ theorem schwarzschildNull_expansion (M s : ℝ) {x : Fin 4 → ℝ}
   field_simp [hr, hf]
   ring
 
-/-- `schwarzschildNull M s` (`s^2 = 1`) is a `C^2` twist-free nonvanishing affinely parameterized
-null geodesic congruence on `schwarzschildDomain M`. -/
+/-- `schwarzschildNull M s` (`s^2 = 1`) is a `C^2` closed-`k♭` ("twist-free" in the strong sense
+of `IsTwistFreeAffineNullCongruence`) nonvanishing affinely parameterized null geodesic
+congruence on `schwarzschildDomain M`. -/
 theorem schwarzschildNull_isTwistFreeAffineNull {M s : ℝ} (hs : s ^ 2 = 1) :
     (schwarzschild M).IsTwistFreeAffineNullCongruence (schwarzschildNull M s) := by
   have hpair := (schwarzschild M).twistFree_and_geodesic_of_closed_null
@@ -258,8 +269,9 @@ theorem schwarzschildNullMinus_expansion (M : ℝ) {x : Fin 4 → ℝ}
   exact schwarzschildNull_expansion M 1 hx
 
 /-- Inside the Schwarzschild horizon (`0 < r < 2M`), the inward radial vector `-∂_r` is timelike
-and BOTH `k_+` and `k_-` have strictly negative inner product with `-∂_r` (so both are
-future-directed in the interior time orientation). -/
+and BOTH `k_+` and `k_-` have strictly negative inner product with `-∂_r` (so both lie in the same
+half of the light cone as `-∂_r`; they are future-directed if `-∂_r` is taken as future-pointing,
+i.e. for the black-hole time orientation, which is a convention here, not encoded). -/
 theorem schwarzschild_interior_both_future_directed {M : ℝ} {x : Fin 4 → ℝ}
     (hx : x ∈ schwarzschildInterior M) :
     (schwarzschild M).IsTimelike x ![0, -1, 0, 0] ∧
@@ -290,7 +302,8 @@ theorem schwarzschild_interior_both_future_directed {M : ℝ} {x : Fin 4 → ℝ
 
 /-- Any integral curve `γ` of `schwarzschildNull M s` on `[0, T]` (`0 ≤ T`) staying in
 `schwarzschildDomain M` has radial coordinate `γ t 1 = γ 0 1 - t` and must satisfy
-`T < γ 0 1 = -2 / θ(γ 0)` (saturating the 4D Penrose caustic bound with exact equality). -/
+`T < γ 0 1 = -2 / θ(γ 0)` (the 4D null caustic bound `T < -2 / θ₀` is saturated as an equality
+for `γ 0 1`). -/
 theorem schwarzschildNull_integral_curve_bound {M s T : ℝ} (hT : 0 ≤ T)
     {γ : ℝ → Fin 4 → ℝ}
     (hγ : ∀ t ∈ Set.Icc 0 T,
@@ -335,12 +348,14 @@ theorem schwarzschildNull_integral_curve_bound {M s T : ℝ} (hT : 0 ≤ T)
     field_simp [hr0]
   exact ⟨hradial, hT_lt, hsat⟩
 
-/-- **Schwarzschild Interior Trapped Surface Witness**:
-every sphere inside the Schwarzschild event horizon (`0 < r < 2M`) is a closed trapped surface
-equipped with the two future-directed radial affine null geodesic congruences
-`schwarzschildNullPlus M` and `schwarzschildNullMinus M` (`θ_+ = θ_- = -2 / r < 0`), and neither
-congruence admits a future-complete integral curve in `schwarzschildDomain M`. -/
-theorem schwarzschild_interior_trapped_surface (M : ℝ) :
+/-- **Schwarzschild interior trapped null pair witness**:
+the open interior region `S = schwarzschildInterior M` (`0 < r < 2M`, `sin θ ≠ 0`; not a sphere
+and not a closed trapped surface) carries the radial affine null fields
+`schwarzschildNullPlus M`, `schwarzschildNullMinus M` (`k^r = -1`; future-directed only if the
+interior is time-oriented as the black-hole region, which the library does not encode) forming an
+`IsTrappedNullPair` with `θ_+ = θ_- = -2 / r < 0`, and neither field admits a future-complete
+integral curve in `schwarzschildDomain M` (chart-level breakdown, not a singularity theorem). -/
+theorem schwarzschild_interior_trapped_null_pair (M : ℝ) :
     (schwarzschild M).IsTrappedNullPair (schwarzschildInterior M)
       (schwarzschildNullPlus M) (schwarzschildNullMinus M) ∧
     (∀ x ∈ schwarzschildInterior M,
@@ -403,11 +418,14 @@ theorem schwarzschild_interior_trapped_surface (M : ℝ) :
         exact hcomp t ht.1)
     exact lt_irrefl (γ 0 1) hbound.2.1
 
+@[deprecated (since := "2026-12-08")]
+alias schwarzschild_interior_trapped_surface := schwarzschild_interior_trapped_null_pair
+
 end SchwarzschildTrappedSurface
 
-/-! ### 2. Contracting FLRW Hawking singularity witness -/
+/-! ### 2. Contracting FLRW caustic-bound witness (scale-factor ODE and comoving congruence) -/
 
-section FLRWHawkingWitness
+section FLRWCausticWitness
 
 /-- The comoving observer congruence `u = ∂_t = (1, 0, 0, 0)` on 4D FLRW spacetime. -/
 def flrwComoving (_ : Fin 4 → ℝ) : Fin 4 → ℝ :=
@@ -474,11 +492,13 @@ theorem flrw_accel_nonpos_of_sec {a : ℝ → ℝ} {k t ρ p κ : ℝ}
     rwa [div_mul_cancel₀ _ ha_pos.ne'] at this
   linarith
 
-/-- **Contracting FLRW Hawking Singularity Witness**:
+/-- **Contracting FLRW caustic bound**:
 for any `C^2` scale factor `a : ℝ → ℝ` with `a t > 0` and `a'' t ≤ 0` on `[t₀, t₀ + T]` (`0 ≤ T`)
-and initial contraction `a'(t₀) < 0`, the universe cannot remain nonsingular up to the Hubble
-time `-a(t₀) / a'(t₀) = -1 / H(t₀)`: necessarily `T < -a t₀ / deriv a t₀`. -/
-theorem flrw_hawking_caustic_bound {a : ℝ → ℝ} (ha : ContDiff ℝ 2 a)
+and initial contraction `a'(t₀) < 0`, the positive scale-factor solution cannot extend past the
+Hubble time `-a(t₀) / a'(t₀) = -1 / H(t₀)`: necessarily `T < -a t₀ / deriv a t₀`. This is an ODE
+statement about the scale factor (equivalently, the comoving congruence), not about spacetime
+singularities. -/
+theorem flrw_caustic_bound {a : ℝ → ℝ} (ha : ContDiff ℝ 2 a)
     {t₀ T : ℝ} (hT : 0 ≤ T)
     (ha_pos : ∀ t ∈ Set.Icc t₀ (t₀ + T), 0 < a t)
     (ha'_neg : deriv a t₀ < 0)
@@ -519,11 +539,15 @@ theorem flrw_hawking_caustic_bound {a : ℝ → ℝ} (ha : ContDiff ℝ 2 a)
   have hdiv : T < a t₀ / (-deriv a t₀) := (lt_div_iff₀' hneg_pos).mpr hmul
   rwa [div_neg, ← neg_div] at hdiv
 
-/-- **Contracting FLRW Hawking Caustic Bound from Friedmann + SEC**:
-combining `flrwComoving_expansion`, `flrw_accel_nonpos_of_sec`, and `flrw_hawking_caustic_bound`,
-a contracting 4D FLRW universe satisfying the Friedmann equations (`Λ = 0`) and SEC
-(`0 ≤ ρ + 3 p`) on `[t₀, t₀ + T]` satisfies `T < -a t₀ / a' t₀ = -3 / θ(x₀)`. -/
-theorem flrw_hawking_caustic_bound_of_sec {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a)
+@[deprecated (since := "2026-12-08")]
+alias flrw_hawking_caustic_bound := flrw_caustic_bound
+
+/-- **Contracting FLRW caustic bound from Friedmann + SEC**:
+combining `flrwComoving_expansion`, `flrw_accel_nonpos_of_sec`, and `flrw_caustic_bound`,
+with the Friedmann equations (`Λ = 0`) and SEC (`0 ≤ ρ + 3 p`) as hypotheses on `[t₀, t₀ + T]`,
+a contracting 4D FLRW scale factor satisfies `T < -a t₀ / a' t₀ = -3 / θ(x₀) = -1 / H₀` for the
+comoving congruence. Statement about the scale-factor ODE and congruence only. -/
+theorem flrw_caustic_bound_of_sec {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a)
     {t₀ T κ : ℝ} (hT : 0 ≤ T) {ρ p : ℝ → ℝ}
     (ha_pos : ∀ t ∈ Set.Icc t₀ (t₀ + T), 0 < a t)
     (ha'_neg : deriv a t₀ < 0)
@@ -536,7 +560,7 @@ theorem flrw_hawking_caustic_bound_of_sec {a : ℝ → ℝ} {k : ℝ} (ha : Cont
   have ha'' : ∀ t ∈ Set.Icc t₀ (t₀ + T), deriv (deriv a) t ≤ 0 :=
     fun t ht => flrw_accel_nonpos_of_sec (ha_pos t ht) (hF1 t ht) (hF2 t ht) (hsec t ht)
   have hbound : T < -a t₀ / deriv a t₀ :=
-    flrw_hawking_caustic_bound ha hT ha_pos ha'_neg ha''
+    flrw_caustic_bound ha hT ha_pos ha'_neg ha''
   rw [flrwComoving_expansion ha hx₀, hx₀_t]
   have ha0 : a t₀ ≠ 0 := (ha_pos t₀ (Set.left_mem_Icc.mpr (by linarith))).ne'
   have ha'0 : deriv a t₀ ≠ 0 := ha'_neg.ne
@@ -544,8 +568,13 @@ theorem flrw_hawking_caustic_bound_of_sec {a : ℝ → ℝ} {k : ℝ} (ha : Cont
     field_simp [ha0, ha'0]
   rwa [heq]
 
-/-- No `C^2` contracting FLRW scale factor with `a t > 0` and `a'' t ≤ 0` for all `t ≥ t₀`
-can be globally nonsingular on `[t₀, ∞)`. -/
+@[deprecated (since := "2026-12-08")]
+alias flrw_hawking_caustic_bound_of_sec := flrw_caustic_bound_of_sec
+
+/-- ODE statement: no `C^2` scale factor with `a t > 0` and `a'' t ≤ 0` for all `t ≥ t₀` and
+`a'(t₀) < 0` exists on `[t₀, ∞)`, i.e. the contracting scale-factor ODE solution (and hence the
+comoving congruence) does not extend to all `t ≥ t₀`. This says nothing about spacetime
+singularities or inextendibility of the metric. -/
 theorem flrw_no_global_future_extension {a : ℝ → ℝ} (ha : ContDiff ℝ 2 a) {t₀ : ℝ}
     (ha_pos : ∀ t : ℝ, t₀ ≤ t → 0 < a t)
     (ha'_neg : deriv a t₀ < 0)
@@ -557,10 +586,10 @@ theorem flrw_no_global_future_extension {a : ℝ → ℝ} (ha : ContDiff ℝ 2 a
     rw [neg_div]
     exact neg_nonneg.mpr (div_nonpos_of_nonneg_of_nonpos (ha_pos t₀ le_rfl).le ha'_neg.le)
   have hlt : T < -a t₀ / deriv a t₀ :=
-    flrw_hawking_caustic_bound ha hT
+    flrw_caustic_bound ha hT
       (fun t ht => ha_pos t ht.1) ha'_neg (fun t ht => ha''_nonpos t ht.1)
   exact lt_irrefl T hlt
 
-end FLRWHawkingWitness
+end FLRWCausticWitness
 
 end PseudoRiemannian

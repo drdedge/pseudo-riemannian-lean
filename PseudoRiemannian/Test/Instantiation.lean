@@ -1010,13 +1010,13 @@ example {T : ℝ} (hT : 0 ≤ T) (hT3 : T < 3) :
 
 end V030Additions
 
-/-! ### v0.4.0 Additions: Schwarzschild Interior Trapped Surface & Shifted ADM Constraints -/
+/-! ### v0.4.0 Additions: Schwarzschild Interior Trapped Null Pair & Shifted ADM Constraints -/
 
 section V040Additions
 
 /-- v0.4.0 instantiation: concrete point `(0, 1, π/2, 0)` inside the Schwarzschild interior
-`0 < r < 2M` for `M = 1` lies on a closed trapped surface with both radial null expansions equal
-to `-2`. -/
+`0 < r < 2M` for `M = 1` lies in the open interior region carrying the trapped null pair (not a
+closed trapped surface), with both radial null expansions equal to `-2`. -/
 example :
     let x : Fin 4 → ℝ := ![0, 1, Real.pi / 2, 0]
     x ∈ schwarzschildInterior 1 ∧
@@ -1037,11 +1037,11 @@ example :
   · rw [schwarzschildNullPlus_expansion 1 hxdom]; show -2 / (1 : ℝ) = -2; norm_num
   · rw [schwarzschildNullMinus_expansion 1 hxdom]; show -2 / (1 : ℝ) = -2; norm_num
 
-/-- v0.4.0 instantiation: `schwarzschild_interior_trapped_surface` is inhabited for `M = 1`. -/
+/-- v0.4.0 instantiation: `schwarzschild_interior_trapped_null_pair` is inhabited for `M = 1`. -/
 example :
     (schwarzschild 1).IsTrappedNullPair (schwarzschildInterior 1)
       (schwarzschildNullPlus 1) (schwarzschildNullMinus 1) :=
-  (schwarzschild_interior_trapped_surface 1).1
+  (schwarzschild_interior_trapped_null_pair 1).1
 
 /-- Kerr rotation specification witness: from the Carter coframe, `g_{tφ} = -2 M a r sin²θ / Σ`
 evaluates to `-48 / 257` at `M = 1, a = 1/2, r = 4, θ = π/3`. -/
