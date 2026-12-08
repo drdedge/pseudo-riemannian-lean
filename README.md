@@ -14,11 +14,11 @@
 ## Highlights
 
 - **Arbitrary dimension & signature ($n \in \mathbb{N}$, Riemannian or Lorentzian):** Exact differentiability hypotheses ($C^1, C^2, C^3, C^\infty$) on every identity, including 1st/2nd Bianchi, Ricci symmetry, contracted Bianchi ($\nabla^\mu G_{\mu\nu} = 0$), trace-free Weyl tensor ($n \ge 3$), double-dual Riemann tensor ($\nabla_\mu P^{\mu\nu\alpha\beta} = 0$), and $C^3$ diffeomorphism invariance.
-- **11 verified exact GR spacetimes:** Minkowski, de Sitter & anti-de Sitter, FLRW (arbitrary curvature $k$, lapse $N(t)$, free-coupling & multi-fluid Friedmann equivalences), Bianchi I & Kasner vacuum, Bianchi IX ($\mathrm{SU}(2)$ via Cartan structure equations), Schwarzschild (unified exterior & interior chart, $K = 48M^2/r^6$), Schwarzschild–de Sitter (Kottler), Reissner–Nordström (full Maxwell electrovacuum $G_{\mu\nu} = 8\pi T^{\text{EM}}_{\mu\nu}$), Kantowski–Sachs (vacuum, dust, fluid, first integrals), and **4D Kerr** (Boyer–Lindquist via Carter orthonormal tetrad, vacuum & exact Kretschmann scalar).
+- **12 verified exact GR spacetimes:** Minkowski, de Sitter & anti-de Sitter, FLRW (arbitrary curvature $k$, lapse $N(t)$, free-coupling & multi-fluid Friedmann equivalences), Bianchi I & Kasner vacuum, Bianchi IX ($\mathrm{SU}(2)$ via Cartan structure equations), Schwarzschild (unified exterior & interior chart, $K = 48M^2/r^6$), Schwarzschild–de Sitter (Kottler), Reissner–Nordström (full Maxwell electrovacuum $G_{\mu\nu} = 8\pi T^{\text{EM}}_{\mu\nu}$), Kantowski–Sachs (vacuum, dust, fluid, first integrals), **4D Kerr** (Boyer–Lindquist via Carter orthonormal tetrad, vacuum & exact Kretschmann scalar), and **4D pp-wave (Brinkmann) & plus-polarized gravitational plane wave** (vacuum $\iff \Delta_\perp H = 0$, $R = K = \mathcal{G} = 0$, non-flat `planeWave_riemann_nonzero`).
 - **Orthonormal frames & Cartan equivalence:** Signature $(s, +, \dots, +)$ with $s^2 = 1$, spin connection 1-forms, Cartan's two structure equations, uniqueness, and the bridge theorem `curvForm_eq_riemann` equating Cartan curvature to coordinate Riemann.
-- **Hypersurfaces, geodesics & matter:** Gaussian normal, general lapse ($ds^2 = s N^2 dt^2 + h_{ij} dx^i dx^j$), and general level-set Gauss–Codazzi/constraints; general $C^2$ congruence Raychaudhuri equation (divergence & box forms); affine geodesics & Killing conserved quantities; perfect fluid & minimally coupled scalar stress tensors; NEC/WEC/SEC/DEC & Raychaudhuri focusing theorem; and bang-to-crunch ODE existence & endpoint limits.
+- **Hypersurfaces, geodesics & matter:** Gaussian normal, general lapse ($ds^2 = s N^2 dt^2 + h_{ij} dx^i dx^j$), and general level-set Gauss–Codazzi/constraints; general $C^2$ congruence Raychaudhuri equation (divergence & box forms); affine geodesics & Killing conserved quantities; perfect fluid & minimally coupled scalar stress tensors; NEC/WEC/SEC/DEC & timelike (SEC) and null (NEC) Raychaudhuri focusing theorems; and bang-to-crunch ODE existence & endpoint limits.
 - **Box integrals & first variations:** Jacobi's formula, Voss–Weyl identity, metric divergence theorem on coordinate boxes, Palatini first variation & Gibbons–Hawking–York / York ($1/3$ GHY) boundary splits, minisuperspace lapse derivatives, and **4D Chern–Gauss–Bonnet** with the Myers–Chern boundary term $8\sqrt{|h|}(\det K + s\,\hat{G}_{ab} K^{ab})$ ($8\sqrt{|h|}(\det K - \hat{G}_{ab} K^{ab})$ in Lorentzian signature) plus periodic side-flux cancellation.
-- **Audited end-to-end:** **0** `sorry`, **0** `admit`, **0** `native_decide`, **0** custom axioms, **0** `maxHeartbeats` overrides; **320 headline theorems** audited via `#print axioms` to `[propext, Classical.choice, Quot.sound]`; **non-vacuity instantiation tests**; and **69 independent SymPy cross-checks** running in CI.
+- **Audited end-to-end:** **0** `sorry`, **0** `admit`, **0** `native_decide`, **0** custom axioms, **0** `maxHeartbeats` overrides; **332 headline theorems** audited via `#print axioms` to `[propext, Classical.choice, Quot.sound]`; **non-vacuity instantiation tests**; and **77 independent SymPy assertions** (76 `check_eq` + $\mathrm{SU}(2)$ Maurer–Cartan) running in CI.
 
 ---
 
@@ -32,7 +32,7 @@ Add to your project's `lakefile.toml` (with `lean-toolchain` set to `leanprover/
 [[require]]
 name = "PseudoRiemannian"
 git = "https://github.com/drdedge/pseudo-riemannian-lean.git"
-rev = "main"
+rev = "v0.2.0"
 ```
 
 Then import and use:
@@ -56,8 +56,8 @@ git clone https://github.com/drdedge/pseudo-riemannian-lean.git
 cd pseudo-riemannian-lean
 lake exe cache get                        # download prebuilt Mathlib .oleans
 lake build                                # build all library modules
-lake build PseudoRiemannian.Test.Audit    # non-vacuity tests + 320-theorem #print axioms audit
-python3 scripts/verify_sympy.py           # independent SymPy cross-check (69 checks)
+lake build PseudoRiemannian.Test.Audit    # non-vacuity tests + 332-theorem #print axioms audit
+python3 scripts/verify_sympy.py           # independent SymPy cross-check (77 assertions)
 ```
 
 ---
@@ -104,21 +104,22 @@ python3 scripts/verify_sympy.py           # independent SymPy cross-check (69 ch
 | `StaticSpherical`, `Schwarzschild`, `SchwarzschildDeSitter`, `ReissnerNordstrom` | General 4D static spherically symmetric template ($ds^2 = -f(r)\,dt^2 + f(r)^{-1}\,dr^2 + r^2 d\Omega^2$), unified exterior/interior Schwarzschild, Schwarzschild–de Sitter ($G + \Lambda g = 0$, $K = \mathcal{G} = 48M^2/r^6 + \frac{8}{3}\Lambda^2$), Reissner–Nordström electrovacuum |
 | `KantowskiSachs`, `GaussBonnetSolutions`, `Geodesics` | Kantowski–Sachs curvature & vacuum/fluid/dust equivalences; closed-form 4D Gauss–Bonnet densities for all standard solutions; FLRW comoving & Schwarzschild radial/circular geodesics |
 | `KerrTetrad`, `Kerr` | 4D Kerr in Boyer–Lindquist coordinates via Carter orthonormal tetrad: `Ric = 0`, `R = 0`, `G = 0`, exact Kretschmann scalar |
+| `PPWave` | 4D pp-wave in Brinkmann coordinates ($ds^2 = H(u,x,y)\,du^2 + 2\,du\,dv + dx^2 + dy^2$) & plus-polarized gravitational plane wave: $R_{00} = -\frac{1}{2}\Delta_\perp H$, $R = K = \mathcal{G} = 0$, vacuum $\iff \Delta_\perp H = 0$, non-flat `planeWave_riemann_nonzero` ($R^1{}_{202} = -A(u) \ne 0$) |
 
 ### Hypersurfaces, Variations, Matter & Analysis (`Hypersurface/`, `Integral/`, `Matter/`, `Analysis/`)
 | Area | Modules & Main Theorems |
 |---|---|
 | Hypersurfaces & congruences | `GaussianNormal`, `GaussCodazzi`, `Constraints`, `Raychaudhuri`, `Lapse`/`LapseCurvature`/`LapseCosmology`, `CongruenceKinematics`, `GeneralRaychaudhuri` (divergence & box forms), `LevelSet`, `ChartTransport` |
 | Integrals & variations | `VolumeDivergence` (Jacobi, Voss–Weyl, box divergence), `EinsteinHilbert`, `ParamCalculus`, `PalatiniVariation`, `FirstVariation` (GHY, York $1/3$ split, $g\cdot$GHY), `Minisuperspace`, `ChernGaussBonnet/` (10 submodules + `MyersCosmology` & periodic side-flux) |
-| Matter & energy conditions | `StressEnergy`, `CosmologyMatter`, `KantowskiSachsMatter`, `DoubleDualRiemann`, `ScalarTensorFLRW`, `EnergyConditions` (NEC/WEC/SEC/DEC, reverse Cauchy–Schwarz, Raychaudhuri focusing) |
+| Matter & energy conditions | `StressEnergy`, `CosmologyMatter`, `KantowskiSachsMatter`, `DoubleDualRiemann`, `ScalarTensorFLRW`, `EnergyConditions` (NEC/WEC/SEC/DEC, reverse Cauchy–Schwarz, timelike SEC focusing, and `NullFocusing` optical Raychaudhuri / NEC null focusing) |
 | Whole histories (ODE) | `Analysis.BangToCrunch` ($C^2$ bang-to-crunch existence & change-of-variables), `Analysis.EndpointLimits` (dust/radiation & kinetic-scalar limits of $a^2\dot{a}$) |
 
 ### Testing & Auditing
 | Module | Purpose |
 |---|---|
 | `Test.Instantiation` | Non-vacuity tests with explicit domains, coframes, lapse families, geodesics, energy conditions, and solutions |
-| `Test.Audit` | Integration tests + `#print axioms` verification for all 320 headline theorems |
-| `scripts/verify_sympy.py` | Independent SymPy cross-check of 69 closed-form curvature, variational, and CGB identities |
+| `Test.Audit` | Integration tests + `#print axioms` verification for all 332 headline theorems |
+| `scripts/verify_sympy.py` | Independent SymPy cross-check of 77 symbolic assertions (76 `check_eq` identities + $\mathrm{SU}(2)$ Maurer–Cartan check) |
 
 ---
 
@@ -133,7 +134,7 @@ python3 scripts/verify_sympy.py           # independent SymPy cross-check (69 ch
 2. **Friedmann equations (`Physlib/Cosmology/FLRW/`):**
    In PhysLib's core tier, `FirstOrderFriedmann` and `SecondOrderFriedmann` are stated as algebraic/ODE predicates on functions of `Time`, without an underlying metric, connection, or Einstein tensor, alongside Hubble/density parameters, continuity, `CosmicFluid` energy conditions, and named analytic solutions.
 
-Because the core of `PseudoRiemannian` targets arbitrary dimension $n$, maintains Mathlib as its sole dependency, and covers the full geometric stack (frames, hypersurfaces, variations, matter, 11 exact spacetimes, and 4D Chern–Gauss–Bonnet), the two libraries are complementary. An optional standalone Lake bridge package under [`bridge-physlib/`](bridge-physlib/) pins PhysLib at `d0fd6654` without adding PhysLib to the core library's dependencies, proving:
+Because the core of `PseudoRiemannian` targets arbitrary dimension $n$, maintains Mathlib as its sole dependency, and covers the full geometric stack (frames, hypersurfaces, variations, matter, 12 exact spacetimes, and 4D Chern–Gauss–Bonnet), the two libraries are complementary. An optional standalone Lake bridge package under [`bridge-physlib/`](bridge-physlib/) (verified in CI via [`.github/workflows/bridge-physlib.yml`](.github/workflows/bridge-physlib.yml)) pins PhysLib at `d0fd6654` without adding PhysLib to the core library's dependencies, proving:
 - term-by-term agreement of Christoffel, Riemann, lowered Riemann, Ricci, and Ricci scalar between `PhyslibAlpha`'s `CoordinateMetric d` and `PseudoRiemannian.MetricField (d + 1)`; and
 - equivalence between `PseudoRiemannian.flrw_friedmann_kappa_iff` and `Physlib`'s `FirstOrderFriedmann` / `SecondOrderFriedmann` predicates.
 
@@ -141,14 +142,14 @@ Because the core of `PseudoRiemannian` targets arbitrary dimension $n$, maintain
 
 ## Citation
 
-If you use `PseudoRiemannian` in research or formalization work, please cite:
+If you use `PseudoRiemannian` in research or formalization work, please cite (machine-readable metadata in [`CITATION.cff`](CITATION.cff)):
 
 ```bibtex
 @software{pseudoriemannian_lean_2026,
   title   = {PseudoRiemannian: A Sorry-Free Lean 4 Library for Chart-Level Pseudo-Riemannian Geometry and General Relativity},
   year    = {2026},
   url     = {https://github.com/drdedge/pseudo-riemannian-lean},
-  version = {0.1.0}
+  version = {0.2.0}
 }
 ```
 

@@ -874,4 +874,57 @@ example (H : ℝ) (x : Fin 4 → ℝ) :
 
 end Issue17FurtherTargets
 
+section V020Additions
+
+/-- v0.2.0 instantiation: plus-polarized gravitational plane wave `H(u,x,y) = x^2 - y^2` is
+vacuum (`G = 0`), has vanishing Kretschmann and Gauss–Bonnet invariants (`K = 0`, `𝒢 = 0`),
+and is genuinely curved (`R¹₂₀₂ = -1 ≠ 0`). -/
+example (p : Fin 4 → ℝ) :
+    (∀ μ ν, (planeWave (fun _ => 1)).einstein μ ν p = 0) ∧
+    (planeWave (fun _ => 1)).kretschmann p = 0 ∧
+    (planeWave (fun _ => 1)).gaussBonnetDensity p = 0 ∧
+    (planeWave (fun _ => 1)).riemann 1 2 0 2 p ≠ 0 :=
+  ⟨fun μ ν => planeWave_einstein_zero contDiff_const μ ν p,
+   planeWave_kretschmann_zero contDiff_const p,
+   planeWave_gaussBonnetDensity_zero contDiff_const p,
+   planeWave_riemann_nonzero contDiff_const one_ne_zero⟩
+
+/-- v0.2.0 instantiation: `null_raychaudhuri_focusing_of_nec_4d` applies to a constant null
+geodesic congruence `k = ![1, 1, 0, 0]` on 4D Minkowski spacetime (via `deSitterCoframe 0`). -/
+example (x : Fin 4 → ℝ) :
+    ∑ μ : Fin 4, (![1, 1, 0, 0] : Fin 4 → ℝ) μ *
+        partialDeriv μ ((deSitter 0).nullExpansion (fun _ => ![1, 1, 0, 0])) x ≤
+      -((deSitter 0).nullExpansion (fun _ => ![1, 1, 0, 0]) x) ^ 2 / 2 := by
+  have hsmooth : (deSitter 0).IsSmooth 2 := deSitter_isSmooth 0 2
+  have hk_smooth : ∀ μ, ContDiffOn ℝ 2 (fun _ : Fin 4 → ℝ => (![1, 1, 0, 0] : Fin 4 → ℝ) μ)
+      (deSitter 0).domain := fun _ => contDiffOn_const
+  have hk_null : ∀ y ∈ (deSitter 0).domain, (deSitter 0).IsNull y (![1, 1, 0, 0]) := by
+    intro y _
+    simp [MetricField.IsNull, MetricField.inner, deSitter, deSitterDiag,
+      DiagonalMetric.toMetricField, Fin.sum_univ_four]
+  have hchr : ∀ y : Fin 4 → ℝ, ∀ ρ μ ν : Fin 4, (deSitter 0).christoffel ρ μ ν y = 0 := by
+    intro y ρ μ ν
+    have hpd : ∀ σ α β, partialDeriv σ (fun z => (deSitter 0).val z α β) y = 0 := by
+      intro σ α β
+      have hfun : (fun z : Fin 4 → ℝ => (deSitter 0).val z α β) =
+          fun _ => (if α = β then (if α = 0 then (-1 : ℝ) else 1) else 0) := by
+        funext z
+        simp [deSitter, deSitterDiag, DiagonalMetric.toMetricField, Matrix.diagonal_apply]
+      rw [hfun]
+      exact partialDeriv_const _ _ _
+    simp [MetricField.christoffel, MetricField.christoffelLower, hpd]
+  have hcov : ∀ y : Fin 4 → ℝ, ∀ α β : Fin 4,
+      (deSitter 0).covDerivVector (fun _ => ![1, 1, 0, 0]) α β y = 0 := by
+    intro y α β
+    simp [MetricField.covDerivVector, partialDeriv_const, hchr]
+  refine (deSitter 0).null_raychaudhuri_focusing_of_nec_4d (deSitterCoframe 0)
+    (T := fun _ _ _ => 0) (Λ := 0) (κ := 1) (Set.mem_univ x) hsmooth hk_smooth hk_null
+    (by intro h0; have := congrFun h0 0; norm_num at this)
+    (by intro y _ μ; simp [hcov])
+    (by intro α β; simp [hcov])
+    (by intro μ ν; have he := deSitter_einstein 0 μ ν x; norm_num at he; linarith)
+    (by intro v _; simp [MetricField.contract02])
+
+end V020Additions
+
 end PseudoRiemannian.Test

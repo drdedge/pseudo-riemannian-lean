@@ -78,7 +78,55 @@ def compute_curvature(coords, g):
         )
         RicSq = sp.simplify(sum(g_inv[i, i] ** 2 * Ric[i, i] ** 2 for i in range(n)))
     else:
-        raise NotImplementedError("Non-diagonal Kretschmann not needed here")
+        # Fully lowered R_{a b c d} = sum_rho g_{a rho} R^rho_{b c d}
+        R_down = [
+            [
+                [
+                    [
+                        sp.simplify(sum(g[a, rho] * Riem[rho][b][c][d] for rho in range(n) if g[a, rho] != 0 and Riem[rho][b][c][d] != 0))
+                        for d in range(n)
+                    ]
+                    for c in range(n)
+                ]
+                for b in range(n)
+            ]
+            for a in range(n)
+        ]
+        # Fully raised R^{a b c d} = sum_{sig,mu,nu} g^{b sig} g^{c mu} g^{d nu} R^a_{sig mu nu}
+        R_up = [
+            [
+                [
+                    [
+                        sp.simplify(
+                            sum(
+                                g_inv[b, sig] * g_inv[c, mu] * g_inv[d, nu] * Riem[a][sig][mu][nu]
+                                for sig in range(n)
+                                if g_inv[b, sig] != 0
+                                for mu in range(n)
+                                if g_inv[c, mu] != 0
+                                for nu in range(n)
+                                if g_inv[d, nu] != 0 and Riem[a][sig][mu][nu] != 0
+                            )
+                        )
+                        for d in range(n)
+                    ]
+                    for c in range(n)
+                ]
+                for b in range(n)
+            ]
+            for a in range(n)
+        ]
+        K = sp.simplify(
+            sum(
+                R_down[a][b][c][d] * R_up[a][b][c][d]
+                for a in range(n)
+                for b in range(n)
+                for c in range(n)
+                for d in range(n)
+                if R_down[a][b][c][d] != 0 and R_up[a][b][c][d] != 0
+            )
+        )
+        RicSq = sp.simplify((g_inv * Ric * g_inv * Ric).trace())
 
     GB = sp.simplify(K - 4 * RicSq + R_scalar ** 2)
     return Gamma, Riem, Ric, R_scalar, G, K, GB
@@ -337,6 +385,35 @@ def main():
         48 * (I_kerr ** 2 - J_kerr ** 2),
         48 * M ** 2 * (r ** 6 - 15 * r ** 4 * ak ** 2 * sp.cos(th) ** 2 + 15 * r ** 2 * ak ** 4 * sp.cos(th) ** 4 - ak ** 6 * sp.cos(th) ** 6) / Sig ** 6,
     )
+
+    print("16. pp-Wave (4D Brinkmann coordinates):")
+    u, v = sp.symbols("u v", real=True)
+    H_pp = sp.Function("H_pp")(u, x, y)
+    g_pp = sp.Matrix([
+        [H_pp, 1, 0, 0],
+        [1, 0, 0, 0],
+        [0, 0, 1, 0],
+        [0, 0, 0, 1],
+    ])
+    _, Riem_pp, Ric_pp, R_pp, _, K_pp, GB_pp = compute_curvature([u, v, x, y], g_pp)
+    Ric_pp_expected = sp.zeros(4, 4)
+    Ric_pp_expected[0, 0] = -sp.Rational(1, 2) * (sp.diff(H_pp, x, 2) + sp.diff(H_pp, y, 2))
+    check_eq("pp-wave Ric_00 = -1/2 (H_xx + H_yy)", Ric_pp[0, 0], Ric_pp_expected[0, 0])
+    check_eq("pp-wave all other Ric_{mu nu} = 0", Ric_pp, Ric_pp_expected)
+    check_eq("pp-wave R = 0", R_pp, 0)
+    check_eq("pp-wave K = 0", K_pp, 0)
+    check_eq("pp-wave GB = 0", GB_pp, 0)
+    # Plus-polarized plane wave: H(u, x, y) = A_pp(u) * (x^2 - y^2)
+    A_pp = sp.Function("A_pp")(u)
+    g_pw = sp.Matrix([
+        [A_pp * (x ** 2 - y ** 2), 1, 0, 0],
+        [1, 0, 0, 0],
+        [0, 0, 1, 0],
+        [0, 0, 0, 1],
+    ])
+    _, Riem_pw, Ric_pw, _, _, _, _ = compute_curvature([u, v, x, y], g_pw)
+    check_eq("plus-polarized plane wave Ric = 0", Ric_pw, sp.zeros(4, 4))
+    check_eq("plus-polarized plane wave R^1_{202} = -A(u)", Riem_pw[1][2][0][2], -A_pp)
 
     print("\nALL SYMPY CROSS-CHECKS PASSED!")
 

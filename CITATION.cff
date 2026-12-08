@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "PseudoRiemannian: A Sorry-Free Lean 4 Library for Chart-Level Pseudo-Riemannian Geometry and General Relativity"
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+version: "0.2.0"
+license: Apache-2.0
+repository-code: "https://github.com/drdedge/pseudo-riemannian-lean"
+authors:
+  # TODO: replace with author's full name / affiliation / ORCID
+  - alias: drdedge
+keywords:
+  - lean4
+  - mathlib
+  - differential-geometry
+  - pseudo-riemannian-geometry
+  - general-relativity
+  - formal-verification

@@ -431,3 +431,17 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.flrw_einstein_00'
 #print axioms PseudoRiemannian.flrw_einstein_spatial'
 #print axioms PseudoRiemannian.flrw_kretschmann'
+
+-- v0.2.0 Axiom Audit (Null Raychaudhuri Focusing under NEC & 4D pp-Wave / Plane Wave)
+#print axioms PseudoRiemannian.MetricField.null_raychaudhuri_trace
+#print axioms PseudoRiemannian.MetricField.null_optical_cauchy_schwarz
+#print axioms PseudoRiemannian.MetricField.ricci_null_nonneg_of_nec
+#print axioms PseudoRiemannian.MetricField.null_raychaudhuri_focusing_of_nec
+#print axioms PseudoRiemannian.MetricField.null_raychaudhuri_focusing_of_nec_4d
+#print axioms PseudoRiemannian.ppWave_ricci
+#print axioms PseudoRiemannian.ppWave_scalarCurvature_zero
+#print axioms PseudoRiemannian.ppWave_vacuum_iff
+#print axioms PseudoRiemannian.ppWave_kretschmann_zero
+#print axioms PseudoRiemannian.ppWave_gaussBonnetDensity_zero
+#print axioms PseudoRiemannian.planeWave_einstein_zero
+#print axioms PseudoRiemannian.planeWave_riemann_nonzero
