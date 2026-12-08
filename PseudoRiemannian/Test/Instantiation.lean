@@ -927,4 +927,87 @@ example (x : Fin 4 → ℝ) :
 
 end V020Additions
 
+section V030Additions
+
+/-- v0.3.0 instantiation: concrete 4D Lorentzian ADM metric with non-zero shift
+`N = 2`, `shift = ![1, 0, 0]`, `h = I₃` has shift-independent volume density `√|det g| = 2`. -/
+noncomputable def shiftedMinkowskiADM : ADMMetric 3 (-1) where
+  hs := by norm_num
+  domain := Set.univ
+  isOpen_domain := isOpen_univ
+  N := fun _ => 2
+  N_pos := fun _ _ => by norm_num
+  shift := fun _ => ![1, 0, 0]
+  h := fun _ => 1
+  h_symm := fun _ _ => Matrix.isSymm_one
+  h_det_ne_zero := fun _ _ => by simp
+
+example (x : Fin 4 → ℝ) : shiftedMinkowskiADM.toMetricField.volDensity x = 2 := by
+  rw [shiftedMinkowskiADM.adm_volDensity (Set.mem_univ x)]
+  simp [shiftedMinkowskiADM]
+
+/-- v0.3.0 instantiation: concrete `ChartTransition` between `deSitter H` and its pullback under
+`Φ x = 2 • x` preserves both `kretschmann` and `gaussBonnetDensity` (`= 24 H⁴`). -/
+example (H : ℝ) (x : Fin 4 → ℝ) :
+    have hJ : ∀ y ∈ (Set.univ : Set (Fin 4 → ℝ)),
+        (jacobian (fun z : Fin 4 → ℝ => (2 : ℝ) • z) y).det ≠ 0 := by
+      intro y _
+      have hmat : jacobian (fun z : Fin 4 → ℝ => (2 : ℝ) • z) y =
+          Matrix.diagonal (fun _ : Fin 4 => (2 : ℝ)) := by
+        ext α μ
+        unfold jacobian
+        have hd : HasDerivAt (fun s : ℝ => (2 : ℝ) * s) 2 (y α) := by
+          simpa using (hasDerivAt_id (y α)).const_mul (2 : ℝ)
+        rw [Matrix.diagonal_apply]
+        simpa [Pi.smul_apply, smul_eq_mul] using
+          partialDeriv_comp_coord (φ := fun s : ℝ => (2 : ℝ) * s) μ α hd.differentiableAt
+      rw [hmat, Matrix.det_diagonal, Fin.prod_univ_four]
+      norm_num
+    let g₁ := (deSitter H).pullback (fun z : Fin 4 → ℝ => (2 : ℝ) • z) Set.univ isOpen_univ
+      (fun _ _ => Set.mem_univ _) hJ
+    g₁.kretschmann x = 24 * H ^ 4 ∧ g₁.gaussBonnetDensity x = 24 * H ^ 4 := by
+  intro hJ g₁
+  let τ : ChartTransition g₁ (deSitter H) :=
+    { toFun := fun z => (2 : ℝ) • z
+      overlap := Set.univ
+      isOpen_overlap := isOpen_univ
+      subset_domain := fun _ _ => Set.mem_univ _
+      mapsTo := fun _ _ => Set.mem_univ _
+      smooth := (contDiff_id.const_smul (2 : ℝ)).contDiffOn
+      det_ne_zero := hJ
+      isometry := fun _ _ => rfl }
+  exact ⟨by rw [τ.kretschmann_eq (Set.mem_univ x) (deSitter_isSmooth H 2), deSitter_kretschmann],
+         by rw [τ.gaussBonnetDensity_eq (Set.mem_univ x) (deSitter_isSmooth H 2),
+                deSitter_gaussBonnetDensity_eq]⟩
+
+/-- v0.3.0 instantiation: `riccati_no_extension_past_caustic` gives the sharp bound `T < 3`
+for `θ(t) = -1 / (1 - t / 3)` on `[0, T]` (`d = 3, θ₀ = -1`). -/
+example {T : ℝ} (hT : 0 ≤ T) (hT3 : T < 3) :
+    T < -(3 : ℝ) / (-1 : ℝ) := by
+  let θ : ℝ → ℝ := fun t => -1 / (1 - t / 3)
+  have hdiff : ∀ t ∈ Set.Icc 0 T, DifferentiableAt ℝ θ t := by
+    intro t ht
+    have hne : 1 - t / 3 ≠ 0 := by linarith [ht.2]
+    exact (differentiableAt_const (-1 : ℝ)).div
+      ((differentiableAt_const (1 : ℝ)).sub (differentiableAt_id.div_const 3)) hne
+  have hle : ∀ t ∈ Set.Icc 0 T, deriv θ t ≤ -(θ t) ^ 2 / 3 := by
+    intro t ht
+    have hne : 1 - t / 3 ≠ 0 := by linarith [ht.2]
+    have hd : HasDerivAt θ (-1 / (3 * (1 - t / 3) ^ 2)) t := by
+      have h1 : HasDerivAt (fun s : ℝ => 1 - s / 3) (0 - 1 / 3) t :=
+        (hasDerivAt_const t (1 : ℝ)).sub ((hasDerivAt_id t).div_const 3)
+      have h2 := (hasDerivAt_const t (-1 : ℝ)).div h1 hne
+      convert h2 using 1
+      field_simp [hne]; ring
+    rw [hd.deriv]
+    simp only [θ]
+    field_simp [hne]
+    linarith
+  have h0 : θ 0 = -1 := by simp [θ]
+  have hres := riccati_no_extension_past_caustic (d := 3) (T := T) (θ := θ)
+    (by norm_num) hT hdiff (by rw [h0]; norm_num) hle
+  rwa [h0] at hres
+
+end V030Additions
+
 end PseudoRiemannian.Test
