@@ -461,3 +461,29 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.ChartTransition.gaussBonnetDensity_eq
 #print axioms PseudoRiemannian.ChartTransition.einstein_field_eq_iff
 #print axioms PseudoRiemannian.MetricAtlas.gaussBonnetDensity_wellDefined
+
+-- v0.4.0 Axiom Audit (Atlas Integration, Full ADM Dynamics & Variations, Trapped Surfaces & Singularity Theorems)
+#print axioms PseudoRiemannian.ChartTransition.volDensity_eq
+#print axioms PseudoRiemannian.ChartTransition.integral_volDensity_eq
+#print axioms PseudoRiemannian.ChartTransition.integral_einsteinHilbert_eq
+#print axioms PseudoRiemannian.ChartTransition.integral_gaussBonnet_eq
+#print axioms PseudoRiemannian.atlasIntegral_eq_of_partitionOfUnity
+#print axioms PseudoRiemannian.atlasIntegral_einsteinHilbert_eq_of_partitionOfUnity
+#print axioms PseudoRiemannian.atlasIntegral_gaussBonnet_eq_of_partitionOfUnity
+#print axioms PseudoRiemannian.atlasIntegral_divVector_eq_zero
+#print axioms PseudoRiemannian.MetricFamily.firstVariation_ehBox_of_vanish_boundary
+#print axioms PseudoRiemannian.ADMMetric.adm_christoffel_0_ij
+#print axioms PseudoRiemannian.ADMMetric.gauss_equation
+#print axioms PseudoRiemannian.ADMMetric.codazzi_equation
+#print axioms PseudoRiemannian.ADMMetric.hamiltonian_constraint
+#print axioms PseudoRiemannian.ADMMetric.momentum_constraint
+#print axioms PseudoRiemannian.ADMFamily.adm_palatiniFace_eq
+#print axioms PseudoRiemannian.ADMFamily.eh_add_ghy_faceVariation
+#print axioms PseudoRiemannian.ADMFamily.york_split_4d
+#print axioms PseudoRiemannian.ADMFamily.eh_add_yorkGHY_faceVariation_4d
+#print axioms PseudoRiemannian.OrthonormalCoframe.futureCausal_add_isCausal
+#print axioms PseudoRiemannian.MetricField.hawking_timelike_incompleteness_of_sec_4d
+#print axioms PseudoRiemannian.MetricField.penrose_trapped_surface_null_incompleteness_4d
+#print axioms PseudoRiemannian.schwarzschild_interior_trapped_surface
+#print axioms PseudoRiemannian.schwarzschildNull_integral_curve_bound
+#print axioms PseudoRiemannian.flrw_hawking_caustic_bound_of_sec
