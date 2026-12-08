@@ -6,9 +6,12 @@ orthonormal coframe, the Cartan connection and curvature forms, then
 *coordinate route* (`Γ` from `g` and `∂g`, then `R_{μν}` by contraction) also be feasible under
 the project rule of default heartbeats?
 
-**Short answer.** We did not build a complete coordinate-route proof. We measured a lower bound:
-the pure algebra for three of the Ricci components, with no calculus bookkeeping. One of the three
-(`R_11`) already **does not finish within the default 200 000 heartbeats**. With the limit
+**Short answer.** We did not build a complete coordinate-route proof. We measured one piece of it:
+the pure algebra for three of the Ricci components, with no calculus bookkeeping. For one of the
+three (`R_11`), our `field_simp; ring` script **does not finish within the default 200 000
+heartbeats**. This shows that this particular script fails at default heartbeats; it is not a lower
+bound on every possible coordinate-route proof (a different normalisation or a split into lemmas
+might succeed). With the limit
 removed, the three algebraic identities take about 28 s of elaboration in total. By comparison,
 the complete frame-route development (connection, curvature, `R_{μν} = 0`, `G_{μν} = 0`,
 Kretschmann) takes about 17–40 s of elaboration across two modules, at default heartbeats. The
@@ -63,8 +66,9 @@ vanishes. Separately, we evaluated the reduced sums at a rational point where `s
 to `c`) and got 0. This is strong evidence that they vanish as rational functions, so `ring` is
 the right closing tactic, and Lean confirms it for all three.
 
-This is the step a coordinate-route proof cannot avoid. It is a **lower bound** on the cost of
-that route, because it omits:
+Some version of this algebra is unavoidable on the coordinate route, but the probe measures only
+one way of doing it (`field_simp; ring` on the unsimplified sum), so its cost is indicative rather
+than a proven lower bound for that route. It is also incomplete, because it omits:
 
 * the calculus layer: `partialDeriv` lemmas for every non-zero metric entry, the explicit inverse
   metric, and `Γ` and `∂Γ` as functions on the chart, each needing smoothness side conditions;
@@ -112,5 +116,7 @@ These are relevant to anyone attempting the coordinate route:
   order-of-magnitude.
 * The probe measures only the algebraic core. A real coordinate-route proof would be longer and
   slower.
-* No file from this experiment is part of the default build. `bench/` is not a Lake library
-  root, and the heartbeat override is passed on the command line only.
+* No file from this experiment is part of the default build or of CI. `bench/` is not a Lake
+  library root, `bench/KerrCoordinateProbe.lean` does not compile at default heartbeats (`R_11`),
+  and the heartbeat override is passed on the command line only. The library's
+  no-heartbeat-override rule applies to `PseudoRiemannian/`.
