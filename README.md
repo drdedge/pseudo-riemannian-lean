@@ -18,7 +18,7 @@
 - **Orthonormal frames & Cartan equivalence:** Signature $(s, +, \dots, +)$ with $s^2 = 1$, spin connection 1-forms, Cartan's two structure equations, uniqueness, and the bridge theorem `curvForm_eq_riemann` equating Cartan curvature to coordinate Riemann.
 - **Hypersurfaces, geodesics & matter:** Gaussian normal, general lapse ($ds^2 = s N^2 dt^2 + h_{ij} dx^i dx^j$), and general level-set Gauss–Codazzi/constraints; general $C^2$ congruence Raychaudhuri equation (divergence & box forms); affine geodesics & Killing conserved quantities; perfect fluid & minimally coupled scalar stress tensors; NEC/WEC/SEC/DEC & Raychaudhuri focusing theorem; and bang-to-crunch ODE existence & endpoint limits.
 - **Box integrals & first variations:** Jacobi's formula, Voss–Weyl identity, metric divergence theorem on coordinate boxes, Palatini first variation & Gibbons–Hawking–York / York ($1/3$ GHY) boundary splits, minisuperspace lapse derivatives, and **4D Chern–Gauss–Bonnet** with the Myers–Chern boundary term $8\sqrt{|h|}(\det K + s\,\hat{G}_{ab} K^{ab})$ ($8\sqrt{|h|}(\det K - \hat{G}_{ab} K^{ab})$ in Lorentzian signature) plus periodic side-flux cancellation.
-- **Audited end-to-end:** **0** `sorry`, **0** `admit`, **0** `native_decide`, **0** custom axioms, **0** `maxHeartbeats` overrides; **316 headline theorems** audited via `#print axioms` to `[propext, Classical.choice, Quot.sound]`; **non-vacuity instantiation tests**; and **69 independent SymPy cross-checks** running in CI.
+- **Audited end-to-end:** **0** `sorry`, **0** `admit`, **0** `native_decide`, **0** custom axioms, **0** `maxHeartbeats` overrides; **320 headline theorems** audited via `#print axioms` to `[propext, Classical.choice, Quot.sound]`; **non-vacuity instantiation tests**; and **69 independent SymPy cross-checks** running in CI.
 
 ---
 
@@ -56,7 +56,7 @@ git clone https://github.com/drdedge/pseudo-riemannian-lean.git
 cd pseudo-riemannian-lean
 lake exe cache get                        # download prebuilt Mathlib .oleans
 lake build                                # build all library modules
-lake build PseudoRiemannian.Test.Audit    # non-vacuity tests + 316-theorem #print axioms audit
+lake build PseudoRiemannian.Test.Audit    # non-vacuity tests + 320-theorem #print axioms audit
 python3 scripts/verify_sympy.py           # independent SymPy cross-check (69 checks)
 ```
 
@@ -101,8 +101,8 @@ python3 scripts/verify_sympy.py           # independent SymPy cross-check (69 ch
 | `Minkowski`, `DeSitter` | $(n+1)$-dim Minkowski; 4D dS & AdS ($\Lambda$-vacuum, $K = 24H^4, 24/L^4$) |
 | `FLRW`, `TimeFunctions` | 4D FLRW ($k \in \mathbb{R}$, $C^2$ $a(t)$), free-coupling `flrw_friedmann_kappa_iff`, 1D time-function bridges |
 | `BianchiKasner`, `BianchiIX` | 4D Bianchi I, Kasner vacuum ($K = -16p_1p_2p_3/t^4$), Bianchi IX ($\mathrm{SU}(2)$ coframe & closed FLRW limit) |
-| `Schwarzschild`, `SchwarzschildDeSitter`, `ReissnerNordstrom` | Unified exterior/interior Schwarzschild, Schwarzschild–de Sitter ($G + \Lambda g = 0$, $K = \mathcal{G} = 48M^2/r^6 + \frac{8}{3}\Lambda^2$), Reissner–Nordström electrovacuum |
-| `KantowskiSachs`, `GaussBonnetSolutions` | Kantowski–Sachs curvature & vacuum/fluid/dust equivalences; closed-form 4D Gauss–Bonnet densities for all standard solutions |
+| `StaticSpherical`, `Schwarzschild`, `SchwarzschildDeSitter`, `ReissnerNordstrom` | General 4D static spherically symmetric template ($ds^2 = -f(r)\,dt^2 + f(r)^{-1}\,dr^2 + r^2 d\Omega^2$), unified exterior/interior Schwarzschild, Schwarzschild–de Sitter ($G + \Lambda g = 0$, $K = \mathcal{G} = 48M^2/r^6 + \frac{8}{3}\Lambda^2$), Reissner–Nordström electrovacuum |
+| `KantowskiSachs`, `GaussBonnetSolutions`, `Geodesics` | Kantowski–Sachs curvature & vacuum/fluid/dust equivalences; closed-form 4D Gauss–Bonnet densities for all standard solutions; FLRW comoving & Schwarzschild radial/circular geodesics |
 | `KerrTetrad`, `Kerr` | 4D Kerr in Boyer–Lindquist coordinates via Carter orthonormal tetrad: `Ric = 0`, `R = 0`, `G = 0`, exact Kretschmann scalar |
 
 ### Hypersurfaces, Variations, Matter & Analysis (`Hypersurface/`, `Integral/`, `Matter/`, `Analysis/`)
@@ -117,7 +117,7 @@ python3 scripts/verify_sympy.py           # independent SymPy cross-check (69 ch
 | Module | Purpose |
 |---|---|
 | `Test.Instantiation` | Non-vacuity tests with explicit domains, coframes, lapse families, geodesics, energy conditions, and solutions |
-| `Test.Audit` | Integration tests + `#print axioms` verification for all 316 headline theorems |
+| `Test.Audit` | Integration tests + `#print axioms` verification for all 320 headline theorems |
 | `scripts/verify_sympy.py` | Independent SymPy cross-check of 69 closed-form curvature, variational, and CGB identities |
 
 ---
