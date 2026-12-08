@@ -42,17 +42,9 @@ open scoped ContDiff Matrix
 
 section Helpers
 
-private lemma diffAt_of_contDiff2' {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (t : ℝ) :
-    DifferentiableAt ℝ f t :=
-  (hf.differentiable (by norm_num)).differentiableAt
-
 private lemma contDiff1_deriv_of_contDiff2 {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
     ContDiff ℝ 1 (deriv f) :=
   (contDiff_succ_iff_deriv.mp hf).2.2
-
-private lemma diffAt_deriv_of_contDiff2' {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (t : ℝ) :
-    DifferentiableAt ℝ (deriv f) t :=
-  ((contDiff1_deriv_of_contDiff2 hf).differentiable one_ne_zero).differentiableAt
 
 private lemma cont_deriv_deriv_of_contDiff2 {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
     Continuous (deriv (deriv f)) :=
@@ -96,7 +88,7 @@ private lemma partialDeriv_0_fn_sq_mul_const {f : ℝ → ℝ} (hf : ContDiff �
     partialDeriv 0 (fun y : Fin 4 → ℝ => f (y 0) ^ 2 * c) x =
       2 * f (x 0) * deriv f (x 0) * c := by
   have hφ : HasDerivAt (fun s : ℝ => f s ^ 2 * c) (2 * f (x 0) * deriv f (x 0) * c) (x 0) := by
-    have h := (((diffAt_of_contDiff2' hf (x 0)).hasDerivAt).pow 2).mul_const c
+    have h := (((diffAt_of_contDiff2 hf (x 0)).hasDerivAt).pow 2).mul_const c
     convert h using 1
     ring
   rw [partialDeriv_comp_coord (φ := fun s => f s ^ 2 * c) 0 0 hφ.differentiableAt, hφ.deriv]
@@ -108,9 +100,9 @@ private lemma partialDeriv_0_fn_sq_mul_spatial {f : ℝ → ℝ} (hf : ContDiff 
     partialDeriv 0 (fun y : Fin 4 → ℝ => f (y 0) ^ 2 * c y) x =
       2 * f (x 0) * deriv f (x 0) * c x := by
   have hf_diff : DifferentiableAt ℝ (fun y : Fin 4 → ℝ => f (y 0) ^ 2) x :=
-    ((diffAt_of_contDiff2' hf (x 0)).comp x (differentiableAt_apply 0 x)).pow 2
+    ((diffAt_of_contDiff2 hf (x 0)).comp x (differentiableAt_apply 0 x)).pow 2
   have hφ : HasDerivAt (fun s : ℝ => f s ^ 2) (2 * f (x 0) * deriv f (x 0)) (x 0) := by
-    have h := ((diffAt_of_contDiff2' hf (x 0)).hasDerivAt).pow 2
+    have h := ((diffAt_of_contDiff2 hf (x 0)).hasDerivAt).pow 2
     convert h using 1
     ring
   rw [partialDeriv_mul 0 hf_diff hc_diff,
@@ -120,8 +112,8 @@ private lemma partialDeriv_0_fn_sq_mul_spatial {f : ℝ → ℝ} (hf : ContDiff 
 
 private lemma deriv_ks_vol {a b : ℝ → ℝ} (ha : ContDiff ℝ 2 a) (hb : ContDiff ℝ 2 b) (t : ℝ) :
     deriv (fun s => a s * b s ^ 2) t = deriv a t * b t ^ 2 + 2 * a t * b t * deriv b t := by
-  have hda := (diffAt_of_contDiff2' ha t).hasDerivAt
-  have hdb := (diffAt_of_contDiff2' hb t).hasDerivAt
+  have hda := (diffAt_of_contDiff2 ha t).hasDerivAt
+  have hdb := (diffAt_of_contDiff2 hb t).hasDerivAt
   have h : HasDerivAt (fun s => a s * b s ^ 2)
       (deriv a t * b t ^ 2 + 2 * a t * b t * deriv b t) t := by
     convert hda.mul (hdb.pow 2) using 1
@@ -434,13 +426,13 @@ theorem flrw_eh_plus_ghy_interval (g_wt : ℝ) {a N : ℝ → ℝ} {k : ℝ}
           a t ^ 2 * deriv a t * deriv N t) / N t ^ 2) t := by
     intro t ht
     have ha_sq : HasDerivAt (fun s => a s ^ 2) (2 * a t * deriv a t) t := by
-      convert ((diffAt_of_contDiff2' ha t).hasDerivAt).pow 2 using 1
+      convert ((diffAt_of_contDiff2 ha t).hasDerivAt).pow 2 using 1
       ring
     have hnum : HasDerivAt (fun s => a s ^ 2 * deriv a s)
         (2 * a t * deriv a t ^ 2 + a t ^ 2 * deriv (deriv a) t) t := by
-      convert ha_sq.mul ((diffAt_deriv_of_contDiff2' ha t).hasDerivAt) using 1
+      convert ha_sq.mul ((diffAt_deriv_of_contDiff2 ha t).hasDerivAt) using 1
       ring
-    exact hnum.div (diffAt_of_contDiff2' hN t).hasDerivAt (hN_ne t ht)
+    exact hnum.div (diffAt_of_contDiff2 hN t).hasDerivAt (hN_ne t ht)
   have hF'_eq : ∀ t ∈ Set.uIcc t₁ t₂,
       deriv F t =
         ((2 * a t * deriv a t ^ 2 + a t ^ 2 * deriv (deriv a) t) * N t -
@@ -624,11 +616,11 @@ theorem ks_eh_plus_ghy_interval (g_wt : ℝ) {a b N : ℝ → ℝ}
           (deriv a t * b t ^ 2 + 2 * a t * b t * deriv b t) * deriv N t) / N t ^ 2) t := by
     intro t ht
     rw [hF_eq]
-    have hda := (diffAt_of_contDiff2' ha t).hasDerivAt
-    have hda' := (diffAt_deriv_of_contDiff2' ha t).hasDerivAt
-    have hdb := (diffAt_of_contDiff2' hb t).hasDerivAt
-    have hdb' := (diffAt_deriv_of_contDiff2' hb t).hasDerivAt
-    have hdN := (diffAt_of_contDiff2' hN t).hasDerivAt
+    have hda := (diffAt_of_contDiff2 ha t).hasDerivAt
+    have hda' := (diffAt_deriv_of_contDiff2 ha t).hasDerivAt
+    have hdb := (diffAt_of_contDiff2 hb t).hasDerivAt
+    have hdb' := (diffAt_deriv_of_contDiff2 hb t).hasDerivAt
+    have hdN := (diffAt_of_contDiff2 hN t).hasDerivAt
     have hnum1 : HasDerivAt (fun s => deriv a s * b s ^ 2)
         (deriv (deriv a) t * b t ^ 2 + 2 * deriv a t * b t * deriv b t) t := by
       convert hda'.mul (hdb.pow 2) using 1
