@@ -63,7 +63,11 @@ def compute_curvature(coords, g):
     # Einstein tensor
     G = sp.simplify(Ric - sp.Rational(1, 2) * R_scalar * g)
 
-    # Kretschmann K (using diagonal shortcut when g is diagonal, else full)
+    # Ricci norm R_{mu nu} R^{mu nu}: always the full contraction. A diagonal metric can have
+    # off-diagonal Ricci components (e.g. g = exp(2(x+y)) I_4), so no diagonal shortcut here.
+    RicSq = sp.simplify((g_inv * Ric * g_inv * Ric).trace())
+
+    # Kretschmann K (diagonal shortcut is valid for K when g is diagonal, else full)
     is_diag = all(g[i, j] == 0 for i in range(n) for j in range(n) if i != j)
     if is_diag:
         K = sp.simplify(
@@ -74,14 +78,6 @@ def compute_curvature(coords, g):
                 for mu in range(n)
                 for nu in range(n)
                 if Riem[rho][sig][mu][nu] != 0
-            )
-        )
-        RicSq = sp.simplify(
-            sum(
-                g_inv[i, i] * g_inv[j, j] * Ric[i, j] ** 2
-                for i in range(n)
-                for j in range(n)
-                if Ric[i, j] != 0
             )
         )
     else:
@@ -133,9 +129,8 @@ def compute_curvature(coords, g):
                 if R_down[a][b][c][d] != 0 and R_up[a][b][c][d] != 0
             )
         )
-        RicSq = sp.simplify((g_inv * Ric * g_inv * Ric).trace())
 
-    GB = sp.simplify(K - 4 * RicSq + R_scalar ** 2)
+    GB =sp.simplify(K - 4 * RicSq + R_scalar ** 2)
     return Gamma, Riem, Ric, R_scalar, G, K, GB
 
 
@@ -422,21 +417,46 @@ def main():
     check_eq("plus-polarized plane wave Ric = 0", Ric_pw, sp.zeros(4, 4))
     check_eq("plus-polarized plane wave R^1_{202} = -A(u)", Riem_pw[1][2][0][2], -A_pp)
 
-    print("17. Diagonal metric with off-diagonal Ricci (regression test g = e^{2(x+y)} I_4):")
-    w_reg, x_reg, y_reg, z_reg = sp.symbols("w_reg x_reg y_reg z_reg", real=True)
-    cf = sp.exp(2 * (x_reg + y_reg))
-    g_reg = sp.diag(cf, cf, cf, cf)
-    _, _, Ric_reg, R_reg, _, K_reg, GB_reg = compute_curvature([w_reg, x_reg, y_reg, z_reg], g_reg)
-    RicSq_reg = sp.simplify(
-        sum(
-            g_reg.inv()[i, i] * g_reg.inv()[j, j] * Ric_reg[i, j] ** 2
-            for i in range(4)
-            for j in range(4)
-        )
-    )
-    origin_subs = {w_reg: 0, x_reg: 0, y_reg: 0, z_reg: 0}
-    check_eq("e^{2(x+y)} I_4 RicSq at origin = 48", RicSq_reg.subs(origin_subs), 48)
-    check_eq("e^{2(x+y)} I_4 GB at origin = 0", GB_reg.subs(origin_subs), 0)
+    print("17. Regression: diagonal metric with off-diagonal Ricci (Ricci-norm contraction):")
+    # g = exp(2(x+y)) I_4 is diagonal but has R_{xy} != 0. At the origin the correct values are
+    # Ric^2 = 48, K = 48, R = -12, hence GB = 48 - 4*48 + 144 = 0. A diagonal-only Ricci-norm
+    # shortcut would give Ric^2 = 40 and GB = 32.
+    g_conf = sp.exp(2 * (x + y)) * sp.eye(4)
+    _, _, Ric_c, R_c, _, K_c, GB_c = compute_curvature([t, x, y, z], g_conf)
+    at0 = {t: 0, x: 0, y: 0, z: 0}
+    ginv_c = g_conf.inv()
+    check_eq("conformal R_xy = 2 at origin", Ric_c[1, 2].subs(at0), 2)
+    check_eq("conformal Ric^2 = 48 at origin", sp.simplify((ginv_c * Ric_c * ginv_c * Ric_c).trace().subs(at0)), 48)
+    check_eq("conformal R = -12 at origin", sp.simplify(R_c.subs(at0)), -12)
+    check_eq("conformal K = 48 at origin", sp.simplify(K_c.subs(at0)), 48)
+    check_eq("conformal GB = 0 at origin", sp.simplify(GB_c.subs(at0)), 0)
+
+    print("18. Kerr specification: Carter coframe (as encoded in Solutions/KerrTetrad.lean) vs Boyer-Lindquist metric:")
+    # Independent specification check: rebuild g = e^T eta e from the coframe matrix transcribed
+    # from `kerrCoframeMatrix` and compare with the textbook Boyer-Lindquist components
+    # (MTW eq. 33.2). This detects sign/size errors in the rotation (frame dragging) that a
+    # Ricci-flatness proof alone cannot.
+    Del = r ** 2 - 2 * M * r + ak ** 2
+    sS, sD = sp.sqrt(Sig), sp.sqrt(Del)
+    e_carter = sp.Matrix([
+        [sD / sS, 0, 0, -ak * sp.sin(th) ** 2 * sD / sS],
+        [0, sS / sD, 0, 0],
+        [0, 0, sS, 0],
+        [-ak * sp.sin(th) / sS, 0, 0, (r ** 2 + ak ** 2) * sp.sin(th) / sS],
+    ])
+    g_from_frame = sp.simplify(e_carter.T * sp.diag(-1, 1, 1, 1) * e_carter)
+    g_BL = sp.zeros(4, 4)
+    g_BL[0, 0] = -(1 - 2 * M * r / Sig)
+    g_BL[0, 3] = g_BL[3, 0] = -2 * M * ak * r * sp.sin(th) ** 2 / Sig
+    g_BL[1, 1] = Sig / Del
+    g_BL[2, 2] = Sig
+    g_BL[3, 3] = (r ** 2 + ak ** 2 + 2 * M * ak ** 2 * r * sp.sin(th) ** 2 / Sig) * sp.sin(th) ** 2
+    check_eq("Kerr e^T eta e = Boyer-Lindquist metric", g_from_frame, g_BL)
+    kerr_pt = {M: 1, ak: sp.Rational(1, 2), r: 4, th: sp.pi / 3}
+    check_eq("Kerr g_{t phi}(M=1, a=1/2, r=4, theta=pi/3) = -48/257", sp.nsimplify(sp.simplify(g_from_frame[0, 3].subs(kerr_pt))), sp.Rational(-48, 257))
+    # Sign of the Weyl scalar: with Psi_2 = -M / (r - i a cos(theta))^3, the encoded
+    # (kerrCurvI, kerrCurvJ) satisfy I + i J = -Psi_2 = M / (r - i a cos(theta))^3.
+    check_eq("Kerr I + i J = M / (r - i a cos theta)^3", sp.simplify(sp.expand_complex(I_kerr + sp.I * J_kerr - M / (r - sp.I * ak * sp.cos(th)) ** 3)), 0)
 
     print("\nALL SYMPY CROSS-CHECKS PASSED!")
 

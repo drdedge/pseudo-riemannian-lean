@@ -7,18 +7,18 @@
 
 **Machine-checked general relativity and pseudo-Riemannian geometry in Lean 4 — zero `sorry`, arbitrary signature, ready to compute.**
 
-`PseudoRiemannian` is a self-contained, Apache-2.0 Lean 4 library for **pseudo-Riemannian and Lorentzian differential geometry in a coordinate chart**, built directly on Mathlib (`v4.36.0`). While upstream Mathlib focuses on positive-definite Riemannian manifolds, `PseudoRiemannian` gives physicists and mathematicians the chart-level engine where GR calculations actually happen: metric tensors of any signature, Christoffel symbols, curvature and Bianchi identities, verified exact spacetimes, Cartan orthonormal frames, Gaussian normal hypersurfaces & constraints, and box integral identities — including the **4D Chern–Gauss–Bonnet theorem with the Myers–Chern boundary term**.
+`PseudoRiemannian` is a self-contained, Apache-2.0 Lean 4 library for **pseudo-Riemannian and Lorentzian differential geometry in a coordinate chart**, built directly on Mathlib (`v4.36.0`). While upstream Mathlib focuses on positive-definite Riemannian manifolds, `PseudoRiemannian` gives physicists and mathematicians the chart-level engine where GR calculations actually happen: metric tensors of any signature, Christoffel symbols, curvature and Bianchi identities, verified exact spacetimes, Cartan orthonormal frames, Gaussian normal hypersurfaces & constraints, and box integral identities — including the **local 4D Chern–Gauss–Bonnet transgression identity with the Myers boundary term** (no Euler-characteristic statement is formalized). No theorem is stated on a manifold; see the paper's "What is not claimed" paragraph.
 
 ---
 
 ## Highlights
 
-- **Arbitrary dimension & signature ($n \in \mathbb{N}$, Riemannian or Lorentzian):** Exact differentiability hypotheses ($C^1, C^2, C^3, C^\infty$) on every identity, including 1st/2nd Bianchi, Ricci symmetry, contracted Bianchi ($\nabla^\mu G_{\mu\nu} = 0$), trace-free Weyl tensor ($n \ge 3$), double-dual Riemann tensor ($\nabla_\mu P^{\mu\nu\alpha\beta} = 0$), $C^3$ diffeomorphism invariance, multi-chart `MetricAtlas` overlap invariants (`Basic/Atlas.lean`), and partition-of-unity global atlas integration (`Integral/AtlasIntegral.lean`).
-- **12 verified exact GR spacetimes:** Minkowski, de Sitter & anti-de Sitter, FLRW (arbitrary curvature $k$, lapse $N(t)$, free-coupling & multi-fluid Friedmann equivalences), Bianchi I & Kasner vacuum, Bianchi IX ($\mathrm{SU}(2)$ via Cartan structure equations), Schwarzschild (unified exterior & interior chart, $K = 48M^2/r^6$, plus explicit interior $0 < r < 2M$ closed trapped surfaces), Schwarzschild–de Sitter (Kottler), Reissner–Nordström (full Maxwell electrovacuum $G_{\mu\nu} = 8\pi T^{\text{EM}}_{\mu\nu}$), Kantowski–Sachs (vacuum, dust, fluid, first integrals), **4D Kerr** (Boyer–Lindquist via Carter orthonormal tetrad, vacuum & exact Kretschmann scalar), and **4D pp-wave (Brinkmann) & plus-polarized gravitational plane wave** (vacuum $\iff \Delta_\perp H = 0$, $R = K = \mathcal{G} = 0$, non-flat `planeWave_riemann_nonzero`).
+- **Arbitrary dimension & signature ($n \in \mathbb{N}$, Riemannian or Lorentzian):** Exact differentiability hypotheses ($C^1, C^2, C^3, C^\infty$) on every identity, including 1st/2nd Bianchi, Ricci symmetry, contracted Bianchi ($\nabla^\mu G_{\mu\nu} = 0$), trace-free Weyl tensor ($n \ge 3$), double-dual Riemann tensor ($\nabla_\mu P^{\mu\nu\alpha\beta} = 0$), $C^3$ diffeomorphism invariance, multi-chart `MetricAtlas` overlap invariants (`Basic/Atlas.lean`), and partition-of-unity integrals over a finite family of charts with declared transitions (`Integral/AtlasIntegral.lean`; no covering condition, so not yet a manifold integral).
+- **12 spacetime models and metric families:** Minkowski, de Sitter & anti-de Sitter, FLRW (arbitrary curvature $k$, lapse $N(t)$, free-coupling & multi-fluid Friedmann equivalences), Bianchi I & Kasner vacuum, Bianchi IX ($\mathrm{SU}(2)$ via Cartan structure equations; curvature and Hamiltonian constraint only), Schwarzschild ($r \neq 2M$, $K = 48M^2/r^6$, plus interior $0 < r < 2M$ transverse radial null fields with $g(k_+, k_-) < 0$ and $\theta_\pm = -2/r < 0$), Schwarzschild–de Sitter (Kottler), Reissner–Nordström ($G_{\mu\nu} = 8\pi T^{\text{EM}}_{\mu\nu}$ for the prescribed field; Maxwell's equations not formalized), Kantowski–Sachs (vacuum, dust, fluid, first integrals), **4D Kerr** (Boyer–Lindquist via Carter orthonormal tetrad, kernel-checked Boyer–Lindquist components incl. $g_{t\phi} = -2Mar\sin^2\theta/\Sigma$, vacuum & exact Kretschmann scalar), and **4D pp-wave (Brinkmann) & plus-polarized gravitational plane wave** (vacuum $\iff \Delta_\perp H = 0$, $R = K = \mathcal{G} = 0$, non-flat `planeWave_riemann_nonzero`).
 - **Orthonormal frames & Cartan equivalence:** Signature $(s, +, \dots, +)$ with $s^2 = 1$, spin connection 1-forms, Cartan's two structure equations, uniqueness, and the bridge theorem `curvForm_eq_riemann` equating Cartan curvature to coordinate Riemann.
-- **Full ADM hypersurfaces, causal cones, trapped surfaces & singularity theorems:** Gaussian normal, general lapse, embedded level sets, and **full non-zero-shift ADM** (`ADMMetric`: exact block inverse, Schur-complement $\sqrt{|g|} = N\sqrt{|h|}$, $K_{ij} = \frac{1}{2N}(\partial_0 h_{ij} - \mathcal{L}_{\vec N} h_{ij})$, full Gauss, Codazzi, Hamiltonian, and momentum constraints in `ADMCurvature.lean`); general $C^2$ congruence Raychaudhuri equation; affine geodesics & Killing conserved quantities; perfect fluid & scalar stress tensors; NEC/WEC/SEC/DEC, timelike (SEC) & null (NEC) Raychaudhuri focusing, finite-parameter Riccati caustic blow-up, Lorentzian causal cones, **Hawking-type (SEC) & Penrose trapped-surface (NEC) congruence-incompleteness theorems** (with Schwarzschild-interior trapped-surface and contracting FLRW witnesses); and bang-to-crunch ODEs.
-- **Box/atlas integrals & full-shift first variations:** Jacobi's formula, Voss–Weyl identity, box divergence & partition-of-unity global atlas integrals (`AtlasIntegral.lean`), Palatini first variation, **full non-zero-shift ADM Palatini/GHY/4D York ($\frac{1}{3}$ GHY) face variations** (`ADMVariation.lean`), minisuperspace lapse derivatives, and **4D Chern–Gauss–Bonnet** with the Myers–Chern boundary term $8\sqrt{|h|}(\det K + s\,\hat{G}_{ab} K^{ab})$ plus periodic side-flux cancellation.
-- **Audited end-to-end:** **0** `sorry`, **0** `admit`, **0** `native_decide`, **0** custom axioms, **0** `maxHeartbeats` overrides; **372 core + 10 bridge headline theorems** audited via `#print axioms` strictly to `[propext, Classical.choice, Quot.sound]`; concrete non-vacuity & PhysLib output-agreement witnesses; and **79 independent SymPy assertions** running in CI.
+- **Full ADM hypersurfaces, causal cones, focusing & congruence breakdown:** Gaussian normal, general lapse, embedded level sets, and **full non-zero-shift ADM** (`ADMMetric`: exact block inverse, Schur-complement $\sqrt{|g|} = N\sqrt{|h|}$, $K_{ij} = \frac{1}{2N}(\partial_0 h_{ij} - \mathcal{L}_{\vec N} h_{ij})$, full Gauss, Codazzi, Hamiltonian, and momentum constraints in `ADMCurvature.lean`); general $C^2$ congruence Raychaudhuri equation; affine geodesics & Killing conserved quantities; perfect fluid & scalar stress tensors; NEC/WEC/SEC/DEC, timelike (SEC) & null (NEC) Raychaudhuri focusing, finite-parameter Riccati caustic blow-up, Lorentzian causal cones, **chart-level congruence-breakdown (focusing-to-caustic) theorems** under SEC with $\Lambda = 0$ and under NEC with any $\Lambda$ (named `hawking_*`/`penrose_*` in the source; these are the local half of the Hawking–Penrose argument, not the global singularity theorems, and `IsTrappedNullPair` does not yet encode an embedded 2-surface), with direct Schwarzschild-interior and contracting FLRW computations; and bang-to-crunch ODEs.
+- **Box/atlas integrals & full-shift first variations:** Jacobi's formula, Voss–Weyl identity, box divergence & partition-of-unity integrals over declared chart overlaps (`AtlasIntegral.lean`), Palatini first variation, **full non-zero-shift ADM Palatini/GHY/4D York ($\frac{1}{3}$ GHY) face variations** (`ADMVariation.lean`), minisuperspace lapse derivatives, and the **local 4D Chern–Gauss–Bonnet transgression identity on coordinate boxes** with the Myers boundary term $8\sqrt{|h|}(\det K + s\,\hat{G}_{ab} K^{ab})$ plus periodic side-flux cancellation.
+- **Audited end-to-end:** **0** `sorry`, **0** `admit`, **0** `native_decide`, **0** custom axioms, **0** `maxHeartbeats` overrides; **372 core + 10 bridge selected headline theorems** audited via `#print axioms` strictly to `[propext, Classical.choice, Quot.sound]`; concrete non-vacuity & PhysLib output-agreement witnesses; and **85 independent SymPy assertions** running in CI.
 
 ---
 
@@ -32,7 +32,7 @@ Add to your project's `lakefile.toml` (with `lean-toolchain` set to `leanprover/
 [[require]]
 name = "PseudoRiemannian"
 git = "https://github.com/drdedge/pseudo-riemannian-lean.git"
-rev = "v0.4.1"
+rev = "v0.4.2"
 ```
 
 Then import and use:
@@ -57,7 +57,7 @@ cd pseudo-riemannian-lean
 lake exe cache get                        # download prebuilt Mathlib .oleans
 lake build                                # build all library modules
 lake build PseudoRiemannian.Test.Audit    # non-vacuity tests + 372-theorem #print axioms audit
-python3 scripts/verify_sympy.py           # independent SymPy cross-check (79 assertions)
+python3 scripts/verify_sympy.py           # independent SymPy cross-check (85 assertions)
 ```
 
 ---
@@ -120,7 +120,7 @@ python3 scripts/verify_sympy.py           # independent SymPy cross-check (79 as
 | `Test.Instantiation` | Non-vacuity tests with explicit domains, coframes, ADM metrics, chart transitions, Schwarzschild-interior trapped surfaces, geodesics, focusing/caustics, and solutions |
 | `Test.Audit` | Integration tests + `#print axioms` verification for all 372 core headline theorems |
 | `bridge-physlib/BridgePhyslib/Audit.lean` | Concrete output-agreement witnesses (4D Minkowski, curved 4D de Sitter, de Sitter FLRW) + `#print axioms` audit of 10 bridge theorems |
-| `scripts/verify_sympy.py` | Independent SymPy cross-check of 79 symbolic assertions (78 `check_eq` identities + $\mathrm{SU}(2)$ Maurer–Cartan check, including off-diagonal Ricci regression on $g = e^{2(x+y)}I_4$) |
+| `scripts/verify_sympy.py` | Independent SymPy cross-check of 85 symbolic assertions (84 `check_eq` identities, including a diagonal-metric Ricci-norm regression and a Kerr Carter-coframe vs Boyer–Lindquist specification check, + $\mathrm{SU}(2)$ Maurer–Cartan check) |
 
 ---
 
@@ -149,11 +149,11 @@ If you use `PseudoRiemannian` in research or formalization work, please cite (ma
 ```bibtex
 @software{pseudoriemannian_lean_2026,
   author  = {Edgeley, David S.},
-  title   = {PseudoRiemannian: A Sorry-Free Lean 4 Library for Chart-Level Pseudo-Riemannian Geometry and General Relativity},
+  title   = {PseudoRiemannian: Chart-Level Pseudo-Riemannian Geometry and General Relativity in Lean 4},
   year    = {2026},
   url     = {https://github.com/drdedge/pseudo-riemannian-lean},
   orcid   = {https://orcid.org/0009-0005-9120-0802},
-  version = {0.4.1}
+  version = {0.4.2}
 }
 ```
 
