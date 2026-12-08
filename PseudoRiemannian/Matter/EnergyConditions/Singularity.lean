@@ -2,7 +2,7 @@ import PseudoRiemannian.Matter.EnergyConditions.CausalStructure
 import PseudoRiemannian.Matter.EnergyConditions.Caustic
 
 /-!
-# Chart-Level Congruence Breakdown: the Focusing Half of Hawking-/Penrose-Type Arguments
+# Chart-Level Congruence Breakdown: the Focusing Half of Hawking- and Penrose-Type Arguments
 
 This file builds chart-level congruence-breakdown theorems (timelike with the strong energy
 condition SEC; null with the null energy condition NEC and arbitrary cosmological constant `Λ`)
