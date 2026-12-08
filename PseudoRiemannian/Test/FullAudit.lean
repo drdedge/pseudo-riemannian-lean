@@ -42,10 +42,13 @@ namespace PseudoRiemannian.FullAudit
 def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
 /-- Walk the dependency closure of `roots` without the precomputed axiom tables, returning
-every axiom reachable from any root and the number of constants visited. -/
-def closureAxioms (env : Environment) (roots : Array Name) : NameSet × Nat := Id.run do
+every axiom reachable from any root, the number of constants visited, and the names that were
+reached but not found in the environment (which would make the traversal incomplete). -/
+def closureAxioms (env : Environment) (roots : Array Name) : NameSet × Nat × Array Name :=
+    Id.run do
   let mut visited : NameSet := {}
   let mut axioms : NameSet := {}
+  let mut missing : Array Name := #[]
   let mut stack : Array Name := roots
   while h : 0 < stack.size do
     let c := stack[stack.size - 1]
@@ -68,8 +71,8 @@ def closureAxioms (env : Environment) (roots : Array Name) : NameSet × Nat := I
     | some (.inductInfo v) =>
         stack := push stack v.type
         stack := v.ctors.foldl (init := stack) fun st d => st.push d
-    | none => pure ()
-  return (axioms, visited.size)
+    | none => missing := missing.push c
+  return (axioms, visited.size, missing)
 
 run_cmd do
   let env := (← getEnv).setExporting false
@@ -97,7 +100,11 @@ run_cmd do
     throwError "full audit FAILED (per-constant pass): {bad.size} constants depend on \
       non-standard axioms: {bad.toList.take 50}"
   -- 3. Independent closure pass (no precomputed axiom tables).
-  let (axs, nVisited) := closureAxioms env targets
+  let (axs, nVisited, missing) := closureAxioms env targets
+  -- A name that cannot be resolved would silently cut the traversal short, so it is an error.
+  unless missing.isEmpty do
+    throwError "full audit FAILED (closure pass): {missing.size} referenced constants not found \
+      in the environment, so their dependencies were not checked: {missing.toList.take 50}"
   let extra := axs.toList.filter fun a => !allowedAxioms.contains a
   unless extra.isEmpty do
     throwError "full audit FAILED (closure pass): non-standard axioms reachable: {extra}"
@@ -106,6 +113,6 @@ run_cmd do
       throwError "full audit positive control FAILED: expected to reach {a}"
   logInfo m!"full audit OK: {targets.size} constants from {nModules} PseudoRiemannian modules \
     ({nNamespace} in the PseudoRiemannian namespace) checked individually; closure pass visited \
-    {nVisited} constants; axioms used: {axs.toList}"
+    {nVisited} constants (no unresolved names); axioms used: {axs.toList}"
 
 end PseudoRiemannian.FullAudit
