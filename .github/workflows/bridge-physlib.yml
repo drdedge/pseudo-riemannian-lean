@@ -1,0 +1,46 @@
+name: Build PhysLib Bridge
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bridge-physlib/**'
+      - 'PseudoRiemannian/Basic/**'
+      - 'PseudoRiemannian/Solutions/FLRW.lean'
+      - '.github/workflows/bridge-physlib.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'bridge-physlib/**'
+      - 'PseudoRiemannian/Basic/**'
+      - 'PseudoRiemannian/Solutions/FLRW.lean'
+      - '.github/workflows/bridge-physlib.yml'
+  workflow_dispatch:
+
+jobs:
+  build-bridge-physlib:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean toolchain
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache
+        working-directory: bridge-physlib
+        run: lake exe cache get
+
+      - name: Build PhysLib bridge
+        working-directory: bridge-physlib
+        run: lake build
+
+      - name: Hygiene check (no sorry / admit / native_decide / maxHeartbeats / custom axiom)
+        run: |
+          if grep -rnE '\b(sorry|admit|native_decide|maxHeartbeats)\b|^[[:space:]]*axiom\b' bridge-physlib/BridgePhyslib*; then
+            echo "Forbidden token found!"
+            exit 1
+          fi
+          echo "OK: zero sorry / admit / native_decide / maxHeartbeats / custom axiom in bridge-physlib."

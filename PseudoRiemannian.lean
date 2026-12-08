@@ -66,6 +66,7 @@ import PseudoRiemannian.Solutions.ReissnerNordstrom
 import PseudoRiemannian.Solutions.KantowskiSachs
 import PseudoRiemannian.Solutions.KerrTetrad
 import PseudoRiemannian.Solutions.Kerr
+import PseudoRiemannian.Solutions.PPWave
 import PseudoRiemannian.Solutions.TimeFunctions
 import PseudoRiemannian.Solutions.GaussBonnetSolutions
 import PseudoRiemannian.Solutions.Geodesics
