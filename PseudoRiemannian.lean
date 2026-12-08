@@ -80,6 +80,9 @@ import PseudoRiemannian.Solutions.Geodesics
 import PseudoRiemannian.Analysis.BangToCrunch
 import PseudoRiemannian.Analysis.EndpointLimits
 
+-- Worked example for docs/TUTORIAL.md (ingoing Eddington–Finkelstein chart)
+import PseudoRiemannian.Examples.AddYourOwnMetric
+
 -- Reviewer's index of headline results (restated statements)
 import PseudoRiemannian.MainResults
 

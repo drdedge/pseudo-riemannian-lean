@@ -535,3 +535,16 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.main_schwarzschild_interior_trapped_null_pair
 #print axioms PseudoRiemannian.main_schwarzschild_interior_null_pair_breakdown
 #print axioms PseudoRiemannian.main_coastingFLRW_timelike_congruence_breakdown
+
+-- Worked example: Schwarzschild in ingoing Eddington-Finkelstein coordinates (Examples/AddYourOwnMetric.lean)
+#print axioms PseudoRiemannian.IngoingEF.efMatrix_det
+#print axioms PseudoRiemannian.IngoingEF.efMetric_isSmooth
+#print axioms PseudoRiemannian.IngoingEF.jacobian_efToSchwarzschild
+#print axioms PseudoRiemannian.IngoingEF.efTransition
+#print axioms PseudoRiemannian.IngoingEF.schwarzschildExterior_subset_overlap
+#print axioms PseudoRiemannian.IngoingEF.efMetric_einstein_zero
+#print axioms PseudoRiemannian.IngoingEF.efMetric_ricci_zero
+#print axioms PseudoRiemannian.IngoingEF.efMetric_scalarCurvature_zero
+#print axioms PseudoRiemannian.IngoingEF.efMetric_kretschmann
+#print axioms PseudoRiemannian.IngoingEF.horizon_mem_efDomain
+#print axioms PseudoRiemannian.IngoingEF.efMetric_horizon
