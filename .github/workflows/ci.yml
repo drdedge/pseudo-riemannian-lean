@@ -33,7 +33,7 @@ jobs:
           import re, sys
           text = open("audit.log").read()
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, re.S)
+          matches = re.findall(r"'([^\n]+)' depends on axioms: \[([^\]]*)\]", text, re.S)
           assert len(matches) >= 320, f"Expected >=320 audited theorems, got {len(matches)}"
           bad = []
           for name, ax_str in matches:
