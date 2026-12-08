@@ -44,12 +44,13 @@ jobs:
           EOF
           cp lean-toolchain docbuild/lean-toolchain
 
-      - name: Configure swap space for doc-gen4 build
+      - name: Configure swap space and memory overcommit for doc-gen4 build
         run: |
           sudo fallocate -l 12G /swapfile
           sudo chmod 600 /swapfile
           sudo mkswap /swapfile
           sudo swapon /swapfile
+          sudo sysctl -w vm.overcommit_memory=1
 
       - name: Fetch Mathlib cache
         run: lake exe cache get
@@ -60,8 +61,8 @@ jobs:
       - name: Build PseudoRiemannian HTML API docs
         working-directory: docbuild
         run: |
-          lake update doc-gen4
-          lake build PseudoRiemannian:docs
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update doc-gen4
+          taskset -c 0,1 lake build PseudoRiemannian:docs
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
