@@ -1304,4 +1304,109 @@ theorem flrw_friedmann_iff {x : Fin 4 → ℝ} (hx : x ∈ flrwDomain a k)
 
 end Friedmann
 
+section ErgonomicAPI
+
+/-- Explicit-smoothness variant of `flrw_ricci_00`. -/
+theorem flrw_ricci_00' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
+    (hx : x ∈ flrwDomain a k) :
+    (flrw a k ha).ricci 0 0 x = -3 * deriv (deriv a) (x 0) / a (x 0) :=
+  flrw_ricci_00 hx
+
+/-- Explicit-smoothness variant of `flrw_scalarCurvature`. -/
+theorem flrw_scalarCurvature' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
+    (hx : x ∈ flrwDomain a k) :
+    (flrw a k ha).scalarCurvature x =
+      6 * (deriv (deriv a) (x 0) / a (x 0) + deriv a (x 0) ^ 2 / a (x 0) ^ 2 + k / a (x 0) ^ 2) :=
+  flrw_scalarCurvature hx
+
+/-- Explicit-smoothness variant of `flrw_einstein_00`. -/
+theorem flrw_einstein_00' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
+    (hx : x ∈ flrwDomain a k) :
+    (flrw a k ha).einstein 0 0 x = 3 * (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2 :=
+  flrw_einstein_00 hx
+
+/-- Explicit-smoothness variant of `flrw_einstein_spatial`. -/
+theorem flrw_einstein_spatial' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
+    (hx : x ∈ flrwDomain a k) {i : Fin 4} (hi : i ≠ 0) :
+    (flrw a k ha).einstein i i x =
+      -(2 * deriv (deriv a) (x 0) / a (x 0) + (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2) *
+        (flrw a k ha).val x i i :=
+  flrw_einstein_spatial hx hi
+
+/-- Explicit-smoothness variant of `flrw_kretschmann`. -/
+theorem flrw_kretschmann' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
+    (hx : x ∈ flrwDomain a k) :
+    (flrw a k ha).kretschmann x =
+      12 * ((deriv (deriv a) (x 0) / a (x 0)) ^ 2 + (deriv a (x 0) ^ 2 + k) ^ 2 / a (x 0) ^ 4) :=
+  flrw_kretschmann hx
+
+/-- Friedmann equations for a 4D FLRW universe with an explicit smoothness argument `ha` and a
+free gravitational coupling constant `κ` (`G_{μν} + Λ g_{μν} = κ² T_{μν}`). -/
+theorem flrw_friedmann_kappa_iff {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
+    (hx : x ∈ flrwDomain a k) (ρ p Λ κ : ℝ) (T : Fin 4 → Fin 4 → ℝ)
+    (hT00 : T 0 0 = ρ)
+    (hTii : ∀ i : Fin 4, i ≠ 0 → T i i = p * (flrw a k ha).val x i i)
+    (hToff : ∀ μ ν : Fin 4, μ ≠ ν → T μ ν = 0) :
+    (∀ μ ν : Fin 4,
+      (flrw a k ha).einstein μ ν x + Λ * (flrw a k ha).val x μ ν = κ ^ 2 * T μ ν) ↔
+    (3 * (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2 - Λ = κ ^ 2 * ρ ∧
+     -(2 * deriv (deriv a) (x 0) / a (x 0) + (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2) + Λ =
+       κ ^ 2 * p) := by
+  constructor
+  · intro hEFE
+    constructor
+    · have h0 := hEFE 0 0
+      rw [flrw_einstein_00 hx, flrw, DiagonalMetric.toMetricField_val_diag, flrwDiag_diag_0,
+          hT00] at h0
+      linarith
+    · have h1 := hEFE 1 1
+      have h10 : (1 : Fin 4) ≠ 0 := by decide
+      have hd1 : (flrwDiag a k ha).diag 1 x ≠ 0 := (flrwDiag a k ha).diag_ne_zero x hx 1
+      rw [flrw_einstein_spatial hx h10, hTii 1 h10, flrw, DiagonalMetric.toMetricField_val_diag] at h1
+      have hmul :
+          (-(2 * deriv (deriv a) (x 0) / a (x 0) + (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2) + Λ) *
+            (flrwDiag a k ha).diag 1 x =
+          (κ ^ 2 * p) * (flrwDiag a k ha).diag 1 x := by
+        linarith
+      exact mul_right_cancel₀ hd1 hmul
+  · rintro ⟨hF1, hF2⟩ μ ν
+    by_cases hμν : μ = ν
+    · subst hμν
+      by_cases hμ0 : μ = 0
+      · subst hμ0
+        rw [flrw_einstein_00 hx, flrw, DiagonalMetric.toMetricField_val_diag, flrwDiag_diag_0, hT00]
+        linarith
+      · rw [flrw_einstein_spatial hx hμ0, hTii μ hμ0]
+        calc
+          -(2 * deriv (deriv a) (x 0) / a (x 0) + (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2) *
+              (flrw a k ha).val x μ μ + Λ * (flrw a k ha).val x μ μ
+            = (-(2 * deriv (deriv a) (x 0) / a (x 0) + (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2) + Λ) *
+                (flrw a k ha).val x μ μ := by ring
+          _ = (κ ^ 2 * p) * (flrw a k ha).val x μ μ := by rw [hF2]
+          _ = κ ^ 2 * (p * (flrw a k ha).val x μ μ) := by ring
+    · rw [flrw_einstein_offDiag hx hμν, hToff μ ν hμν,
+          flrw, DiagonalMetric.toMetricField_val_offDiag _ x hμν]
+      ring
+
+/-- At every time `t` with `a t ≠ 0`, there exists a chart point `x ∈ flrwDomain a k` with
+`x 0 = t`, for every real curvature parameter `k`. -/
+theorem flrwDomain_exists_point (a : ℝ → ℝ) (k t : ℝ) (ht : a t ≠ 0) :
+    ∃ x ∈ flrwDomain a k, x 0 = t := by
+  let r : ℝ := 1 / (|k| + 1)
+  refine ⟨![t, r, Real.pi / 2, 0], ?_, rfl⟩
+  have hden : 0 < |k| + 1 := by positivity
+  have hr : 0 < r := div_pos zero_lt_one hden
+  have hkr : 0 < 1 - k * r ^ 2 := by
+    have h1 : k ≤ |k| := le_abs_self k
+    have h2 : |k| < (|k| + 1) ^ 2 := by nlinarith [abs_nonneg k]
+    have h3 : k < (|k| + 1) ^ 2 := lt_of_le_of_lt h1 h2
+    have hsq : 0 < (|k| + 1) ^ 2 := sq_pos_of_pos hden
+    have hdiv : k * r ^ 2 = k / (|k| + 1) ^ 2 := by simp [r, div_eq_mul_inv]
+    rw [hdiv, sub_pos, div_lt_one hsq]
+    exact h3
+  refine ⟨ht, hkr, hr, ?_⟩
+  simp [Real.sin_pi_div_two]
+
+end ErgonomicAPI
+
 end PseudoRiemannian

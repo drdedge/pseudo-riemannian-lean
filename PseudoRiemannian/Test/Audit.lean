@@ -383,6 +383,10 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Analysis.kinetic_scalar_abs_a2adot_tendsto
 #print axioms PseudoRiemannian.Analysis.kinetic_scalar_a2adot_tendsto_pos
 #print axioms PseudoRiemannian.Analysis.kinetic_scalar_a2adot_tendsto_neg
+#print axioms PseudoRiemannian.flrw_scalarCurvature'
+#print axioms PseudoRiemannian.flrw_friedmann_kappa_iff
+#print axioms PseudoRiemannian.flrwDomain_exists_point
+
 
 
 

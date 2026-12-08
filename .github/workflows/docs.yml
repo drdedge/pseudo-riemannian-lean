@@ -44,8 +44,18 @@ jobs:
           EOF
           cp lean-toolchain docbuild/lean-toolchain
 
+      - name: Configure swap space for doc-gen4 build
+        run: |
+          sudo fallocate -l 12G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+
       - name: Fetch Mathlib cache
         run: lake exe cache get
+
+      - name: Build PseudoRiemannian library
+        run: lake build
 
       - name: Build PseudoRiemannian HTML API docs
         working-directory: docbuild
