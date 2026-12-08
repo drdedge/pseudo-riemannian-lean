@@ -51,6 +51,11 @@ import PseudoRiemannian.Hypersurface.LevelSet
 import PseudoRiemannian.Hypersurface.ChartTransport
 import PseudoRiemannian.Analysis.BangToCrunch
 import PseudoRiemannian.Analysis.EndpointLimits
+import PseudoRiemannian.Basic.Geodesic
+import PseudoRiemannian.Matter.EnergyConditions
+import PseudoRiemannian.Solutions.SchwarzschildDeSitter
+import PseudoRiemannian.Solutions.KerrTetrad
+import PseudoRiemannian.Solutions.Kerr
 
 /-!
 # PseudoRiemannian

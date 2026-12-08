@@ -855,7 +855,74 @@ example : ∃ t_m : ℝ, 0 < t_m ∧ ∃ a : ℝ → ℝ,
 
 end WP10WholeHistories
 
+section Issue17FurtherTargets
+
+/-- Issue #17 instantiation: Schwarzschild circular equatorial orbit at `r₀ = 4, M = 1, α = 1, ω = 1/8`
+satisfies the geodesic equation (`ω² r₀³ = (1/64)·64 = 1 = M α²`). -/
+example (s : ℝ) :
+    (schwarzschild 1).IsGeodesicAt (fun t => ![1 * t, 4, Real.pi / 2, (1 / 8 : ℝ) * t]) s := by
+  rw [schwarzschild_circular_geodesic_iff 1 1 (1 / 8) 4 s (by norm_num) (by norm_num)]
+  norm_num
+
+/-- Issue #17 instantiation: FLRW comoving observer on `a(t) = exp(t), k = 0` is a geodesic. -/
+example : ∃ x ∈ (flrw Real.exp 0 Real.contDiff_exp).domain,
+    (flrw Real.exp 0 Real.contDiff_exp).IsGeodesicAt (fun t => ![t, x 1, x 2, x 3]) (x 0) := by
+  obtain ⟨x, hx, _⟩ := flrw_exists_point_of_ne_zero (k := 0) Real.contDiff_exp (Real.exp_ne_zero 0)
+  have hx' : (![x 0, x 1, x 2, x 3] : Fin 4 → ℝ) ∈ flrwDomain Real.exp 0 := by
+    have hxeq : (![x 0, x 1, x 2, x 3] : Fin 4 → ℝ) = x := by funext i; fin_cases i <;> rfl
+    rw [hxeq]
+    exact hx
+  exact ⟨x, hx, flrw_comoving_isGeodesic Real.contDiff_exp (x 1) (x 2) (x 3) (x 0) hx'⟩
+
+/-- Issue #17 instantiation: 4D Schwarzschild–de Sitter with `M = 1, Λ = 1/100` has a valid
+chart point at `r = 4, θ = π/2` satisfying `G + Λ g = 0` and `R = 4 Λ`. -/
+example : ∃ x ∈ (schwarzschildDeSitter 1 (1 / 100)).domain,
+    (schwarzschildDeSitter 1 (1 / 100)).scalarCurvature x = 4 * (1 / 100 : ℝ) ∧
+    ∀ μ ν, (schwarzschildDeSitter 1 (1 / 100)).einstein μ ν x +
+      (1 / 100 : ℝ) * (schwarzschildDeSitter 1 (1 / 100)).val x μ ν = 0 := by
+  refine ⟨![0, 4, Real.pi / 2, 0], ?_, ?_, ?_⟩
+  · simp [schwarzschildDeSitter, sdsDiag, sdsDomain, sdsF, Real.sin_pi_div_two]
+    norm_num
+  · apply sds_scalarCurvature
+    simp [sdsDomain, sdsF, Real.sin_pi_div_two]; norm_num
+  · intro μ ν
+    apply sds_einstein
+    simp [sdsDomain, sdsF, Real.sin_pi_div_two]; norm_num
+
+/-- Issue #17 instantiation: 4D Kerr spacetime with `M = 1, a = 1/2` has a valid chart point at
+`r = 4` satisfying `Ric = 0` and `R = 0`. -/
+example : ∃ x ∈ (kerrMetric 1 (1 / 2)).domain,
+    x 1 = 4 ∧ (kerrMetric 1 (1 / 2)).scalarCurvature x = 0 ∧
+    ∀ μ ν, (kerrMetric 1 (1 / 2)).ricci μ ν x = 0 := by
+  have hr : |(1 : ℝ)| + Real.sqrt ((1 : ℝ) ^ 2 + (1 / 2 : ℝ) ^ 2) + 1 < 4 := by
+    have hsq : Real.sqrt ((1 : ℝ) ^ 2 + (1 / 2 : ℝ) ^ 2) < 2 := by
+      rw [Real.sqrt_lt' (by norm_num)]
+      norm_num
+    rw [abs_of_pos zero_lt_one]
+    linarith
+  obtain ⟨x, hx, hx1⟩ := kerr_exists_point 1 (1 / 2) 4 hr
+  exact ⟨x, hx, hx1, kerr_scalarCurvature_zero 1 (1 / 2) hx,
+    fun μ ν => kerr_ricci_zero 1 (1 / 2) hx μ ν⟩
+
+/-- Issue #17 instantiation: dust (`ρ = 1, p = 0`) on 4D de Sitter spacetime satisfies DEC, WEC,
+NEC, and 4D SEC via `deSitterCoframe`. -/
+example (H : ℝ) (x : Fin 4 → ℝ) :
+    (deSitter H).SatisfiesDEC ((deSitter H).perfectFluidStress (fun _ => 1) (fun _ => 0)
+      (fun _ => Pi.single 0 1)) x ∧
+    (deSitter H).SatisfiesSEC ((deSitter H).perfectFluidStress (fun _ => 1) (fun _ => 0)
+      (fun _ => Pi.single 0 1)) x := by
+  have hu : (deSitter H).IsUnitTimelike (fun _ => Pi.single 0 1) x := by
+    simp [MetricField.IsUnitTimelike, deSitter, deSitterDiag, DiagonalMetric.toMetricField,
+      Pi.single_apply]
+  have hrcs := (deSitterCoframe H).reverseCauchySchwarz (Set.mem_univ x)
+  constructor
+  · exact (deSitter H).perfectFluid_dec (Set.mem_univ x) hu hrcs (by norm_num)
+  · exact (deSitter H).perfectFluid_sec_4d (Set.mem_univ x) hu hrcs ⟨by norm_num, by norm_num⟩
+
+end Issue17FurtherTargets
+
 end PseudoRiemannian.Test
+
 
 
 

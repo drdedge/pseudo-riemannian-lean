@@ -319,6 +319,26 @@ def main():
     check_eq("Bianchi IX V R = 2 V'' - V Q + V R3", V_BI * R4_IX, 2 * sp.diff(V_BI, t, 2) - V_BI * Q_IX + V_BI * R3_IX_closed)
     check_eq("Bianchi IX R at a1=a2=a3=a equals closed FLRW R", R4_IX.subs({a1: a, a2: a, a3: a}), 6 * (app / a + (ap / a) ** 2 + 1 / a ** 2))
 
+    print("15. Issue #17 Schwarzschild-de Sitter & Kerr:")
+    f_SdS = 1 - 2 * M / r - Lam * r ** 2 / 3
+    g_SdS = sp.diag(-f_SdS, 1 / f_SdS, r ** 2, r ** 2 * sp.sin(th) ** 2)
+    _, _, Ric_SdS, R_SdS, G_SdS, K_SdS, GB_SdS = compute_curvature([t, r, th, ph], g_SdS)
+    check_eq("SdS Ric = Lam * g", Ric_SdS, Lam * g_SdS)
+    check_eq("SdS R = 4 * Lam", R_SdS, 4 * Lam)
+    check_eq("SdS G + Lam * g = 0", G_SdS + Lam * g_SdS, sp.zeros(4, 4))
+    check_eq("SdS K = 48 M^2 / r^6 + 8/3 Lam^2", K_SdS, 48 * M ** 2 / r ** 6 + sp.Rational(8, 3) * Lam ** 2)
+    check_eq("SdS GB = 48 M^2 / r^6 + 8/3 Lam^2", GB_SdS, 48 * M ** 2 / r ** 6 + sp.Rational(8, 3) * Lam ** 2)
+    # Kerr Carter-tetrad Kretschmann algebraic identity: 48 (I^2 - J^2)
+    ak = sp.Symbol("ak", real=True)
+    Sig = r ** 2 + ak ** 2 * sp.cos(th) ** 2
+    I_kerr = M * r * (r ** 2 - 3 * ak ** 2 * sp.cos(th) ** 2) / Sig ** 3
+    J_kerr = M * ak * sp.cos(th) * (3 * r ** 2 - ak ** 2 * sp.cos(th) ** 2) / Sig ** 3
+    check_eq(
+        "Kerr K = 48 (I^2 - J^2)",
+        48 * (I_kerr ** 2 - J_kerr ** 2),
+        48 * M ** 2 * (r ** 6 - 15 * r ** 4 * ak ** 2 * sp.cos(th) ** 2 + 15 * r ** 2 * ak ** 4 * sp.cos(th) ** 4 - ak ** 6 * sp.cos(th) ** 6) / Sig ** 6,
+    )
+
     print("\nALL SYMPY CROSS-CHECKS PASSED!")
 
 

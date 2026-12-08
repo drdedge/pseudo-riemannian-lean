@@ -387,6 +387,46 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.flrw_friedmann_kappa_iff
 #print axioms PseudoRiemannian.flrwDomain_exists_point
 
+-- Issue #17 Axiom Audit (Geodesics, Energy Conditions & Focusing, Schwarzschild-de Sitter, Kerr)
+#print axioms PseudoRiemannian.MetricField.hasDerivAt_curveNormSq_zero
+#print axioms PseudoRiemannian.MetricField.geodesic_normSq_const
+#print axioms PseudoRiemannian.MetricField.hasDerivAt_killingInner_zero
+#print axioms PseudoRiemannian.MetricField.killingInner_const
+#print axioms PseudoRiemannian.MetricField.coordBasis_isKillingAt
+#print axioms PseudoRiemannian.flrw_comoving_isGeodesic
+#print axioms PseudoRiemannian.schwarzschild_time_isKillingAt
+#print axioms PseudoRiemannian.schwarzschild_phi_isKillingAt
+#print axioms PseudoRiemannian.schwarzschild_radial_geodesic_energy
+#print axioms PseudoRiemannian.schwarzschild_circular_geodesic_iff
+#print axioms PseudoRiemannian.MetricField.SatisfiesWEC.toNEC
+#print axioms PseudoRiemannian.MetricField.SatisfiesDEC.toWEC
+#print axioms PseudoRiemannian.OrthonormalCoframe.reverseCauchySchwarz
+#print axioms PseudoRiemannian.LapseMetric.reverseCauchySchwarz
+#print axioms PseudoRiemannian.MetricField.perfectFluid_nec_iff
+#print axioms PseudoRiemannian.MetricField.perfectFluid_wec_iff
+#print axioms PseudoRiemannian.MetricField.perfectFluid_sec_4d_iff
+#print axioms PseudoRiemannian.MetricField.perfectFluid_dec_iff
+#print axioms PseudoRiemannian.MetricField.scalarField_nec
+#print axioms PseudoRiemannian.MetricField.scalarField_wec_of_nonneg_potential
+#print axioms PseudoRiemannian.MetricField.scalarField_dec_of_nonneg_potential
+#print axioms PseudoRiemannian.MetricField.ricci_u_u_nonneg_of_sec
+#print axioms PseudoRiemannian.MetricField.raychaudhuri_focusing_of_sec
+#print axioms PseudoRiemannian.MetricField.raychaudhuri_focusing_of_sec_orthonormal
+#print axioms PseudoRiemannian.sds_ricci
+#print axioms PseudoRiemannian.sds_scalarCurvature
+#print axioms PseudoRiemannian.sds_einstein
+#print axioms PseudoRiemannian.sds_kretschmann
+#print axioms PseudoRiemannian.sds_gaussBonnetDensity
+#print axioms PseudoRiemannian.sds_zero_lambda_eq_schwarzschild
+#print axioms PseudoRiemannian.kerr_connForm_eq
+#print axioms PseudoRiemannian.kerr_curvFormLower_eq
+#print axioms PseudoRiemannian.kerr_ricci_zero
+#print axioms PseudoRiemannian.kerr_scalarCurvature_zero
+#print axioms PseudoRiemannian.kerr_einstein_zero
+#print axioms PseudoRiemannian.kerr_kretschmann
+#print axioms PseudoRiemannian.kerr_exists_point
+
+
 
 
 
