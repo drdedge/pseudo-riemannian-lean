@@ -2,6 +2,9 @@ import PseudoRiemannian.Matter.EnergyConditions.Basic
 import PseudoRiemannian.Matter.EnergyConditions.Focusing
 import PseudoRiemannian.Matter.EnergyConditions.NullFocusing
 import PseudoRiemannian.Matter.EnergyConditions.Caustic
+import PseudoRiemannian.Matter.EnergyConditions.CausalStructure
+import PseudoRiemannian.Matter.EnergyConditions.Singularity
+import PseudoRiemannian.Matter.EnergyConditions.SingularityWitnesses
 
 /-!
 # Classical Energy Conditions and Raychaudhuri Focusing

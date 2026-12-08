@@ -6,6 +6,7 @@ on:
     paths:
       - 'bridge-physlib/**'
       - 'PseudoRiemannian/Basic/**'
+      - 'PseudoRiemannian/Solutions/DeSitter.lean'
       - 'PseudoRiemannian/Solutions/FLRW.lean'
       - '.github/workflows/bridge-physlib.yml'
   pull_request:
@@ -13,6 +14,7 @@ on:
     paths:
       - 'bridge-physlib/**'
       - 'PseudoRiemannian/Basic/**'
+      - 'PseudoRiemannian/Solutions/DeSitter.lean'
       - 'PseudoRiemannian/Solutions/FLRW.lean'
       - '.github/workflows/bridge-physlib.yml'
   workflow_dispatch:
@@ -36,6 +38,46 @@ jobs:
       - name: Build PhysLib bridge
         working-directory: bridge-physlib
         run: lake build
+
+      - name: Build & verify PhysLib bridge audit and axioms
+        working-directory: bridge-physlib
+        run: |
+          lake build BridgePhyslib.Audit 2>&1 | tee audit.log
+          python3 - <<'EOF'
+          import re, sys
+          text = open("audit.log").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+              "BridgePhyslib.toMetricField_val",
+              "BridgePhyslib.toMetricField_inv",
+              "BridgePhyslib.toMetricField_christoffel",
+              "BridgePhyslib.toMetricField_riemann",
+              "BridgePhyslib.toMetricField_riemannLower",
+              "BridgePhyslib.toMetricField_ricci",
+              "BridgePhyslib.toMetricField_scalarCurvature",
+              "BridgePhyslib.flrw_einstein_iff_physlib_friedmann_kappa",
+              "BridgePhyslib.flrw_einstein_iff_physlib_friedmann",
+              "BridgePhyslib.flrw_friedmannSolution_iff_einstein",
+          }
+          seen = set()
+          bad = []
+          for name, ax_str in re.findall(r"'([^\n]+)' depends on axioms: \[([^\]]*)\]", text, re.S):
+              seen.add(name)
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              extra = axs - allowed
+              if extra:
+                  bad.append((name, extra))
+          for name in re.findall(r"'([^\n]+)' does not depend on any axioms", text):
+              seen.add(name)
+          missing = expected - seen
+          if missing:
+              print("MISSING AUDITED THEOREMS:", sorted(missing))
+              sys.exit(1)
+          if bad:
+              print("NON-STANDARD AXIOMS FOUND:", bad)
+              sys.exit(1)
+          print(f"OK: all {len(expected)} bridge theorems audited; all depend strictly on {sorted(allowed)}.")
+          EOF
 
       - name: Hygiene check (no sorry / admit / native_decide / maxHeartbeats / custom axiom)
         run: |

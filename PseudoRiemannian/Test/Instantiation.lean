@@ -1010,4 +1010,39 @@ example {T : ℝ} (hT : 0 ≤ T) (hT3 : T < 3) :
 
 end V030Additions
 
+/-! ### v0.4.0 Additions: Schwarzschild Interior Trapped Surface & Shifted ADM Constraints -/
+
+section V040Additions
+
+/-- v0.4.0 instantiation: concrete point `(0, 1, π/2, 0)` inside the Schwarzschild interior
+`0 < r < 2M` for `M = 1` lies on a closed trapped surface with both radial null expansions equal
+to `-2`. -/
+example :
+    let x : Fin 4 → ℝ := ![0, 1, Real.pi / 2, 0]
+    x ∈ schwarzschildInterior 1 ∧
+      (schwarzschild 1).nullExpansion (schwarzschildNullPlus 1) x = -2 ∧
+      (schwarzschild 1).nullExpansion (schwarzschildNullMinus 1) x = -2 := by
+  intro x
+  have hx : x ∈ schwarzschildInterior 1 := by
+    refine ⟨?_, ?_, ?_⟩
+    · show (0 : ℝ) < 1; norm_num
+    · show (1 : ℝ) < 2 * 1; norm_num
+    · show Real.sin (Real.pi / 2) ≠ 0; simp
+  have hxdom : x ∈ schwarzschildDomain 1 := by
+    refine ⟨?_, ?_, ?_⟩
+    · show (0 : ℝ) < 1; norm_num
+    · show (1 : ℝ) - 2 * 1 / 1 ≠ 0; norm_num
+    · show Real.sin (Real.pi / 2) ≠ 0; simp
+  refine ⟨hx, ?_, ?_⟩
+  · rw [schwarzschildNullPlus_expansion 1 hxdom]; show -2 / (1 : ℝ) = -2; norm_num
+  · rw [schwarzschildNullMinus_expansion 1 hxdom]; show -2 / (1 : ℝ) = -2; norm_num
+
+/-- v0.4.0 instantiation: `schwarzschild_interior_trapped_surface` is inhabited for `M = 1`. -/
+example :
+    (schwarzschild 1).IsTrappedNullPair (schwarzschildInterior 1)
+      (schwarzschildNullPlus 1) (schwarzschildNullMinus 1) :=
+  (schwarzschild_interior_trapped_surface 1).1
+
+end V040Additions
+
 end PseudoRiemannian.Test

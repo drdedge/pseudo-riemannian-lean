@@ -30,6 +30,7 @@ import PseudoRiemannian.Hypersurface.Constraints
 import PseudoRiemannian.Hypersurface.Raychaudhuri
 import PseudoRiemannian.Hypersurface.Lapse
 import PseudoRiemannian.Hypersurface.ADM
+import PseudoRiemannian.Hypersurface.ADMCurvature
 import PseudoRiemannian.Hypersurface.LapseCurvature
 import PseudoRiemannian.Hypersurface.LapseCosmology
 import PseudoRiemannian.Hypersurface.CongruenceKinematics
@@ -39,10 +40,12 @@ import PseudoRiemannian.Hypersurface.ChartTransport
 
 -- Integral identities, first variations & 4D Chern-Gauss-Bonnet
 import PseudoRiemannian.Integral.VolumeDivergence
+import PseudoRiemannian.Integral.AtlasIntegral
 import PseudoRiemannian.Integral.EinsteinHilbert
 import PseudoRiemannian.Integral.ParamCalculus
 import PseudoRiemannian.Integral.PalatiniVariation
 import PseudoRiemannian.Integral.FirstVariation
+import PseudoRiemannian.Integral.ADMVariation
 import PseudoRiemannian.Integral.Minisuperspace
 import PseudoRiemannian.Integral.ChernGaussBonnet
 import PseudoRiemannian.Integral.ChernGaussBonnet.MyersCosmology
