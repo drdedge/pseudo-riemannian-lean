@@ -489,3 +489,17 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.flrw_caustic_bound_of_sec
 #print axioms PseudoRiemannian.kerrMetric_val_03
 #print axioms PseudoRiemannian.MetricField.IsTrappedNullPair.ne
+
+-- Concrete instances of the focusing theorems (Matter/EnergyConditions/FocusingInstances.lean)
+#print axioms PseudoRiemannian.MetricField.congruenceVorticity_eq_zero_of_closed
+#print axioms PseudoRiemannian.MetricField.timelike_congruence_breakdown_of_sec_4d_onDomain
+#print axioms PseudoRiemannian.MetricField.null_pair_congruence_breakdown_of_nec_onDomain
+#print axioms PseudoRiemannian.MetricField.null_pair_congruence_breakdown_of_nec_4d_onDomain
+#print axioms PseudoRiemannian.DiagonalMetric.permCoframe
+#print axioms PseudoRiemannian.flrwComoving_vorticity_zero
+#print axioms PseudoRiemannian.flrw_timelike_congruence_breakdown
+#print axioms PseudoRiemannian.coastingFLRW_timelike_congruence_breakdown
+#print axioms PseudoRiemannian.coastingFLRW_comoving_worldline
+#print axioms PseudoRiemannian.schwarzschildCoframe
+#print axioms PseudoRiemannian.schwarzschildCoframe_interior_e0
+#print axioms PseudoRiemannian.schwarzschild_interior_null_pair_breakdown
