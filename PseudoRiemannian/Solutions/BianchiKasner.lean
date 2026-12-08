@@ -276,57 +276,13 @@ private lemma bianchiCore_riemann_ijij {U : Set ℝ} {hU : IsOpen U}
   field_simp [haj]
   ring
 
-private lemma riemann_diag_three_distinct_bk {n : ℕ} (d : DiagonalMetric n) {x : Fin n → ℝ}
-    (hx : x ∈ d.domain) {i j l : Fin n} (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
-    d.toMetricField.riemann i j i l x =
-      -partialDeriv l (d.toMetricField.christoffel i i j) x +
-      d.toMetricField.christoffel i i l x * d.toMetricField.christoffel l l j x +
-      d.toMetricField.christoffel i i j x * d.toMetricField.christoffel j l j x -
-      d.toMetricField.christoffel i i l x * d.toMetricField.christoffel i i j x := by
-  unfold MetricField.riemann
-  have hd1 : partialDeriv i (d.toMetricField.christoffel i l j) x = 0 := by
-    rw [partialDeriv_congr_on i d.isOpen_domain hx
-      (fun y hy => d.christoffel_diag_all_ne hy hil hij hjl.symm)]
-    exact partialDeriv_const i 0 x
-  have hs1 : ∑ lam : Fin n,
-      d.toMetricField.christoffel i i lam x * d.toMetricField.christoffel lam l j x =
-      d.toMetricField.christoffel i i l x * d.toMetricField.christoffel l l j x +
-      d.toMetricField.christoffel i i j x * d.toMetricField.christoffel j l j x := by
-    have hl : l ∈ (Finset.univ : Finset (Fin n)) := Finset.mem_univ l
-    have hj : j ∈ (Finset.univ : Finset (Fin n)).erase l :=
-      Finset.mem_erase.mpr ⟨hjl, Finset.mem_univ j⟩
-    rw [← Finset.add_sum_erase _ _ hl, ← Finset.add_sum_erase _ _ hj]
-    have hrest : ∑ lam ∈ ((Finset.univ : Finset (Fin n)).erase l).erase j,
-        d.toMetricField.christoffel i i lam x * d.toMetricField.christoffel lam l j x = 0 := by
-      refine Finset.sum_eq_zero fun lam hlam => ?_
-      have hlj : lam ≠ j := (Finset.mem_erase.mp hlam).1
-      have hll : lam ≠ l := (Finset.mem_erase.mp (Finset.mem_erase.mp hlam).2).1
-      rw [d.christoffel_diag_all_ne hx hll hlj hjl.symm, mul_zero]
-    rw [hrest, add_zero]
-  have hs2 : ∑ lam : Fin n,
-      d.toMetricField.christoffel i l lam x * d.toMetricField.christoffel lam i j x =
-      d.toMetricField.christoffel i i l x * d.toMetricField.christoffel i i j x := by
-    have hi : i ∈ (Finset.univ : Finset (Fin n)) := Finset.mem_univ i
-    rw [← Finset.add_sum_erase _ _ hi]
-    have hrest : ∑ lam ∈ (Finset.univ : Finset (Fin n)).erase i,
-        d.toMetricField.christoffel i l lam x * d.toMetricField.christoffel lam i j x = 0 := by
-      refine Finset.sum_eq_zero fun lam hlam => ?_
-      have hli : lam ≠ i := (Finset.mem_erase.mp hlam).1
-      by_cases hll : lam = l
-      · subst hll
-        rw [d.christoffel_diag_all_ne hx hil.symm hjl.symm hij, mul_zero]
-      · rw [d.christoffel_diag_all_ne hx hil hli.symm (Ne.symm hll), zero_mul]
-    rw [hrest, add_zero, d.toMetricField.christoffel_symm hx i l i]
-  rw [hd1, hs1, hs2]
-  ring
-
 private lemma bianchiCore_riemann_three_distinct {U : Set ℝ} {hU : IsOpen U}
     {a : Fin 4 → ℝ → ℝ} {ha_ne : ∀ t ∈ U, ∀ i : Fin 4, i ≠ 0 → a i t ≠ 0}
     (ha_sm : ∀ i : Fin 4, i ≠ 0 → ContDiffOn ℝ 2 (a i) U)
     {x : Fin 4 → ℝ} (hx : x ∈ (bianchiCoreDiag U hU a ha_ne).domain)
     {i j l : Fin 4} (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
     (bianchiCoreDiag U hU a ha_ne).toMetricField.riemann i j i l x = 0 := by
-  rw [riemann_diag_three_distinct_bk (bianchiCoreDiag U hU a ha_ne) hx hij hil hjl]
+  rw [DiagonalMetric.riemann_diag_three_distinct (bianchiCoreDiag U hU a ha_ne) hx hij hil hjl]
   have hd : partialDeriv l ((bianchiCoreDiag U hU a ha_ne).toMetricField.christoffel i i j) x =
       0 := by
     by_cases hj0 : j = 0
@@ -584,129 +540,32 @@ private lemma bianchiCore_kretschmann {U : Set ℝ} {hU : IsOpen U}
            ((deriv (a 1) (x 0) / a 1 (x 0)) * (deriv (a 3) (x 0) / a 3 (x 0))) ^ 2 +
            ((deriv (a 2) (x 0) / a 2 (x 0)) * (deriv (a 3) (x 0) / a 3 (x 0))) ^ 2) := by
   let d := bianchiCoreDiag U hU a ha_ne
-  have hinner : ∀ ρ σ : Fin 4,
-      (∑ μ : Fin 4, ∑ ν : Fin 4,
-        d.diag ρ x * (d.diag σ x)⁻¹ * (d.diag μ x)⁻¹ * (d.diag ν x)⁻¹ *
-          d.toMetricField.riemann ρ σ μ ν x ^ 2) =
-      if ρ = σ then 0
-      else 2 * ((d.diag σ x)⁻¹ * d.toMetricField.riemann ρ σ ρ σ x) ^ 2 := by
-    intro ρ σ
-    by_cases hρσ : ρ = σ
-    · subst hρσ
-      simp only [↓reduceIte]
-      refine Finset.sum_eq_zero fun μ _ => Finset.sum_eq_zero fun ν _ => ?_
-      have h0 : d.toMetricField.riemann ρ ρ μ ν x = 0 :=
-        d.riemann_diag_first_eq_zero hx (bianchiCore_isSmooth ha_sm) ρ μ ν
-      rw [h0]; ring
-    · simp only [hρσ, ↓reduceIte]
-      have hdρ : d.diag ρ x ≠ 0 := d.diag_ne_zero x hx ρ
-      have hdσ : d.diag σ x ≠ 0 := d.diag_ne_zero x hx σ
-      have hμ : ∀ μ : Fin 4,
-          (∑ ν : Fin 4,
-            d.diag ρ x * (d.diag σ x)⁻¹ * (d.diag μ x)⁻¹ * (d.diag ν x)⁻¹ *
-              d.toMetricField.riemann ρ σ μ ν x ^ 2) =
-          if μ = ρ then ((d.diag σ x)⁻¹ * d.toMetricField.riemann ρ σ ρ σ x) ^ 2
-          else if μ = σ then ((d.diag σ x)⁻¹ * d.toMetricField.riemann ρ σ ρ σ x) ^ 2
-          else 0 := by
-        intro μ
-        by_cases hμρ : μ = ρ
-        · subst μ
-          simp only [↓reduceIte]
-          rw [← Finset.add_sum_erase _ _ (Finset.mem_univ σ)]
-          have hrest : ∑ ν ∈ (Finset.univ : Finset (Fin 4)).erase σ,
-              d.diag ρ x * (d.diag σ x)⁻¹ * (d.diag ρ x)⁻¹ * (d.diag ν x)⁻¹ *
-                d.toMetricField.riemann ρ σ ρ ν x ^ 2 = 0 := by
-            refine Finset.sum_eq_zero fun ν hν => ?_
-            have hνσ : ν ≠ σ := (Finset.mem_erase.mp hν).1
-            have h0 : d.toMetricField.riemann ρ σ ρ ν x = 0 := by
-              apply bianchiCore_riemann_eq_zero_of_ne ha_sm hx
-              rintro ⟨_, ⟨_, h'⟩ | ⟨_, h'⟩⟩
-              · exact hνσ h'.symm
-              · exact hρσ h'.symm
-            rw [h0]; ring
-          rw [hrest, add_zero]
-          field_simp [hdρ, hdσ]
-        · simp only [hμρ, ↓reduceIte]
-          by_cases hμσ : μ = σ
-          · subst μ
-            simp only [↓reduceIte]
-            rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ρ)]
-            have hrest : ∑ ν ∈ (Finset.univ : Finset (Fin 4)).erase ρ,
-                d.diag ρ x * (d.diag σ x)⁻¹ * (d.diag σ x)⁻¹ * (d.diag ν x)⁻¹ *
-                  d.toMetricField.riemann ρ σ σ ν x ^ 2 = 0 := by
-              refine Finset.sum_eq_zero fun ν hν => ?_
-              have hνρ : ν ≠ ρ := (Finset.mem_erase.mp hν).1
-              have h0 : d.toMetricField.riemann ρ σ σ ν x = 0 := by
-                apply bianchiCore_riemann_eq_zero_of_ne ha_sm hx
-                rintro ⟨_, ⟨h', _⟩ | ⟨h', _⟩⟩
-                · exact hρσ h'
-                · exact hνρ h'.symm
-              rw [h0]; ring
-            rw [hrest, add_zero, d.toMetricField.riemann_antisymm_last ρ σ σ ρ x]
-            field_simp [hdρ, hdσ]
-          · simp only [hμσ, ↓reduceIte]
-            refine Finset.sum_eq_zero fun ν _ => ?_
-            have h0 : d.toMetricField.riemann ρ σ μ ν x = 0 := by
-              apply bianchiCore_riemann_eq_zero_of_ne ha_sm hx
-              rintro ⟨_, ⟨h', _⟩ | ⟨_, h'⟩⟩
-              · exact hμρ h'.symm
-              · exact hμσ h'.symm
-            rw [h0]; ring
-      simp_rw [hμ]
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ρ),
-          ← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨Ne.symm hρσ, Finset.mem_univ σ⟩)]
-      have hrest : ∑ μ ∈ ((Finset.univ : Finset (Fin 4)).erase ρ).erase σ,
-          (if μ = ρ then ((d.diag σ x)⁻¹ * d.toMetricField.riemann ρ σ ρ σ x) ^ 2
-           else if μ = σ then ((d.diag σ x)⁻¹ * d.toMetricField.riemann ρ σ ρ σ x) ^ 2
-           else 0) = 0 := by
-        refine Finset.sum_eq_zero fun μ hμ => ?_
-        have h1 : μ ≠ σ := (Finset.mem_erase.mp hμ).1
-        have h2 : μ ≠ ρ := (Finset.mem_erase.mp (Finset.mem_erase.mp hμ).2).1
-        simp [h1, h2]
-      rw [hrest, add_zero]
-      simp only [Ne.symm hρσ, ↓reduceIte]
-      ring
-  have hterm0 : ∀ j : Fin 4, j ≠ 0 →
-      ((d.diag j x)⁻¹ * d.toMetricField.riemann 0 j 0 j x) ^ 2 =
-        (deriv (deriv (a j)) (x 0) / a j (x 0)) ^ 2 := by
+  have hzero : ∀ ρ σ μ ν : Fin 4, ρ ≠ σ → μ ≠ ν →
+      ¬(ρ = μ ∧ σ = ν) → ¬(ρ = ν ∧ σ = μ) → d.toMetricField.riemann ρ σ μ ν x = 0 := by
+    intro ρ σ μ ν _ _ h1 h2
+    exact bianchiCore_riemann_eq_zero_of_ne ha_sm hx (by rintro ⟨_, h | h⟩; exacts [h1 h, h2 h])
+  have h0 : ∀ j : Fin 4, j ≠ 0 →
+      d.toMetricField.riemann 0 j 0 j x / d.diag j x =
+        deriv (deriv (a j)) (x 0) / a j (x 0) := by
     intro j hj
     have haj : a j (x 0) ≠ 0 := ha_ne (x 0) hx j hj
     rw [bianchiCore_riemann_0j0j ha_sm hx hj]
     simp only [d, bianchiCoreDiag, hj, ↓reduceIte]
-    field_simp [haj]
-  have htermj0 : ∀ j : Fin 4, j ≠ 0 →
-      ((d.diag 0 x)⁻¹ * d.toMetricField.riemann j 0 j 0 x) ^ 2 =
-        (deriv (deriv (a j)) (x 0) / a j (x 0)) ^ 2 := by
-    intro j hj
-    rw [bianchiCore_riemann_j0j0 ha_sm hx hj]
-    simp only [d, bianchiCoreDiag, ↓reduceIte]
-    ring
-  have htermij : ∀ i j : Fin 4, i ≠ 0 → j ≠ 0 → i ≠ j →
-      ((d.diag j x)⁻¹ * d.toMetricField.riemann i j i j x) ^ 2 =
-        ((deriv (a i) (x 0) / a i (x 0)) * (deriv (a j) (x 0) / a j (x 0))) ^ 2 := by
-    intro i j hi hj hij
+    rw [sq, mul_div_mul_left _ _ haj]
+  have hij : ∀ i j : Fin 4, i ≠ 0 → j ≠ 0 → i ≠ j →
+      d.toMetricField.riemann i j i j x / d.diag j x =
+        (deriv (a i) (x 0) / a i (x 0)) * (deriv (a j) (x 0) / a j (x 0)) := by
+    intro i j hi hj hne
     have haj : a j (x 0) ≠ 0 := ha_ne (x 0) hx j hj
-    rw [bianchiCore_riemann_ijij ha_sm hx hi hj hij]
+    rw [bianchiCore_riemann_ijij ha_sm hx hi hj hne]
     simp only [d, bianchiCoreDiag, hj, ↓reduceIte]
-    field_simp [haj]
+    exact mul_div_cancel_right₀ _ (pow_ne_zero 2 haj)
   change d.toMetricField.kretschmann x = _
-  rw [d.kretschmann_diag hx]
-  simp_rw [hinner]
-  rw [Fin.sum_univ_four]
-  simp only [Fin.sum_univ_four, ↓reduceIte,
-    show (0 : Fin 4) ≠ 1 by decide, show (0 : Fin 4) ≠ 2 by decide, show (0 : Fin 4) ≠ 3 by decide,
-    show (1 : Fin 4) ≠ 0 by decide, show (1 : Fin 4) ≠ 2 by decide, show (1 : Fin 4) ≠ 3 by decide,
-    show (2 : Fin 4) ≠ 0 by decide, show (2 : Fin 4) ≠ 1 by decide, show (2 : Fin 4) ≠ 3 by decide,
-    show (3 : Fin 4) ≠ 0 by decide, show (3 : Fin 4) ≠ 1 by decide, show (3 : Fin 4) ≠ 2 by decide,
-    hterm0 1 (by decide), hterm0 2 (by decide), hterm0 3 (by decide),
-    htermj0 1 (by decide), htermj0 2 (by decide), htermj0 3 (by decide),
-    htermij 1 2 (by decide) (by decide) (by decide),
-    htermij 1 3 (by decide) (by decide) (by decide),
-    htermij 2 1 (by decide) (by decide) (by decide),
-    htermij 2 3 (by decide) (by decide) (by decide),
-    htermij 3 1 (by decide) (by decide) (by decide),
-    htermij 3 2 (by decide) (by decide) (by decide)]
-  ring
+  rw [d.kretschmann_diag_of_pair_only_four hx (bianchiCore_isSmooth ha_sm) hzero,
+      h0 1 (by decide), h0 2 (by decide), h0 3 (by decide),
+      hij 1 2 (by decide) (by decide) (by decide),
+      hij 1 3 (by decide) (by decide) (by decide),
+      hij 2 3 (by decide) (by decide) (by decide)]
 
 end BianchiCore
 

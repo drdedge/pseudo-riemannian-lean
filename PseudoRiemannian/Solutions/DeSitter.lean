@@ -43,50 +43,6 @@ open scoped ContDiff
 
 section ConstantCurvatureHelpers
 
-private lemma riemann_diag_three_distinct {n : ℕ} (d : DiagonalMetric n) {x : Fin n → ℝ}
-    (hx : x ∈ d.domain) {i j l : Fin n} (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
-    d.toMetricField.riemann i j i l x =
-      -partialDeriv l (d.toMetricField.christoffel i i j) x +
-      d.toMetricField.christoffel i i l x * d.toMetricField.christoffel l l j x +
-      d.toMetricField.christoffel i i j x * d.toMetricField.christoffel j l j x -
-      d.toMetricField.christoffel i i l x * d.toMetricField.christoffel i i j x := by
-  unfold MetricField.riemann
-  have hd1 : partialDeriv i (d.toMetricField.christoffel i l j) x = 0 := by
-    rw [partialDeriv_congr_on i d.isOpen_domain hx
-      (fun y hy => d.christoffel_diag_all_ne hy hil hij hjl.symm)]
-    exact partialDeriv_const i 0 x
-  have hs1 : ∑ lam : Fin n,
-      d.toMetricField.christoffel i i lam x * d.toMetricField.christoffel lam l j x =
-      d.toMetricField.christoffel i i l x * d.toMetricField.christoffel l l j x +
-      d.toMetricField.christoffel i i j x * d.toMetricField.christoffel j l j x := by
-    have hl : l ∈ (Finset.univ : Finset (Fin n)) := Finset.mem_univ l
-    have hj : j ∈ (Finset.univ : Finset (Fin n)).erase l :=
-      Finset.mem_erase.mpr ⟨hjl, Finset.mem_univ j⟩
-    rw [← Finset.add_sum_erase _ _ hl, ← Finset.add_sum_erase _ _ hj]
-    have hrest : ∑ lam ∈ ((Finset.univ : Finset (Fin n)).erase l).erase j,
-        d.toMetricField.christoffel i i lam x * d.toMetricField.christoffel lam l j x = 0 := by
-      refine Finset.sum_eq_zero fun lam hlam => ?_
-      have hlj : lam ≠ j := (Finset.mem_erase.mp hlam).1
-      have hll : lam ≠ l := (Finset.mem_erase.mp (Finset.mem_erase.mp hlam).2).1
-      rw [d.christoffel_diag_all_ne hx hll hlj hjl.symm, mul_zero]
-    rw [hrest, add_zero]
-  have hs2 : ∑ lam : Fin n,
-      d.toMetricField.christoffel i l lam x * d.toMetricField.christoffel lam i j x =
-      d.toMetricField.christoffel i i l x * d.toMetricField.christoffel i i j x := by
-    have hi : i ∈ (Finset.univ : Finset (Fin n)) := Finset.mem_univ i
-    rw [← Finset.add_sum_erase _ _ hi]
-    have hrest : ∑ lam ∈ (Finset.univ : Finset (Fin n)).erase i,
-        d.toMetricField.christoffel i l lam x * d.toMetricField.christoffel lam i j x = 0 := by
-      refine Finset.sum_eq_zero fun lam hlam => ?_
-      have hli : lam ≠ i := (Finset.mem_erase.mp hlam).1
-      by_cases hll : lam = l
-      · subst hll
-        rw [d.christoffel_diag_all_ne hx hil.symm hjl.symm hij, mul_zero]
-      · rw [d.christoffel_diag_all_ne hx hil hli.symm (Ne.symm hll), zero_mul]
-    rw [hrest, add_zero, d.toMetricField.christoffel_symm hx i l i]
-  rw [hd1, hs1, hs2]
-  ring
-
 private lemma constCurv_riemannLower_of_diag (d : DiagonalMetric 4) {x : Fin 4 → ℝ}
     (hx : x ∈ d.domain) (hd : d.toMetricField.IsSmooth 2) (C : ℝ)
     (hpair : ∀ {i j : Fin 4}, i ≠ j → d.toMetricField.riemann i j i j x = C * d.diag j x)
@@ -205,93 +161,38 @@ private lemma constCurv_einstein (d : DiagonalMetric 4) {x : Fin 4 → ℝ} (hx 
   ring
 
 private lemma constCurv_kretschmann (d : DiagonalMetric 4) {x : Fin 4 → ℝ} (hx : x ∈ d.domain)
-    (C : ℝ)
+    (hd : d.toMetricField.IsSmooth 2) (C : ℝ)
     (hR : ∀ α β μ ν : Fin 4,
       d.toMetricField.riemannLower α β μ ν x =
         C * (d.toMetricField.val x α μ * d.toMetricField.val x β ν -
              d.toMetricField.val x α ν * d.toMetricField.val x β μ)) :
     d.toMetricField.kretschmann x = 24 * C ^ 2 := by
-  rw [d.kretschmann_diag hx]
-  have hinner : ∀ ρ σ : Fin 4,
-      (∑ μ : Fin 4, ∑ ν : Fin 4,
-        d.diag ρ x * (d.diag σ x)⁻¹ * (d.diag μ x)⁻¹ * (d.diag ν x)⁻¹ *
-          d.toMetricField.riemann ρ σ μ ν x ^ 2) =
-      if ρ = σ then 0 else 2 * C ^ 2 := by
-    intro ρ σ
-    have hdρ : d.diag ρ x ≠ 0 := d.diag_ne_zero x hx ρ
-    have hdσ : d.diag σ x ≠ 0 := d.diag_ne_zero x hx σ
-    by_cases hρσ : ρ = σ
-    · subst hρσ
-      simp only [↓reduceIte]
-      refine Finset.sum_eq_zero fun μ _ => Finset.sum_eq_zero fun ν _ => ?_
-      rw [constCurv_riemann d hx C hR, d.toMetricField_val_apply, d.toMetricField_val_apply]
-      split_ifs <;> ring
-    · simp only [hρσ, ↓reduceIte]
-      have hμ : ∀ μ : Fin 4,
-          (∑ ν : Fin 4,
-            d.diag ρ x * (d.diag σ x)⁻¹ * (d.diag μ x)⁻¹ * (d.diag ν x)⁻¹ *
-              d.toMetricField.riemann ρ σ μ ν x ^ 2) =
-          if μ = ρ then C ^ 2 else if μ = σ then C ^ 2 else 0 := by
-        intro μ
-        by_cases hμρ : μ = ρ
-        · subst μ
-          simp only [↓reduceIte]
-          rw [← Finset.add_sum_erase _ _ (Finset.mem_univ σ)]
-          have hrest : ∑ ν ∈ (Finset.univ : Finset (Fin 4)).erase σ,
-              d.diag ρ x * (d.diag σ x)⁻¹ * (d.diag ρ x)⁻¹ * (d.diag ν x)⁻¹ *
-                d.toMetricField.riemann ρ σ ρ ν x ^ 2 = 0 := by
-            refine Finset.sum_eq_zero fun ν hν => ?_
-            have hνσ : ν ≠ σ := (Finset.mem_erase.mp hν).1
-            rw [constCurv_riemann d hx C hR, d.toMetricField_val_apply, d.toMetricField_val_apply]
-            simp only [↓reduceIte, Ne.symm hνσ, Ne.symm hρσ]
-            split_ifs <;> ring
-          rw [hrest, add_zero, constCurv_riemann d hx C hR,
-              d.toMetricField_val_apply, d.toMetricField_val_apply]
-          simp only [↓reduceIte, hρσ, Ne.symm hρσ]
-          field_simp [hdρ, hdσ]
-          ring
-        · simp only [hμρ, ↓reduceIte]
-          by_cases hμσ : μ = σ
-          · subst μ
-            simp only [↓reduceIte]
-            rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ρ)]
-            have hrest : ∑ ν ∈ (Finset.univ : Finset (Fin 4)).erase ρ,
-                d.diag ρ x * (d.diag σ x)⁻¹ * (d.diag σ x)⁻¹ * (d.diag ν x)⁻¹ *
-                  d.toMetricField.riemann ρ σ σ ν x ^ 2 = 0 := by
-              refine Finset.sum_eq_zero fun ν hν => ?_
-              have hνρ : ν ≠ ρ := (Finset.mem_erase.mp hν).1
-              rw [constCurv_riemann d hx C hR, d.toMetricField_val_apply, d.toMetricField_val_apply]
-              simp only [hρσ, Ne.symm hνρ, ↓reduceIte]
-              ring
-            rw [hrest, add_zero, constCurv_riemann d hx C hR,
-                d.toMetricField_val_apply, d.toMetricField_val_apply]
-            simp only [hρσ, Ne.symm hρσ, ↓reduceIte]
-            field_simp [hdρ, hdσ]
-            ring
-          · simp only [hμσ, ↓reduceIte]
-            refine Finset.sum_eq_zero fun ν _ => ?_
-            rw [constCurv_riemann d hx C hR, d.toMetricField_val_apply, d.toMetricField_val_apply]
-            simp only [Ne.symm hμρ, Ne.symm hμσ, ↓reduceIte]
-            split_ifs <;> ring
-      simp_rw [hμ]
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ρ),
-          ← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨Ne.symm hρσ, Finset.mem_univ σ⟩)]
-      have hrest : ∑ μ ∈ ((Finset.univ : Finset (Fin 4)).erase ρ).erase σ,
-          (if μ = ρ then C ^ 2 else if μ = σ then C ^ 2 else 0) = 0 := by
-        refine Finset.sum_eq_zero fun μ hμ => ?_
-        have h1 : μ ≠ σ := (Finset.mem_erase.mp hμ).1
-        have h2 : μ ≠ ρ := (Finset.mem_erase.mp (Finset.mem_erase.mp hμ).2).1
-        simp [h1, h2]
-      rw [hrest, add_zero]
-      simp only [Ne.symm hρσ, ↓reduceIte]
-      ring
-  simp_rw [hinner]
-  rw [Fin.sum_univ_four]
-  simp only [Fin.sum_univ_four, ↓reduceIte,
-    show (0 : Fin 4) ≠ 1 by decide, show (0 : Fin 4) ≠ 2 by decide, show (0 : Fin 4) ≠ 3 by decide,
-    show (1 : Fin 4) ≠ 0 by decide, show (1 : Fin 4) ≠ 2 by decide, show (1 : Fin 4) ≠ 3 by decide,
-    show (2 : Fin 4) ≠ 0 by decide, show (2 : Fin 4) ≠ 1 by decide, show (2 : Fin 4) ≠ 3 by decide,
-    show (3 : Fin 4) ≠ 0 by decide, show (3 : Fin 4) ≠ 1 by decide, show (3 : Fin 4) ≠ 2 by decide]
+  have hzero : ∀ ρ σ μ ν : Fin 4, ρ ≠ σ → μ ≠ ν →
+      ¬(ρ = μ ∧ σ = ν) → ¬(ρ = ν ∧ σ = μ) → d.toMetricField.riemann ρ σ μ ν x = 0 := by
+    intro ρ σ μ ν _ _ h1 h2
+    rw [constCurv_riemann d hx C hR, d.toMetricField_val_apply, d.toMetricField_val_apply]
+    have ht1 : (if ρ = μ then (1 : ℝ) else 0) * (if σ = ν then d.diag σ x else 0) = 0 := by
+      by_cases hρμ : ρ = μ
+      · have hσν : σ ≠ ν := fun h => h1 ⟨hρμ, h⟩
+        simp [hρμ, hσν]
+      · simp [hρμ]
+    have ht2 : (if ρ = ν then (1 : ℝ) else 0) * (if σ = μ then d.diag σ x else 0) = 0 := by
+      by_cases hρν : ρ = ν
+      · have hσμ : σ ≠ μ := fun h => h2 ⟨hρν, h⟩
+        simp [hρν, hσμ]
+      · simp [hρν]
+    rw [ht1, ht2]
+    ring
+  have hpair : ∀ {i j : Fin 4}, i ≠ j →
+      d.toMetricField.riemann i j i j x / d.diag j x = C := by
+    intro i j hij
+    have hj : d.diag j x ≠ 0 := d.diag_ne_zero x hx j
+    rw [constCurv_riemann d hx C hR, d.toMetricField_val_apply, d.toMetricField_val_apply]
+    simp only [↓reduceIte, hij, Ne.symm hij, one_mul, mul_zero, sub_zero]
+    exact mul_div_cancel_right₀ C hj
+  rw [d.kretschmann_diag_of_pair_only_four hx hd hzero,
+      hpair (by decide), hpair (by decide), hpair (by decide),
+      hpair (by decide), hpair (by decide), hpair (by decide)]
   ring
 
 end ConstantCurvatureHelpers
@@ -515,7 +416,7 @@ private lemma deSitter_riemann_pair (H : ℝ) {i j : Fin 4} (hij : i ≠ j) (x :
 private lemma deSitter_riemann_three_distinct (H : ℝ) {i j l : Fin 4}
     (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) (x : Fin 4 → ℝ) :
     (deSitter H).riemann i j i l x = 0 := by
-  rw [deSitter, riemann_diag_three_distinct (deSitterDiag H) (Set.mem_univ x) hij hil hjl]
+  rw [deSitter, DiagonalMetric.riemann_diag_three_distinct (deSitterDiag H) (Set.mem_univ x) hij hil hjl]
   change -partialDeriv l ((deSitter H).christoffel i i j) x +
     (deSitter H).christoffel i i l x * (deSitter H).christoffel l l j x +
     (deSitter H).christoffel i i j x * (deSitter H).christoffel j l j x -
@@ -576,7 +477,7 @@ theorem deSitter_einstein (H : ℝ) (μ ν : Fin 4) (x : Fin 4 → ℝ) :
 /-- The Kretschmann scalar invariant of de Sitter spacetime: `K = 24 H⁴`. -/
 theorem deSitter_kretschmann (H : ℝ) (x : Fin 4 → ℝ) :
     (deSitter H).kretschmann x = 24 * H ^ 4 := by
-  have h := constCurv_kretschmann (deSitterDiag H) (Set.mem_univ x) (H ^ 2)
+  have h := constCurv_kretschmann (deSitterDiag H) (Set.mem_univ x) (deSitter_isSmooth H 2) (H ^ 2)
     (fun α β γ δ => deSitter_riemannLower H α β γ δ x)
   rw [show (deSitter H).kretschmann x = (deSitterDiag H).toMetricField.kretschmann x from rfl, h]
   ring
@@ -894,7 +795,7 @@ private lemma antiDeSitter_riemann_three_distinct (L : ℝ) (hL : L ≠ 0) {x : 
     (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
     (antiDeSitter L hL).riemann i j i l x = 0 := by
   have hz : x 3 ≠ 0 := ne_of_gt hx
-  rw [antiDeSitter, riemann_diag_three_distinct (antiDeSitterDiag L hL) hx hij hil hjl]
+  rw [antiDeSitter, DiagonalMetric.riemann_diag_three_distinct (antiDeSitterDiag L hL) hx hij hil hjl]
   change -partialDeriv l ((antiDeSitter L hL).christoffel i i j) x +
     (antiDeSitter L hL).christoffel i i l x * (antiDeSitter L hL).christoffel l l j x +
     (antiDeSitter L hL).christoffel i i j x * (antiDeSitter L hL).christoffel j l j x -
@@ -978,8 +879,8 @@ theorem antiDeSitter_einstein (L : ℝ) (hL : L ≠ 0) {x : Fin 4 → ℝ}
 theorem antiDeSitter_kretschmann (L : ℝ) (hL : L ≠ 0) {x : Fin 4 → ℝ}
     (hx : x ∈ antiDeSitterDomain) :
     (antiDeSitter L hL).kretschmann x = 24 / L ^ 4 := by
-  have h := constCurv_kretschmann (antiDeSitterDiag L hL) hx (-(1 / L ^ 2))
-    (fun α β γ δ => antiDeSitter_riemannLower L hL hx α β γ δ)
+  have h := constCurv_kretschmann (antiDeSitterDiag L hL) hx (antiDeSitter_isSmooth L hL 2)
+    (-(1 / L ^ 2)) (fun α β γ δ => antiDeSitter_riemannLower L hL hx α β γ δ)
   change (antiDeSitterDiag L hL).toMetricField.kretschmann x = 24 / L ^ 4
   rw [h]
   ring

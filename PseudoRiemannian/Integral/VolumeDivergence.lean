@@ -25,6 +25,37 @@ namespace PseudoRiemannian
 
 open scoped ContDiff Matrix
 
+/-- Adjugate entry `A.adjugate i k` equals the cofactor sum over permutations sending `i ↦ k`. -/
+theorem adjugate_eq_sum_perm {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (i k : Fin n) :
+    A.adjugate i k =
+      ∑ σ : Equiv.Perm (Fin n),
+        if σ i = k then (Equiv.Perm.sign σ : ℝ) * ∏ j ∈ Finset.univ.erase i, A (σ j) j else 0 := by
+  rw [Matrix.adjugate_apply, Matrix.det_apply]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [Units.smul_def, zsmul_eq_mul]
+  by_cases hσ : σ i = k
+  · simp only [hσ, ↓reduceIte]
+    congr 1
+    rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i)]
+    have hi : Matrix.updateRow A k (Pi.single (M := fun _ : Fin n => ℝ) i 1) (σ i) i = 1 := by
+      rw [hσ, Matrix.updateRow_self, Pi.single_eq_same]
+    rw [hi, one_mul]
+    refine Finset.prod_congr rfl fun j hj => ?_
+    have hne : σ j ≠ k := by
+      intro h
+      exact (Finset.ne_of_mem_erase hj) (σ.injective (h.trans hσ.symm))
+    rw [Matrix.updateRow_ne hne]
+  · simp only [hσ, ↓reduceIte]
+    have hzero : ∏ j : Fin n,
+        Matrix.updateRow A k (Pi.single (M := fun _ : Fin n => ℝ) i 1) (σ j) j = 0 := by
+      refine Finset.prod_eq_zero (Finset.mem_univ (σ.symm k)) ?_
+      have hne : σ.symm k ≠ i := by
+        intro h
+        apply hσ
+        simpa [h] using σ.apply_symm_apply k
+      rw [σ.apply_symm_apply, Matrix.updateRow_self, Pi.single_eq_of_ne hne]
+    rw [hzero, mul_zero]
+
 namespace MetricField
 
 section VolumeDensity
@@ -115,38 +146,6 @@ private theorem partialDeriv_finset_prod {ι : Type*} [DecidableEq ι] (s : Fins
       ring
     rw [h2]
     ring
-
-/-- Helper: adjugate entry `(A.adjugate i k)` equals the cofactor sum over permutations
-sending `i ↦ k`. -/
-private theorem adjugate_eq_sum_perm (A : Matrix (Fin n) (Fin n) ℝ) (i k : Fin n) :
-    A.adjugate i k =
-      ∑ σ : Equiv.Perm (Fin n),
-        if σ i = k then (Equiv.Perm.sign σ : ℝ) * ∏ j ∈ Finset.univ.erase i, A (σ j) j else 0 := by
-  rw [Matrix.adjugate_apply, Matrix.det_apply]
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [Units.smul_def, zsmul_eq_mul]
-  by_cases hσ : σ i = k
-  · simp only [hσ, ↓reduceIte]
-    congr 1
-    rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i)]
-    have hi : Matrix.updateRow A k (Pi.single (M := fun _ : Fin n => ℝ) i 1) (σ i) i = 1 := by
-      rw [hσ, Matrix.updateRow_self, Pi.single_eq_same]
-    rw [hi, one_mul]
-    refine Finset.prod_congr rfl fun j hj => ?_
-    have hne : σ j ≠ k := by
-      intro h
-      exact (Finset.ne_of_mem_erase hj) (σ.injective (h.trans hσ.symm))
-    rw [Matrix.updateRow_ne hne]
-  · simp only [hσ, ↓reduceIte]
-    have hzero : ∏ j : Fin n,
-        Matrix.updateRow A k (Pi.single (M := fun _ : Fin n => ℝ) i 1) (σ j) j = 0 := by
-      refine Finset.prod_eq_zero (Finset.mem_univ (σ.symm k)) ?_
-      have hne : σ.symm k ≠ i := by
-        intro h
-        apply hσ
-        simpa [h] using σ.apply_symm_apply k
-      rw [σ.apply_symm_apply, Matrix.updateRow_self, Pi.single_eq_of_ne hne]
-    rw [hzero, mul_zero]
 
 /-- **Jacobi's formula** for the derivative of the metric determinant:
 `∂_μ (det g) = (det g) * ∑_{α,β} g^{αβ} ∂_μ g_{αβ}` (requires `C^1` metric). -/
@@ -327,6 +326,44 @@ theorem volDensity_mul_divVector {V : (Fin n → ℝ) → Fin n → ℝ} {x : Fi
 
 end VolumeDensity
 
+end MetricField
+
+/-- **Coordinate-box divergence theorem**: for any family of `C^1` functions
+`f : Fin (n + 1) → (Fin (n + 1) → ℝ) → ℝ` on an open set `U` containing a coordinate box
+`Set.Icc a b` (`a ≤ b`), the integral of `∑ i, ∂_i (f i)` over `Set.Icc a b` equals the signed
+sum of boundary face integrals of `f i`. -/
+theorem integral_sum_partialDeriv_box {n : ℕ} {U : Set (Fin (n + 1) → ℝ)} (hU : IsOpen U)
+    {a b : Fin (n + 1) → ℝ} (hle : a ≤ b) (hbox : Set.Icc a b ⊆ U)
+    {f : Fin (n + 1) → (Fin (n + 1) → ℝ) → ℝ}
+    (hf : ∀ i : Fin (n + 1), ContDiffOn ℝ 1 (f i) U) :
+    (∫ x in Set.Icc a b, ∑ i : Fin (n + 1), partialDeriv i (f i) x) =
+      ∑ i : Fin (n + 1),
+        ((∫ y in Set.Icc (a ∘ i.succAbove) (b ∘ i.succAbove), f i (i.insertNth (b i) y)) -
+         (∫ y in Set.Icc (a ∘ i.succAbove) (b ∘ i.succAbove), f i (i.insertNth (a i) y))) := by
+  have hf_cont : ∀ i : Fin (n + 1), ContinuousOn (f i) (Set.Icc a b) :=
+    fun i => (hf i).continuousOn.mono hbox
+  have hf_diff : ∀ x ∈ Set.Icc a b, ∀ i : Fin (n + 1),
+      HasFDerivAt (f i) (fderiv ℝ (f i) x) x := fun x hx i =>
+    (differentiableAt_of_contDiffOn hU (hbox hx) le_rfl (hf i)).hasFDerivAt
+  have hdiv_cont : ContinuousOn (fun x => ∑ i : Fin (n + 1), fderiv ℝ (f i) x (Pi.single i 1))
+      (Set.Icc a b) := by
+    have hdiv_c0 : ContDiffOn ℝ 0 (fun x => ∑ i : Fin (n + 1), partialDeriv i (f i) x) U :=
+      ContDiffOn.sum fun i _ => contDiffOn_partialDeriv i hU (hf i)
+    exact hdiv_c0.continuousOn.mono hbox
+  have hdiv_int : MeasureTheory.IntegrableOn
+      (fun x => ∑ i : Fin (n + 1), fderiv ℝ (f i) x (Pi.single i 1)) (Set.Icc a b) :=
+    hdiv_cont.integrableOn_Icc
+  change (∫ x in Set.Icc a b, ∑ i : Fin (n + 1), fderiv ℝ (f i) x (Pi.single i 1)) = _
+  refine MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable' a b hle f
+    (fun i x => fderiv ℝ (f i) x) ∅ Set.countable_empty hf_cont ?_ hdiv_int
+  intro x hx i
+  have hx_Icc : x ∈ Set.Icc a b := by
+    have hmem : ∀ j : Fin (n + 1), x j ∈ Set.Ioo (a j) (b j) := fun j => hx.1 j (Set.mem_univ j)
+    exact ⟨fun j => (hmem j).1.le, fun j => (hmem j).2.le⟩
+  exact hf_diff x hx_Icc i
+
+namespace MetricField
+
 section DivergenceTheorem
 
 variable {n : ℕ} (g : MetricField (n + 1))
@@ -346,38 +383,15 @@ theorem integral_volDensity_divVector_box
             g.volDensity (i.insertNth (b i) y) * V (i.insertNth (b i) y) i) -
          (∫ y in Set.Icc (a ∘ i.succAbove) (b ∘ i.succAbove),
             g.volDensity (i.insertNth (a i) y) * V (i.insertNth (a i) y) i)) := by
-  let f : Fin (n + 1) → (Fin (n + 1) → ℝ) → ℝ := fun i y => g.volDensity y * V y i
-  have hf_smooth : ∀ i : Fin (n + 1), ContDiffOn ℝ 1 (f i) g.domain :=
-    fun i => (g.contDiffOn_volDensity hg).mul (hV i)
-  have hf_cont : ∀ i : Fin (n + 1), ContinuousOn (f i) (Set.Icc a b) :=
-    fun i => (hf_smooth i).continuousOn.mono hbox
-  have hf_diff : ∀ x ∈ Set.Icc a b, ∀ i : Fin (n + 1),
-      HasFDerivAt (f i) (fderiv ℝ (f i) x) x := by
-    intro x hx i
-    exact (differentiableAt_of_contDiffOn g.isOpen_domain (hbox hx) le_rfl (hf_smooth i)).hasFDerivAt
-  have hdiv_cont : ContinuousOn (fun x => ∑ i : Fin (n + 1), fderiv ℝ (f i) x (Pi.single i 1))
-      (Set.Icc a b) := by
-    have hdiv_c0 : ContDiffOn ℝ 0 (fun x => ∑ i : Fin (n + 1), partialDeriv i (f i) x) g.domain :=
-      ContDiffOn.sum fun i _ => contDiffOn_partialDeriv i g.isOpen_domain (hf_smooth i)
-    exact hdiv_c0.continuousOn.mono hbox
-  have hdiv_int : MeasureTheory.IntegrableOn
-      (fun x => ∑ i : Fin (n + 1), fderiv ℝ (f i) x (Pi.single i 1)) (Set.Icc a b) :=
-    hdiv_cont.integrableOn_Icc
   have hcongr :
       (∫ x in Set.Icc a b, g.volDensity x * (∑ μ : Fin (n + 1), g.covDerivVector V μ μ x)) =
-      (∫ x in Set.Icc a b, ∑ i : Fin (n + 1), fderiv ℝ (f i) x (Pi.single i 1)) := by
+      (∫ x in Set.Icc a b, ∑ i : Fin (n + 1), partialDeriv i (fun y => g.volDensity y * V y i) x) := by
     refine MeasureTheory.setIntegral_congr_fun measurableSet_Icc fun x hx => ?_
-    have hVdiff : ∀ μ : Fin (n + 1), DifferentiableAt ℝ (fun y => V y μ) x :=
-      fun μ => differentiableAt_of_contDiffOn g.isOpen_domain (hbox hx) le_rfl (hV μ)
-    simpa [f, partialDeriv] using g.volDensity_mul_divVector (hbox hx) hg hVdiff
+    exact g.volDensity_mul_divVector (hbox hx) hg fun μ =>
+      differentiableAt_of_contDiffOn g.isOpen_domain (hbox hx) le_rfl (hV μ)
   rw [hcongr]
-  refine MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable' a b hle f
-    (fun i x => fderiv ℝ (f i) x) ∅ Set.countable_empty hf_cont ?_ hdiv_int
-  intro x hx i
-  have hx_Icc : x ∈ Set.Icc a b := by
-    have hmem : ∀ j : Fin (n + 1), x j ∈ Set.Ioo (a j) (b j) := fun j => hx.1 j (Set.mem_univ j)
-    exact ⟨fun j => (hmem j).1.le, fun j => (hmem j).2.le⟩
-  exact hf_diff x hx_Icc i
+  exact integral_sum_partialDeriv_box g.isOpen_domain hle hbox
+    (f := fun i y => g.volDensity y * V y i) fun i => (g.contDiffOn_volDensity hg).mul (hV i)
 
 end DivergenceTheorem
 

@@ -512,10 +512,8 @@ private theorem ks_riemann_swap_first (hx : x ∈ ksDomain A B) (α σ μ ν : F
 private theorem ks_riemann_swap_pair (hx : x ∈ ksDomain A B) (i j : Fin 4) :
     (kantowskiSachs A B hA hB).riemann j i j i x =
       (ksDiag A B hA hB).diag i x * ((ksDiag A B hA hB).diag j x)⁻¹ *
-        (kantowskiSachs A B hA hB).riemann i j i j x := by
-  rw [(kantowskiSachs A B hA hB).riemann_antisymm_last j i j i x,
-      ks_riemann_swap_first hx i j i j]
-  ring
+        (kantowskiSachs A B hA hB).riemann i j i j x :=
+  (ksDiag A B hA hB).riemann_diag_swap_pair hx (ks_isSmooth hA hB) i j
 
 /-- Nonzero Riemann component `R^1_{010} = -A'' / A`. -/
 theorem ks_riemann_1_0_1_0 (hx : x ∈ ksDomain A B) :
@@ -575,13 +573,12 @@ theorem ks_riemann_3_2_3_2 (hx : x ∈ ksDomain A B) :
 private theorem ks_riemann_triple_zero (hx : x ∈ ksDomain A B)
     {i j k : Fin 4} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
     (kantowskiSachs A B hA hB).riemann i j i k x = 0 := by
-  unfold MetricField.riemann
-  have h1 : partialDeriv i ((kantowskiSachs A B hA hB).christoffel i k j) x = 0 := by
-    have hall : ∀ y ∈ ksDomain A B, (kantowskiSachs A B hA hB).christoffel i k j y = 0 :=
-      fun _ hy => (ksDiag A B hA hB).christoffel_diag_all_ne hy hik hij hjk.symm
-    rw [partialDeriv_congr_on i (isOpen_ksDomain hA.continuous hB.continuous) hx hall]
-    exact partialDeriv_const i 0 x
-  have h2 : partialDeriv k ((kantowskiSachs A B hA hB).christoffel i i j) x = 0 := by
+  rw [kantowskiSachs, DiagonalMetric.riemann_diag_three_distinct (ksDiag A B hA hB) hx hij hik hjk]
+  change -partialDeriv k ((kantowskiSachs A B hA hB).christoffel i i j) x +
+    (kantowskiSachs A B hA hB).christoffel i i k x * (kantowskiSachs A B hA hB).christoffel k k j x +
+    (kantowskiSachs A B hA hB).christoffel i i j x * (kantowskiSachs A B hA hB).christoffel j k j x -
+    (kantowskiSachs A B hA hB).christoffel i i k x * (kantowskiSachs A B hA hB).christoffel i i j x = 0
+  have hd : partialDeriv k ((kantowskiSachs A B hA hB).christoffel i i j) x = 0 := by
     have hdiff_A'A : DifferentiableAt ℝ (fun t => deriv A t / A t) (x 0) :=
       (ks_diff_deriv_fn hA (x 0)).div (ks_diff_fn hA (x 0)) hx.1
     have hdiff_B'B : DifferentiableAt ℝ (fun t => deriv B t / B t) (x 0) :=
@@ -618,161 +615,70 @@ private theorem ks_riemann_triple_zero (hx : x ∈ ksDomain A B)
           partialDeriv_comp_coord (φ := fun θ => Real.cos θ / Real.sin θ) k 2 hdiff_cot]
         simp [hjk]
     · exact ks_partialDeriv_christoffel_zero hx k hsup
-  have hsum :
-      ∑ lam : Fin 4,
-        (kantowskiSachs A B hA hB).christoffel i i lam x *
-          (kantowskiSachs A B hA hB).christoffel lam k j x -
-      ∑ lam : Fin 4,
-        (kantowskiSachs A B hA hB).christoffel i k lam x *
-          (kantowskiSachs A B hA hB).christoffel lam i j x = 0 := by
-    have hkill1 : ∀ lam : Fin 4,
-        (kantowskiSachs A B hA hB).christoffel i i lam x *
-          (kantowskiSachs A B hA hB).christoffel lam k j x =
-          if lam = j then
-            (kantowskiSachs A B hA hB).christoffel i i j x *
-              (kantowskiSachs A B hA hB).christoffel j k j x
-          else if lam = k then
-            (kantowskiSachs A B hA hB).christoffel i i k x *
-              (kantowskiSachs A B hA hB).christoffel k k j x
-          else 0 := by
-      intro lam
-      split_ifs with hlj hlk
-      · rw [hlj]
-      · rw [hlk]
-      · have h0 : (kantowskiSachs A B hA hB).christoffel lam k j x = 0 :=
-          (ksDiag A B hA hB).christoffel_diag_all_ne hx hlk hlj hjk.symm
-        rw [h0, mul_zero]
-    have hkill2 : ∀ lam : Fin 4,
-        (kantowskiSachs A B hA hB).christoffel i k lam x *
-          (kantowskiSachs A B hA hB).christoffel lam i j x =
-          if lam = i then
-            (kantowskiSachs A B hA hB).christoffel i k i x *
-              (kantowskiSachs A B hA hB).christoffel i i j x
-          else 0 := by
-      intro lam
-      split_ifs with hli
-      · rw [hli]
-      · by_cases hlk : lam = k
-        · rw [hlk]
-          have h0 : (kantowskiSachs A B hA hB).christoffel k i j x = 0 :=
-            (ksDiag A B hA hB).christoffel_diag_all_ne hx hik.symm hjk.symm hij
-          rw [h0, mul_zero]
-        · have h0 : (kantowskiSachs A B hA hB).christoffel i k lam x = 0 :=
-            (ksDiag A B hA hB).christoffel_diag_all_ne hx hik (Ne.symm hli) (Ne.symm hlk)
-          rw [h0, zero_mul]
-    rw [Finset.sum_congr rfl (fun lam _ => hkill1 lam),
-        Finset.sum_congr rfl (fun lam _ => hkill2 lam)]
-    have hsum1 :
-        ∑ lam : Fin 4,
-          (if lam = j then
-            (kantowskiSachs A B hA hB).christoffel i i j x *
-              (kantowskiSachs A B hA hB).christoffel j k j x
-           else if lam = k then
-            (kantowskiSachs A B hA hB).christoffel i i k x *
-              (kantowskiSachs A B hA hB).christoffel k k j x
-           else 0) =
-        (kantowskiSachs A B hA hB).christoffel i i j x *
-          (kantowskiSachs A B hA hB).christoffel j k j x +
-        (kantowskiSachs A B hA hB).christoffel i i k x *
-          (kantowskiSachs A B hA hB).christoffel k k j x := by
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ j)]
-      rw [ite_eq_left_iff.mpr (fun h => absurd rfl h)]
-      have hk_mem : k ∈ (Finset.univ : Finset (Fin 4)).erase j :=
-        Finset.mem_erase.mpr ⟨hjk.symm, Finset.mem_univ k⟩
-      rw [← Finset.add_sum_erase _ _ hk_mem]
-      rw [ite_eq_right_iff.mpr (fun h => absurd h hjk.symm),
-          ite_eq_left_iff.mpr (fun h => absurd rfl h)]
-      have hrest : ∑ lam ∈ ((Finset.univ : Finset (Fin 4)).erase j).erase k,
-          (if lam = j then
-            (kantowskiSachs A B hA hB).christoffel i i j x *
-              (kantowskiSachs A B hA hB).christoffel j k j x
-           else if lam = k then
-            (kantowskiSachs A B hA hB).christoffel i i k x *
-              (kantowskiSachs A B hA hB).christoffel k k j x
-           else 0) = 0 := by
-        refine Finset.sum_eq_zero fun lam hlam => ?_
-        have hlk : lam ≠ k := (Finset.mem_erase.mp hlam).1
-        have hlj : lam ≠ j := (Finset.mem_erase.mp (Finset.mem_erase.mp hlam).2).1
-        rw [ite_eq_right_iff.mpr (fun h => absurd h hlj),
-            ite_eq_right_iff.mpr (fun h => absurd h hlk)]
-      rw [hrest, add_zero]
-    have hsum2 :
-        ∑ lam : Fin 4,
-          (if lam = i then
-            (kantowskiSachs A B hA hB).christoffel i k i x *
-              (kantowskiSachs A B hA hB).christoffel i i j x
-           else 0) =
-        (kantowskiSachs A B hA hB).christoffel i k i x *
-          (kantowskiSachs A B hA hB).christoffel i i j x := by
-      simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-    rw [hsum1, hsum2, (kantowskiSachs A B hA hB).christoffel_symm hx i k i,
-        (kantowskiSachs A B hA hB).christoffel_symm hx j k j]
-    clear h1 h2 hkill1 hkill2 hsum1 hsum2
-    have h0_zero : ∀ b : Fin 4, (kantowskiSachs A B hA hB).christoffel 0 0 b x = 0 := by
-      intro b
-      refine ks_christoffel_eq_zero hx ?_
-      fin_cases b <;> simp [ksChristoffelSupport]
-    have h1_zero : ∀ b : Fin 4, b ≠ 0 → (kantowskiSachs A B hA hB).christoffel 1 1 b x = 0 := by
-      intro b hb
-      refine ks_christoffel_eq_zero hx ?_
-      fin_cases b
-      · exact absurd rfl hb
-      · simp [ksChristoffelSupport]
-      · simp [ksChristoffelSupport]
-      · simp [ksChristoffelSupport]
-    have h2_zero : ∀ b : Fin 4, b ≠ 0 → (kantowskiSachs A B hA hB).christoffel 2 2 b x = 0 := by
-      intro b hb
-      refine ks_christoffel_eq_zero hx ?_
-      fin_cases b
-      · exact absurd rfl hb
-      · simp [ksChristoffelSupport]
-      · simp [ksChristoffelSupport]
-      · simp [ksChristoffelSupport]
-    have h3_zero : (kantowskiSachs A B hA hB).christoffel 3 3 1 x = 0 :=
-      ks_christoffel_eq_zero hx (by simp [ksChristoffelSupport])
-    match i with
-    | 0 => rw [h0_zero j, h0_zero k]; ring
-    | 1 =>
-      by_cases hj0 : j = 0
-      · subst hj0; rw [h1_zero k hjk.symm, h0_zero k]; ring
-      · by_cases hk0 : k = 0
-        · subst hk0; rw [h1_zero j hj0, h0_zero j]; ring
-        · rw [h1_zero j hj0, h1_zero k hk0]; ring
-    | 2 =>
-      by_cases hj0 : j = 0
-      · subst hj0; rw [h2_zero k hjk.symm, h0_zero k]; ring
-      · by_cases hk0 : k = 0
-        · subst hk0; rw [h2_zero j hj0, h0_zero j]; ring
-        · rw [h2_zero j hj0, h2_zero k hk0]; ring
-    | 3 =>
-      match j with
-      | 0 =>
-        match k with
-        | 0 => exact absurd rfl hjk
-        | 1 => rw [h3_zero, h0_zero 1]; ring
-        | 2 =>
-          rw [ks_christoffel_3_3_0 hx, ks_christoffel_3_3_2 hx,
-              ks_christoffel_2_2_0 hx, h0_zero 2]
-          ring
-        | 3 => exact absurd rfl hik
-      | 1 =>
-        match k with
-        | 0 => rw [h3_zero, h0_zero 1]; ring
-        | 1 => exact absurd rfl hjk
-        | 2 => rw [h3_zero, h2_zero 1 (by decide)]; ring
-        | 3 => exact absurd rfl hik
+  rw [hd, neg_zero, zero_add, (kantowskiSachs A B hA hB).christoffel_symm hx j k j]
+  have h0_zero : ∀ b : Fin 4, (kantowskiSachs A B hA hB).christoffel 0 0 b x = 0 := by
+    intro b
+    refine ks_christoffel_eq_zero hx ?_
+    fin_cases b <;> simp [ksChristoffelSupport]
+  have h1_zero : ∀ b : Fin 4, b ≠ 0 → (kantowskiSachs A B hA hB).christoffel 1 1 b x = 0 := by
+    intro b hb
+    refine ks_christoffel_eq_zero hx ?_
+    fin_cases b
+    · exact absurd rfl hb
+    · simp [ksChristoffelSupport]
+    · simp [ksChristoffelSupport]
+    · simp [ksChristoffelSupport]
+  have h2_zero : ∀ b : Fin 4, b ≠ 0 → (kantowskiSachs A B hA hB).christoffel 2 2 b x = 0 := by
+    intro b hb
+    refine ks_christoffel_eq_zero hx ?_
+    fin_cases b
+    · exact absurd rfl hb
+    · simp [ksChristoffelSupport]
+    · simp [ksChristoffelSupport]
+    · simp [ksChristoffelSupport]
+  have h3_zero : (kantowskiSachs A B hA hB).christoffel 3 3 1 x = 0 :=
+    ks_christoffel_eq_zero hx (by simp [ksChristoffelSupport])
+  match i with
+  | 0 => rw [h0_zero j, h0_zero k]; ring
+  | 1 =>
+    by_cases hj0 : j = 0
+    · subst hj0; rw [h1_zero k hjk.symm, h0_zero k]; ring
+    · by_cases hk0 : k = 0
+      · subst hk0; rw [h1_zero j hj0, h0_zero j]; ring
+      · rw [h1_zero j hj0, h1_zero k hk0]; ring
+  | 2 =>
+    by_cases hj0 : j = 0
+    · subst hj0; rw [h2_zero k hjk.symm, h0_zero k]; ring
+    · by_cases hk0 : k = 0
+      · subst hk0; rw [h2_zero j hj0, h0_zero j]; ring
+      · rw [h2_zero j hj0, h2_zero k hk0]; ring
+  | 3 =>
+    match j with
+    | 0 =>
+      match k with
+      | 0 => exact absurd rfl hjk
+      | 1 => rw [h3_zero, h0_zero 1]; ring
       | 2 =>
-        match k with
-        | 0 =>
-          rw [ks_christoffel_3_3_0 hx, ks_christoffel_3_3_2 hx,
-              ks_christoffel_2_2_0 hx, h0_zero 2]
-          ring
-        | 1 => rw [h3_zero, h2_zero 1 (by decide)]; ring
-        | 2 => exact absurd rfl hjk
-        | 3 => exact absurd rfl hik
-      | 3 => exact absurd rfl hij
-  rw [h1, h2]
-  linarith
+        rw [ks_christoffel_3_3_0 hx, ks_christoffel_3_3_2 hx,
+            ks_christoffel_2_2_0 hx, h0_zero 2]
+        ring
+      | 3 => exact absurd rfl hik
+    | 1 =>
+      match k with
+      | 0 => rw [h3_zero, h0_zero 1]; ring
+      | 1 => exact absurd rfl hjk
+      | 2 => rw [h3_zero, h2_zero 1 (by decide)]; ring
+      | 3 => exact absurd rfl hik
+    | 2 =>
+      match k with
+      | 0 =>
+        rw [ks_christoffel_3_3_0 hx, ks_christoffel_3_3_2 hx,
+            ks_christoffel_2_2_0 hx, h0_zero 2]
+        ring
+      | 1 => rw [h3_zero, h2_zero 1 (by decide)]; ring
+      | 2 => exact absurd rfl hjk
+      | 3 => exact absurd rfl hik
+    | 3 => exact absurd rfl hij
 
 /-- Every Riemann tensor component `R^ρ_{σμν}` vanishes on `ksDomain A B` unless
 `ρ ≠ σ` and `{ρ, σ} = {μ, ν}` (i.e. `(ρ = μ ∧ σ = ν) ∨ (ρ = ν ∧ σ = μ)`). -/
@@ -966,95 +872,6 @@ section Kretschmann
 
 variable {A B : ℝ → ℝ} {hA : ContDiff ℝ 2 A} {hB : ContDiff ℝ 2 B} {x : Fin 4 → ℝ}
 
-private theorem ks_kretschmann_inner_sum (hx : x ∈ ksDomain A B) (ρ σ : Fin 4) :
-    ∑ μ : Fin 4, ∑ ν : Fin 4,
-      (ksDiag A B hA hB).diag ρ x * ((ksDiag A B hA hB).diag σ x)⁻¹ *
-        ((ksDiag A B hA hB).diag μ x)⁻¹ * ((ksDiag A B hA hB).diag ν x)⁻¹ *
-        (kantowskiSachs A B hA hB).riemann ρ σ μ ν x ^ 2 =
-      if ρ = σ then 0
-      else 2 * ((ksDiag A B hA hB).diag σ x)⁻¹ ^ 2 *
-        (kantowskiSachs A B hA hB).riemann ρ σ ρ σ x ^ 2 := by
-  by_cases hρσ : ρ = σ
-  · subst hρσ
-    simp only [↓reduceIte]
-    refine Finset.sum_eq_zero fun μ _ => Finset.sum_eq_zero fun ν _ => ?_
-    have h0 : (kantowskiSachs A B hA hB).riemann ρ ρ μ ν x = 0 :=
-      (ksDiag A B hA hB).riemann_diag_first_eq_zero hx (ks_isSmooth hA hB) ρ μ ν
-    rw [h0]
-    ring
-  · simp only [hρσ, ↓reduceIte]
-    have hρ_ne : (ksDiag A B hA hB).diag ρ x ≠ 0 :=
-      (ksDiag A B hA hB).diag_ne_zero x hx ρ
-    have hterm : ∀ μ ν : Fin 4,
-        (ksDiag A B hA hB).diag ρ x * ((ksDiag A B hA hB).diag σ x)⁻¹ *
-          ((ksDiag A B hA hB).diag μ x)⁻¹ * ((ksDiag A B hA hB).diag ν x)⁻¹ *
-          (kantowskiSachs A B hA hB).riemann ρ σ μ ν x ^ 2 =
-        if (μ = ρ ∧ ν = σ) ∨ (μ = σ ∧ ν = ρ) then
-          ((ksDiag A B hA hB).diag σ x)⁻¹ ^ 2 * (kantowskiSachs A B hA hB).riemann ρ σ ρ σ x ^ 2
-        else 0 := by
-      intro μ ν
-      split_ifs with h
-      · rcases h with ⟨hμ, hν⟩ | ⟨hμ, hν⟩
-        · rw [hμ, hν]
-          have hcancel : (ksDiag A B hA hB).diag ρ x * ((ksDiag A B hA hB).diag ρ x)⁻¹ = 1 :=
-            mul_inv_cancel₀ hρ_ne
-          calc
-            (ksDiag A B hA hB).diag ρ x * ((ksDiag A B hA hB).diag σ x)⁻¹ *
-                ((ksDiag A B hA hB).diag ρ x)⁻¹ * ((ksDiag A B hA hB).diag σ x)⁻¹ *
-                (kantowskiSachs A B hA hB).riemann ρ σ ρ σ x ^ 2
-              = ((ksDiag A B hA hB).diag ρ x * ((ksDiag A B hA hB).diag ρ x)⁻¹) *
-                  (((ksDiag A B hA hB).diag σ x)⁻¹ ^ 2 *
-                    (kantowskiSachs A B hA hB).riemann ρ σ ρ σ x ^ 2) := by ring
-            _ = ((ksDiag A B hA hB).diag σ x)⁻¹ ^ 2 *
-                  (kantowskiSachs A B hA hB).riemann ρ σ ρ σ x ^ 2 := by rw [hcancel, one_mul]
-        · rw [hμ, hν, (kantowskiSachs A B hA hB).riemann_antisymm_last ρ σ σ ρ x, neg_sq]
-          have hcancel : (ksDiag A B hA hB).diag ρ x * ((ksDiag A B hA hB).diag ρ x)⁻¹ = 1 :=
-            mul_inv_cancel₀ hρ_ne
-          calc
-            (ksDiag A B hA hB).diag ρ x * ((ksDiag A B hA hB).diag σ x)⁻¹ *
-                ((ksDiag A B hA hB).diag σ x)⁻¹ * ((ksDiag A B hA hB).diag ρ x)⁻¹ *
-                (kantowskiSachs A B hA hB).riemann ρ σ ρ σ x ^ 2
-              = ((ksDiag A B hA hB).diag ρ x * ((ksDiag A B hA hB).diag ρ x)⁻¹) *
-                  (((ksDiag A B hA hB).diag σ x)⁻¹ ^ 2 *
-                    (kantowskiSachs A B hA hB).riemann ρ σ ρ σ x ^ 2) := by ring
-            _ = ((ksDiag A B hA hB).diag σ x)⁻¹ ^ 2 *
-                  (kantowskiSachs A B hA hB).riemann ρ σ ρ σ x ^ 2 := by rw [hcancel, one_mul]
-      · push Not at h
-        have hzero : (kantowskiSachs A B hA hB).riemann ρ σ μ ν x = 0 := by
-          refine ks_riemann_eq_zero hx (Or.inr (Or.inr ⟨?_, ?_⟩))
-          · intro h'; exact h.1 h'.1.symm h'.2.symm
-          · intro h'; exact h.2 h'.2.symm h'.1.symm
-        rw [hzero]
-        ring
-    simp_rw [hterm]
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ρ)]
-    have hσ_mem : σ ∈ (Finset.univ : Finset (Fin 4)).erase ρ :=
-      Finset.mem_erase.mpr ⟨Ne.symm hρσ, Finset.mem_univ σ⟩
-    rw [← Finset.add_sum_erase _ _ hσ_mem]
-    have hrest : ∑ μ ∈ ((Finset.univ : Finset (Fin 4)).erase ρ).erase σ,
-        ∑ ν : Fin 4,
-          (if (μ = ρ ∧ ν = σ) ∨ (μ = σ ∧ ν = ρ) then
-            ((ksDiag A B hA hB).diag σ x)⁻¹ ^ 2 * (kantowskiSachs A B hA hB).riemann ρ σ ρ σ x ^ 2
-          else 0) = 0 := by
-      refine Finset.sum_eq_zero fun μ hμ => Finset.sum_eq_zero fun ν _ => ?_
-      have hμσ : μ ≠ σ := (Finset.mem_erase.mp hμ).1
-      have hμρ : μ ≠ ρ := (Finset.mem_erase.mp (Finset.mem_erase.mp hμ).2).1
-      simp [hμρ, hμσ]
-    have hρ_sum : ∑ ν : Fin 4,
-        (if (ρ = ρ ∧ ν = σ) ∨ (ρ = σ ∧ ν = ρ) then
-          ((ksDiag A B hA hB).diag σ x)⁻¹ ^ 2 * (kantowskiSachs A B hA hB).riemann ρ σ ρ σ x ^ 2
-        else 0) =
-        ((ksDiag A B hA hB).diag σ x)⁻¹ ^ 2 * (kantowskiSachs A B hA hB).riemann ρ σ ρ σ x ^ 2 := by
-      simp [hρσ]
-    have hσ_sum : ∑ ν : Fin 4,
-        (if (σ = ρ ∧ ν = σ) ∨ (σ = σ ∧ ν = ρ) then
-          ((ksDiag A B hA hB).diag σ x)⁻¹ ^ 2 * (kantowskiSachs A B hA hB).riemann ρ σ ρ σ x ^ 2
-        else 0) =
-        ((ksDiag A B hA hB).diag σ x)⁻¹ ^ 2 * (kantowskiSachs A B hA hB).riemann ρ σ ρ σ x ^ 2 := by
-      simp [Ne.symm hρσ]
-    rw [hrest, hρ_sum, hσ_sum]
-    ring
-
 /-- The Kretschmann scalar curvature invariant of the 4D Kantowski–Sachs spacetime:
 `K = 4 ((A'' / A)² + 2 (B'' / B)² + 2 (A' B' / (A B))² + ((1 + B'²) / B²)²)`. -/
 theorem ks_kretschmann (hx : x ∈ ksDomain A B) :
@@ -1063,27 +880,21 @@ theorem ks_kretschmann (hx : x ∈ ksDomain A B) :
            2 * (deriv (deriv B) (x 0) / B (x 0)) ^ 2 +
            2 * (deriv A (x 0) * deriv B (x 0) / (A (x 0) * B (x 0))) ^ 2 +
            ((1 + deriv B (x 0) ^ 2) / B (x 0) ^ 2) ^ 2) := by
-  have hk := (ksDiag A B hA hB).kretschmann_diag hx
-  change (kantowskiSachs A B hA hB).kretschmann x =
-    ∑ ρ : Fin 4, ∑ σ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-      (ksDiag A B hA hB).diag ρ x * ((ksDiag A B hA hB).diag σ x)⁻¹ *
-        ((ksDiag A B hA hB).diag μ x)⁻¹ * ((ksDiag A B hA hB).diag ν x)⁻¹ *
-        (kantowskiSachs A B hA hB).riemann ρ σ μ ν x ^ 2 at hk
-  rw [hk]
-  simp_rw [ks_kretschmann_inner_sum hx]
-  simp only [Fin.sum_univ_four]
-  simp only [↓reduceIte, show ((0 : Fin 4) = 1) = False by decide,
-    show ((0 : Fin 4) = 2) = False by decide, show ((0 : Fin 4) = 3) = False by decide,
-    show ((1 : Fin 4) = 0) = False by decide, show ((1 : Fin 4) = 2) = False by decide,
-    show ((1 : Fin 4) = 3) = False by decide, show ((2 : Fin 4) = 0) = False by decide,
-    show ((2 : Fin 4) = 1) = False by decide, show ((2 : Fin 4) = 3) = False by decide,
-    show ((3 : Fin 4) = 0) = False by decide, show ((3 : Fin 4) = 1) = False by decide,
-    show ((3 : Fin 4) = 2) = False by decide]
+  have hzero : ∀ ρ σ μ ν : Fin 4, ρ ≠ σ → μ ≠ ν →
+      ¬(ρ = μ ∧ σ = ν) → ¬(ρ = ν ∧ σ = μ) →
+      (ksDiag A B hA hB).toMetricField.riemann ρ σ μ ν x = 0 :=
+    fun _ _ _ _ _ _ h1 h2 => ks_riemann_eq_zero hx (Or.inr (Or.inr ⟨h1, h2⟩))
+  rw [kantowskiSachs,
+      (ksDiag A B hA hB).kretschmann_diag_of_pair_only_four hx (ks_isSmooth hA hB) hzero]
+  change 4 * (((kantowskiSachs A B hA hB).riemann 0 1 0 1 x / (ksDiag A B hA hB).diag 1 x) ^ 2 +
+    ((kantowskiSachs A B hA hB).riemann 0 2 0 2 x / (ksDiag A B hA hB).diag 2 x) ^ 2 +
+    ((kantowskiSachs A B hA hB).riemann 0 3 0 3 x / (ksDiag A B hA hB).diag 3 x) ^ 2 +
+    ((kantowskiSachs A B hA hB).riemann 1 2 1 2 x / (ksDiag A B hA hB).diag 2 x) ^ 2 +
+    ((kantowskiSachs A B hA hB).riemann 1 3 1 3 x / (ksDiag A B hA hB).diag 3 x) ^ 2 +
+    ((kantowskiSachs A B hA hB).riemann 2 3 2 3 x / (ksDiag A B hA hB).diag 3 x) ^ 2) = _
   rw [ks_riemann_0_1_0_1 hx, ks_riemann_0_2_0_2 hx, ks_riemann_0_3_0_3 hx,
-      ks_riemann_1_0_1_0 hx, ks_riemann_1_2_1_2 hx, ks_riemann_1_3_1_3 hx,
-      ks_riemann_2_0_2_0 hx, ks_riemann_2_1_2_1 hx, ks_riemann_2_3_2_3 hx,
-      ks_riemann_3_0_3_0 hx, ks_riemann_3_1_3_1 hx, ks_riemann_3_2_3_2 hx]
-  simp only [ksDiag_diag_0, ksDiag_diag_1, ksDiag_diag_2, ksDiag_diag_3]
+      ks_riemann_1_2_1_2 hx, ks_riemann_1_3_1_3 hx, ks_riemann_2_3_2_3 hx]
+  simp only [ksDiag_diag_1, ksDiag_diag_2, ksDiag_diag_3]
   have hA0 : A (x 0) ≠ 0 := hx.1
   have hB0 : B (x 0) ≠ 0 := hx.2.1
   have hsin : Real.sin (x 2) ≠ 0 := hx.2.2

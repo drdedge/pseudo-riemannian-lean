@@ -823,52 +823,6 @@ theorem flrw_riemann_ijij {x : Fin 4 → ℝ} (hx : x ∈ flrwDomain a k)
   · exact swap_pair h23
   · exact absurd rfl hij
 
-/-- Helper: for any diagonal metric and pairwise distinct indices `i, j, l`,
-`R^i_{jil} = -∂_l Γ^i_{ij} + Γ^i_{il} Γ^l_{lj} + Γ^i_{ij} Γ^j_{lj} - Γ^i_{il} Γ^i_{ij}`. -/
-private lemma riemann_diag_three_distinct {n : ℕ} (d : DiagonalMetric n) {x : Fin n → ℝ}
-    (hx : x ∈ d.domain) {i j l : Fin n} (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
-    d.toMetricField.riemann i j i l x =
-      -partialDeriv l (d.toMetricField.christoffel i i j) x +
-      d.toMetricField.christoffel i i l x * d.toMetricField.christoffel l l j x +
-      d.toMetricField.christoffel i i j x * d.toMetricField.christoffel j l j x -
-      d.toMetricField.christoffel i i l x * d.toMetricField.christoffel i i j x := by
-  unfold MetricField.riemann
-  have hd1 : partialDeriv i (d.toMetricField.christoffel i l j) x = 0 := by
-    rw [partialDeriv_congr_on i d.isOpen_domain hx
-      (fun y hy => d.christoffel_diag_all_ne hy hil hij hjl.symm)]
-    exact partialDeriv_const i 0 x
-  have hs1 : ∑ lam : Fin n,
-      d.toMetricField.christoffel i i lam x * d.toMetricField.christoffel lam l j x =
-      d.toMetricField.christoffel i i l x * d.toMetricField.christoffel l l j x +
-      d.toMetricField.christoffel i i j x * d.toMetricField.christoffel j l j x := by
-    have hl : l ∈ (Finset.univ : Finset (Fin n)) := Finset.mem_univ l
-    have hj : j ∈ (Finset.univ : Finset (Fin n)).erase l :=
-      Finset.mem_erase.mpr ⟨hjl, Finset.mem_univ j⟩
-    rw [← Finset.add_sum_erase _ _ hl, ← Finset.add_sum_erase _ _ hj]
-    have hrest : ∑ lam ∈ ((Finset.univ : Finset (Fin n)).erase l).erase j,
-        d.toMetricField.christoffel i i lam x * d.toMetricField.christoffel lam l j x = 0 := by
-      refine Finset.sum_eq_zero fun lam hlam => ?_
-      have hlj : lam ≠ j := (Finset.mem_erase.mp hlam).1
-      have hll : lam ≠ l := (Finset.mem_erase.mp (Finset.mem_erase.mp hlam).2).1
-      rw [d.christoffel_diag_all_ne hx hll hlj hjl.symm, mul_zero]
-    rw [hrest, add_zero]
-  have hs2 : ∑ lam : Fin n,
-      d.toMetricField.christoffel i l lam x * d.toMetricField.christoffel lam i j x =
-      d.toMetricField.christoffel i i l x * d.toMetricField.christoffel i i j x := by
-    have hi : i ∈ (Finset.univ : Finset (Fin n)) := Finset.mem_univ i
-    rw [← Finset.add_sum_erase _ _ hi]
-    have hrest : ∑ lam ∈ (Finset.univ : Finset (Fin n)).erase i,
-        d.toMetricField.christoffel i l lam x * d.toMetricField.christoffel lam i j x = 0 := by
-      refine Finset.sum_eq_zero fun lam hlam => ?_
-      have hli : lam ≠ i := (Finset.mem_erase.mp hlam).1
-      by_cases hll : lam = l
-      · subst hll
-        rw [d.christoffel_diag_all_ne hx hil.symm hjl.symm hij, mul_zero]
-      · rw [d.christoffel_diag_all_ne hx hil hli.symm (Ne.symm hll), zero_mul]
-    rw [hrest, add_zero, d.toMetricField.christoffel_symm hx i l i]
-  rw [hd1, hs1, hs2]
-  ring
-
 private lemma flrw_partialDeriv_christoffel_iij_eq_zero {x : Fin 4 → ℝ} (hx : x ∈ flrwDomain a k)
     {i j l : Fin 4} (hij : i ≠ j) (hjl : j ≠ l) :
     partialDeriv l ((flrw a k ha).christoffel i i j) x = 0 := by
@@ -915,7 +869,7 @@ private lemma flrw_partialDeriv_christoffel_iij_eq_zero {x : Fin 4 → ℝ} (hx 
 theorem flrw_riemann_three_distinct {x : Fin 4 → ℝ} (hx : x ∈ flrwDomain a k)
     {i j l : Fin 4} (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
     (flrw a k ha).riemann i j i l x = 0 := by
-  rw [flrw, riemann_diag_three_distinct (flrwDiag a k ha) hx hij hil hjl]
+  rw [flrw, DiagonalMetric.riemann_diag_three_distinct (flrwDiag a k ha) hx hij hil hjl]
   change -partialDeriv l ((flrw a k ha).christoffel i i j) x +
     (flrw a k ha).christoffel i i l x * (flrw a k ha).christoffel l l j x +
     (flrw a k ha).christoffel i i j x * (flrw a k ha).christoffel j l j x -
@@ -1119,226 +1073,38 @@ theorem flrw_kretschmann {x : Fin 4 → ℝ} (hx : x ∈ flrwDomain a k) :
       12 * ((deriv (deriv a) (x 0) / a (x 0)) ^ 2 +
             (deriv a (x 0) ^ 2 + k) ^ 2 / a (x 0) ^ 4) := by
   have ha0 : a (x 0) ≠ 0 := hx.1
-  have hinner : ∀ ρ σ : Fin 4,
-      (∑ μ : Fin 4, ∑ ν : Fin 4,
-        (flrwDiag a k ha).diag ρ x * ((flrwDiag a k ha).diag σ x)⁻¹ *
-        ((flrwDiag a k ha).diag μ x)⁻¹ * ((flrwDiag a k ha).diag ν x)⁻¹ *
-        (flrw a k ha).riemann ρ σ μ ν x ^ 2) =
-      if ρ = σ then 0
-      else 2 * (((flrwDiag a k ha).diag σ x)⁻¹ * (flrw a k ha).riemann ρ σ ρ σ x) ^ 2 := by
-    intro ρ σ
-    by_cases hρσ : ρ = σ
-    · subst hρσ
-      simp only [↓reduceIte]
-      refine Finset.sum_eq_zero fun μ _ => Finset.sum_eq_zero fun ν _ => ?_
-      have h0 : (flrw a k ha).riemann ρ ρ μ ν x = 0 :=
-        (flrwDiag a k ha).riemann_diag_first_eq_zero hx (flrw_isSmooth ha) ρ μ ν
-      rw [h0]
-      ring
-    · simp only [hρσ, ↓reduceIte]
-      have hdρ : (flrwDiag a k ha).diag ρ x ≠ 0 := (flrwDiag a k ha).diag_ne_zero x hx ρ
-      have hdσ : (flrwDiag a k ha).diag σ x ≠ 0 := (flrwDiag a k ha).diag_ne_zero x hx σ
-      have hμ : ∀ μ : Fin 4,
-          (∑ ν : Fin 4,
-            (flrwDiag a k ha).diag ρ x * ((flrwDiag a k ha).diag σ x)⁻¹ *
-            ((flrwDiag a k ha).diag μ x)⁻¹ * ((flrwDiag a k ha).diag ν x)⁻¹ *
-            (flrw a k ha).riemann ρ σ μ ν x ^ 2) =
-          if μ = ρ then
-            (((flrwDiag a k ha).diag σ x)⁻¹ * (flrw a k ha).riemann ρ σ ρ σ x) ^ 2
-          else if μ = σ then
-            (((flrwDiag a k ha).diag σ x)⁻¹ * (flrw a k ha).riemann ρ σ ρ σ x) ^ 2
-          else 0 := by
-        intro μ
-        by_cases hμρ : μ = ρ
-        · subst μ
-          simp only [↓reduceIte]
-          rw [← Finset.add_sum_erase _ _ (Finset.mem_univ σ)]
-          have hrest : ∑ ν ∈ (Finset.univ : Finset (Fin 4)).erase σ,
-              (flrwDiag a k ha).diag ρ x * ((flrwDiag a k ha).diag σ x)⁻¹ *
-              ((flrwDiag a k ha).diag ρ x)⁻¹ * ((flrwDiag a k ha).diag ν x)⁻¹ *
-              (flrw a k ha).riemann ρ σ ρ ν x ^ 2 = 0 := by
-            refine Finset.sum_eq_zero fun ν hν => ?_
-            have hνσ : ν ≠ σ := (Finset.mem_erase.mp hν).1
-            have h0 : (flrw a k ha).riemann ρ σ ρ ν x = 0 := by
-              apply flrw_riemann_eq_zero_of_ne hx
-              rintro ⟨_, ⟨_, h'⟩ | ⟨_, h'⟩⟩
-              · exact hνσ h'.symm
-              · exact hρσ h'.symm
-            rw [h0]; ring
-          rw [hrest, add_zero]
-          field_simp [hdρ, hdσ]
-        · simp only [hμρ, ↓reduceIte]
-          by_cases hμσ : μ = σ
-          · subst μ
-            simp only [↓reduceIte]
-            rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ρ)]
-            have hrest : ∑ ν ∈ (Finset.univ : Finset (Fin 4)).erase ρ,
-                (flrwDiag a k ha).diag ρ x * ((flrwDiag a k ha).diag σ x)⁻¹ *
-                ((flrwDiag a k ha).diag σ x)⁻¹ * ((flrwDiag a k ha).diag ν x)⁻¹ *
-                (flrw a k ha).riemann ρ σ σ ν x ^ 2 = 0 := by
-              refine Finset.sum_eq_zero fun ν hν => ?_
-              have hνρ : ν ≠ ρ := (Finset.mem_erase.mp hν).1
-              have h0 : (flrw a k ha).riemann ρ σ σ ν x = 0 := by
-                apply flrw_riemann_eq_zero_of_ne hx
-                rintro ⟨_, ⟨h', _⟩ | ⟨h', _⟩⟩
-                · exact hρσ h'
-                · exact hνρ h'.symm
-              rw [h0]; ring
-            rw [hrest, add_zero, (flrw a k ha).riemann_antisymm_last ρ σ σ ρ x]
-            field_simp [hdρ, hdσ]
-          · simp only [hμσ, ↓reduceIte]
-            refine Finset.sum_eq_zero fun ν _ => ?_
-            have h0 : (flrw a k ha).riemann ρ σ μ ν x = 0 := by
-              apply flrw_riemann_eq_zero_of_ne hx
-              rintro ⟨_, ⟨h', _⟩ | ⟨_, h'⟩⟩
-              · exact hμρ h'.symm
-              · exact hμσ h'.symm
-            rw [h0]; ring
-      simp_rw [hμ]
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ρ),
-          ← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨Ne.symm hρσ, Finset.mem_univ σ⟩)]
-      have hrest : ∑ μ ∈ ((Finset.univ : Finset (Fin 4)).erase ρ).erase σ,
-          (if μ = ρ then
-            (((flrwDiag a k ha).diag σ x)⁻¹ * (flrw a k ha).riemann ρ σ ρ σ x) ^ 2
-          else if μ = σ then
-            (((flrwDiag a k ha).diag σ x)⁻¹ * (flrw a k ha).riemann ρ σ ρ σ x) ^ 2
-          else 0) = 0 := by
-        refine Finset.sum_eq_zero fun μ hμ => ?_
-        have h1 : μ ≠ σ := (Finset.mem_erase.mp hμ).1
-        have h2 : μ ≠ ρ := (Finset.mem_erase.mp (Finset.mem_erase.mp hμ).2).1
-        simp [h1, h2]
-      rw [hrest, add_zero]
-      simp only [Ne.symm hρσ, ↓reduceIte]
-      ring
-  have hterm : ∀ ρ σ : Fin 4, ρ ≠ σ →
-      (((flrwDiag a k ha).diag σ x)⁻¹ * (flrw a k ha).riemann ρ σ ρ σ x) ^ 2 =
-        if ρ = 0 ∨ σ = 0 then (deriv (deriv a) (x 0) / a (x 0)) ^ 2
-        else ((deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2) ^ 2 := by
-    intro ρ σ hρσ
-    have hdσ : (flrwDiag a k ha).diag σ x ≠ 0 := (flrwDiag a k ha).diag_ne_zero x hx σ
-    by_cases hρ0 : ρ = 0
-    · subst hρ0
-      simp only [true_or, ↓reduceIte]
-      rw [flrw_riemann_0j0j hx (Ne.symm hρσ)]
-      field_simp [hdσ]
-    · by_cases hσ0 : σ = 0
-      · subst hσ0
-        simp only [or_true, ↓reduceIte]
-        rw [flrwDiag_diag_0, flrw_riemann_j0j0 hx hρ0]
-        ring
-      · simp only [hρ0, hσ0, or_self, ↓reduceIte]
-        rw [flrw_riemann_ijij hx hρ0 hσ0 hρσ]
-        field_simp [hdσ]
-  rw [flrw, DiagonalMetric.kretschmann_diag _ hx]
-  simp only [show (flrwDiag a k ha).toMetricField = flrw a k ha from rfl, hinner]
-  rw [Fin.sum_univ_four]
-  simp only [Fin.sum_univ_four, ↓reduceIte,
-    show (0 : Fin 4) ≠ 1 by decide, show (0 : Fin 4) ≠ 2 by decide, show (0 : Fin 4) ≠ 3 by decide,
-    show (1 : Fin 4) ≠ 0 by decide, show (1 : Fin 4) ≠ 2 by decide, show (1 : Fin 4) ≠ 3 by decide,
-    show (2 : Fin 4) ≠ 0 by decide, show (2 : Fin 4) ≠ 1 by decide, show (2 : Fin 4) ≠ 3 by decide,
-    show (3 : Fin 4) ≠ 0 by decide, show (3 : Fin 4) ≠ 1 by decide, show (3 : Fin 4) ≠ 2 by decide,
-    hterm 0 1 (by decide), hterm 0 2 (by decide), hterm 0 3 (by decide),
-    hterm 1 0 (by decide), hterm 1 2 (by decide), hterm 1 3 (by decide),
-    hterm 2 0 (by decide), hterm 2 1 (by decide), hterm 2 3 (by decide),
-    hterm 3 0 (by decide), hterm 3 1 (by decide), hterm 3 2 (by decide),
-    or_self, or_true, true_or]
+  have hzero : ∀ ρ σ μ ν : Fin 4, ρ ≠ σ → μ ≠ ν →
+      ¬(ρ = μ ∧ σ = ν) → ¬(ρ = ν ∧ σ = μ) →
+      (flrwDiag a k ha).toMetricField.riemann ρ σ μ ν x = 0 := by
+    intro ρ σ μ ν _ _ h1 h2
+    exact flrw_riemann_eq_zero_of_ne hx (by rintro ⟨_, h | h⟩; exacts [h1 h, h2 h])
+  have h0 : ∀ j : Fin 4, j ≠ 0 →
+      (flrwDiag a k ha).toMetricField.riemann 0 j 0 j x / (flrwDiag a k ha).diag j x =
+        deriv (deriv a) (x 0) / a (x 0) := by
+    intro j hj
+    have hdj : (flrwDiag a k ha).diag j x ≠ 0 := (flrwDiag a k ha).diag_ne_zero x hx j
+    change (flrw a k ha).riemann 0 j 0 j x / (flrwDiag a k ha).diag j x = _
+    rw [flrw_riemann_0j0j hx hj]
+    exact mul_div_cancel_right₀ _ hdj
+  have hij : ∀ i j : Fin 4, i ≠ 0 → j ≠ 0 → i ≠ j →
+      (flrwDiag a k ha).toMetricField.riemann i j i j x / (flrwDiag a k ha).diag j x =
+        (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2 := by
+    intro i j hi hj hne
+    have hdj : (flrwDiag a k ha).diag j x ≠ 0 := (flrwDiag a k ha).diag_ne_zero x hx j
+    change (flrw a k ha).riemann i j i j x / (flrwDiag a k ha).diag j x = _
+    rw [flrw_riemann_ijij hx hi hj hne]
+    exact mul_div_cancel_right₀ _ hdj
+  rw [flrw, (flrwDiag a k ha).kretschmann_diag_of_pair_only_four hx (flrw_isSmooth ha) hzero,
+      h0 1 (by decide), h0 2 (by decide), h0 3 (by decide),
+      hij 1 2 (by decide) (by decide) (by decide),
+      hij 1 3 (by decide) (by decide) (by decide),
+      hij 2 3 (by decide) (by decide) (by decide)]
   field_simp [ha0]
   ring
 
 end Kretschmann
 
 section Friedmann
-
-variable {a : ℝ → ℝ} {k : ℝ} {ha : ContDiff ℝ 2 a}
-
-/-- The Friedmann equations for a 4D FLRW universe with a comoving perfect fluid
-(`T_{00} = ρ`, `T_{ii} = p g_{ii}` for `i ∈ {1, 2, 3}`, `T_{μν} = 0` for `μ ≠ ν`) and
-cosmological constant `Λ`: the Einstein field equations
-`G_{μν} + Λ g_{μν} = 8 π T_{μν}` hold for all `μ, ν` if and only if the two Friedmann equations
-`3 ((a')² + k) / a² - Λ = 8 π ρ` and `-(2 a'' / a + ((a')² + k) / a²) + Λ = 8 π p` hold. -/
-theorem flrw_friedmann_iff {x : Fin 4 → ℝ} (hx : x ∈ flrwDomain a k)
-    (ρ p Λ : ℝ) (T : Fin 4 → Fin 4 → ℝ)
-    (hT00 : T 0 0 = ρ)
-    (hTii : ∀ i : Fin 4, i ≠ 0 → T i i = p * (flrw a k ha).val x i i)
-    (hToff : ∀ μ ν : Fin 4, μ ≠ ν → T μ ν = 0) :
-    (∀ μ ν : Fin 4,
-      (flrw a k ha).einstein μ ν x + Λ * (flrw a k ha).val x μ ν = 8 * Real.pi * T μ ν) ↔
-    (3 * (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2 - Λ = 8 * Real.pi * ρ ∧
-     -(2 * deriv (deriv a) (x 0) / a (x 0) + (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2) + Λ =
-       8 * Real.pi * p) := by
-  constructor
-  · intro hEFE
-    constructor
-    · have h0 := hEFE 0 0
-      rw [flrw_einstein_00 hx, flrw, DiagonalMetric.toMetricField_val_diag, flrwDiag_diag_0,
-          hT00] at h0
-      linarith
-    · have h1 := hEFE 1 1
-      have h10 : (1 : Fin 4) ≠ 0 := by decide
-      have hd1 : (flrwDiag a k ha).diag 1 x ≠ 0 := (flrwDiag a k ha).diag_ne_zero x hx 1
-      rw [flrw_einstein_spatial hx h10, hTii 1 h10, flrw, DiagonalMetric.toMetricField_val_diag] at h1
-      have hmul :
-          (-(2 * deriv (deriv a) (x 0) / a (x 0) + (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2) + Λ) *
-            (flrwDiag a k ha).diag 1 x =
-          (8 * Real.pi * p) * (flrwDiag a k ha).diag 1 x := by
-        linarith
-      exact mul_right_cancel₀ hd1 hmul
-  · rintro ⟨hF1, hF2⟩ μ ν
-    by_cases hμν : μ = ν
-    · subst hμν
-      by_cases hμ0 : μ = 0
-      · subst hμ0
-        rw [flrw_einstein_00 hx, flrw, DiagonalMetric.toMetricField_val_diag, flrwDiag_diag_0, hT00]
-        linarith
-      · rw [flrw_einstein_spatial hx hμ0, hTii μ hμ0]
-        calc
-          -(2 * deriv (deriv a) (x 0) / a (x 0) + (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2) *
-              (flrw a k ha).val x μ μ + Λ * (flrw a k ha).val x μ μ
-            = (-(2 * deriv (deriv a) (x 0) / a (x 0) + (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2) + Λ) *
-                (flrw a k ha).val x μ μ := by ring
-          _ = (8 * Real.pi * p) * (flrw a k ha).val x μ μ := by rw [hF2]
-          _ = 8 * Real.pi * (p * (flrw a k ha).val x μ μ) := by ring
-    · rw [flrw_einstein_offDiag hx hμν, hToff μ ν hμν,
-          flrw, DiagonalMetric.toMetricField_val_offDiag _ x hμν]
-      ring
-
-end Friedmann
-
-section ErgonomicAPI
-
-/-- Explicit-smoothness variant of `flrw_ricci_00`. -/
-theorem flrw_ricci_00' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
-    (hx : x ∈ flrwDomain a k) :
-    (flrw a k ha).ricci 0 0 x = -3 * deriv (deriv a) (x 0) / a (x 0) :=
-  flrw_ricci_00 hx
-
-/-- Explicit-smoothness variant of `flrw_scalarCurvature`. -/
-theorem flrw_scalarCurvature' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
-    (hx : x ∈ flrwDomain a k) :
-    (flrw a k ha).scalarCurvature x =
-      6 * (deriv (deriv a) (x 0) / a (x 0) + deriv a (x 0) ^ 2 / a (x 0) ^ 2 + k / a (x 0) ^ 2) :=
-  flrw_scalarCurvature hx
-
-/-- Explicit-smoothness variant of `flrw_einstein_00`. -/
-theorem flrw_einstein_00' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
-    (hx : x ∈ flrwDomain a k) :
-    (flrw a k ha).einstein 0 0 x = 3 * (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2 :=
-  flrw_einstein_00 hx
-
-/-- Explicit-smoothness variant of `flrw_einstein_spatial`. -/
-theorem flrw_einstein_spatial' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
-    (hx : x ∈ flrwDomain a k) {i : Fin 4} (hi : i ≠ 0) :
-    (flrw a k ha).einstein i i x =
-      -(2 * deriv (deriv a) (x 0) / a (x 0) + (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2) *
-        (flrw a k ha).val x i i :=
-  flrw_einstein_spatial hx hi
-
-/-- Explicit-smoothness variant of `flrw_kretschmann`. -/
-theorem flrw_kretschmann' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
-    (hx : x ∈ flrwDomain a k) :
-    (flrw a k ha).kretschmann x =
-      12 * ((deriv (deriv a) (x 0) / a (x 0)) ^ 2 + (deriv a (x 0) ^ 2 + k) ^ 2 / a (x 0) ^ 4) :=
-  flrw_kretschmann hx
 
 /-- Friedmann equations for a 4D FLRW universe with an explicit smoothness argument `ha` and a
 free gravitational coupling constant `κ` (`G_{μν} + Λ g_{μν} = κ² T_{μν}`). -/
@@ -1387,6 +1153,66 @@ theorem flrw_friedmann_kappa_iff {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 
     · rw [flrw_einstein_offDiag hx hμν, hToff μ ν hμν,
           flrw, DiagonalMetric.toMetricField_val_offDiag _ x hμν]
       ring
+
+variable {a : ℝ → ℝ} {k : ℝ} {ha : ContDiff ℝ 2 a}
+
+/-- The Friedmann equations for a 4D FLRW universe with a comoving perfect fluid
+(`T_{00} = ρ`, `T_{ii} = p g_{ii}` for `i ∈ {1, 2, 3}`, `T_{μν} = 0` for `μ ≠ ν`) and
+cosmological constant `Λ`: the Einstein field equations
+`G_{μν} + Λ g_{μν} = 8 π T_{μν}` hold for all `μ, ν` if and only if the two Friedmann equations
+`3 ((a')² + k) / a² - Λ = 8 π ρ` and `-(2 a'' / a + ((a')² + k) / a²) + Λ = 8 π p` hold. -/
+theorem flrw_friedmann_iff {x : Fin 4 → ℝ} (hx : x ∈ flrwDomain a k)
+    (ρ p Λ : ℝ) (T : Fin 4 → Fin 4 → ℝ)
+    (hT00 : T 0 0 = ρ)
+    (hTii : ∀ i : Fin 4, i ≠ 0 → T i i = p * (flrw a k ha).val x i i)
+    (hToff : ∀ μ ν : Fin 4, μ ≠ ν → T μ ν = 0) :
+    (∀ μ ν : Fin 4,
+      (flrw a k ha).einstein μ ν x + Λ * (flrw a k ha).val x μ ν = 8 * Real.pi * T μ ν) ↔
+    (3 * (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2 - Λ = 8 * Real.pi * ρ ∧
+     -(2 * deriv (deriv a) (x 0) / a (x 0) + (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2) + Λ =
+       8 * Real.pi * p) := by
+  have hsq : Real.sqrt (8 * Real.pi) ^ 2 = 8 * Real.pi :=
+    Real.sq_sqrt (mul_nonneg (by norm_num) Real.pi_pos.le)
+  simpa only [hsq] using
+    flrw_friedmann_kappa_iff ha hx ρ p Λ (Real.sqrt (8 * Real.pi)) T hT00 hTii hToff
+
+end Friedmann
+
+section ErgonomicAPI
+
+/-- Explicit-smoothness variant of `flrw_ricci_00`. -/
+theorem flrw_ricci_00' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
+    (hx : x ∈ flrwDomain a k) :
+    (flrw a k ha).ricci 0 0 x = -3 * deriv (deriv a) (x 0) / a (x 0) :=
+  flrw_ricci_00 hx
+
+/-- Explicit-smoothness variant of `flrw_scalarCurvature`. -/
+theorem flrw_scalarCurvature' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
+    (hx : x ∈ flrwDomain a k) :
+    (flrw a k ha).scalarCurvature x =
+      6 * (deriv (deriv a) (x 0) / a (x 0) + deriv a (x 0) ^ 2 / a (x 0) ^ 2 + k / a (x 0) ^ 2) :=
+  flrw_scalarCurvature hx
+
+/-- Explicit-smoothness variant of `flrw_einstein_00`. -/
+theorem flrw_einstein_00' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
+    (hx : x ∈ flrwDomain a k) :
+    (flrw a k ha).einstein 0 0 x = 3 * (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2 :=
+  flrw_einstein_00 hx
+
+/-- Explicit-smoothness variant of `flrw_einstein_spatial`. -/
+theorem flrw_einstein_spatial' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
+    (hx : x ∈ flrwDomain a k) {i : Fin 4} (hi : i ≠ 0) :
+    (flrw a k ha).einstein i i x =
+      -(2 * deriv (deriv a) (x 0) / a (x 0) + (deriv a (x 0) ^ 2 + k) / a (x 0) ^ 2) *
+        (flrw a k ha).val x i i :=
+  flrw_einstein_spatial hx hi
+
+/-- Explicit-smoothness variant of `flrw_kretschmann`. -/
+theorem flrw_kretschmann' {a : ℝ → ℝ} {k : ℝ} (ha : ContDiff ℝ 2 a) {x : Fin 4 → ℝ}
+    (hx : x ∈ flrwDomain a k) :
+    (flrw a k ha).kretschmann x =
+      12 * ((deriv (deriv a) (x 0) / a (x 0)) ^ 2 + (deriv a (x 0) ^ 2 + k) ^ 2 / a (x 0) ^ 4) :=
+  flrw_kretschmann hx
 
 /-- At every time `t` with `a t ≠ 0`, there exists a chart point `x ∈ flrwDomain a k` with
 `x 0 = t`, for every real curvature parameter `k`. -/
