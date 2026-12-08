@@ -357,6 +357,27 @@ theorem schwarzschild_interior_trapped_surface (M : ℝ) :
       kMinus_cong := by
         rw [schwarzschildNullMinus_eq]
         exact schwarzschildNull_isTwistFreeAffineNull (by norm_num)
+      transverse := fun x hx => by
+        have hr : 0 < x 1 := hx.1
+        have hf : 1 - 2 * M / x 1 < 0 := by
+          have : 2 * M / x 1 > 1 := by
+            rw [gt_iff_lt, one_lt_div hr]
+            exact hx.2.1
+          linarith
+        have hinner : (schwarzschild M).inner x
+            (schwarzschildNullPlus M x) (schwarzschildNullMinus M x) =
+            2 / (1 - 2 * M / x 1) := by
+          simp [MetricField.inner, schwarzschild, schwarzschildDiag, staticSphericalDiag,
+            DiagonalMetric.toMetricField, schwarzschildNullPlus, schwarzschildNullMinus,
+            Fin.sum_univ_four]
+          have hfne : 1 - 2 * M / x 1 ≠ 0 := hf.ne
+          have hsub : 2 * M / x 1 - 1 = -(1 - 2 * M / x 1) := by ring
+          rw [hsub]
+          generalize (1 - 2 * M / x 1) = f at hfne ⊢
+          field_simp [hfne]
+          ring
+        rw [hinner]
+        exact div_neg_of_pos_of_neg (by norm_num) hf
       thetaPlus_neg := fun x hx => by
         rw [schwarzschildNullPlus_expansion M (mem_schwarzschildDomain_of_interior hx)]
         exact div_neg_of_neg_of_pos (by norm_num) hx.1
