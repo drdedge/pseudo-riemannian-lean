@@ -595,14 +595,12 @@ private lemma contDiffOn_succ_of_hasDerivAt {s : Set ℝ} {f f' : ℝ → ℝ} {
   exact hf'.congr fun x hx => (hf x hx).deriv
 
 /-- Existence of a symmetric `C^2` bang-to-crunch solution of `a(t)^2 * (a'(t))^2 = P(a(t))`. -/
-theorem exists_bang_to_crunch_solution {a_m d_m : ℝ} {P : ℝ → ℝ}
+theorem exists_bang_to_crunch_solution {a_m : ℝ} {P : ℝ → ℝ}
     (ha_m : 0 < a_m)
     (hP_cont : ContinuousOn P (Set.Icc 0 a_m))
     (hP_pos : ∀ x ∈ Set.Ioo 0 a_m, 0 < P x)
     (hP_C1 : ContDiffOn ℝ 1 P (Set.Ioo 0 a_m))
     (hP_am : P a_m = 0)
-    (hd_m : d_m < 0)
-    (hP_am_deriv : HasDerivAt P d_m a_m)
     (hP_deriv_cont_am : ContinuousWithinAt (deriv P) (Set.Iic a_m) a_m)
     (hInt : IntervalIntegrable (fun x => x / Real.sqrt (P x)) volume 0 a_m) :
     ∃ (t_m : ℝ) (a : ℝ → ℝ),
@@ -619,8 +617,6 @@ theorem exists_bang_to_crunch_solution {a_m d_m : ℝ} {P : ℝ → ℝ}
       ContDiffOn ℝ 2 a (Set.Ioo 0 (2 * t_m)) ∧
       ContinuousOn a (Set.Icc 0 (2 * t_m)) ∧
       (∀ t ∈ Set.Icc 0 (2 * t_m), a (2 * t_m - t) = a t) := by
-  let _ := hd_m
-  let _ := hP_am_deriv
   let t_m := halfPeriod P a_m
   let a := bangToCrunchScaleFactor P a_m
   have htm_pos : 0 < t_m := halfPeriod_pos ha_m hP_cont hP_pos hInt
@@ -931,7 +927,7 @@ theorem exists_bang_to_crunch_solution_of_simple_zeros {a_m d_m : ℝ} {P : ℝ 
       ContDiffOn ℝ 2 a (Set.Ioo 0 (2 * t_m)) ∧
       ContinuousOn a (Set.Icc 0 (2 * t_m)) ∧
       (∀ t ∈ Set.Icc 0 (2 * t_m), a (2 * t_m - t) = a t) :=
-  exists_bang_to_crunch_solution ha_m hP_cont hP_pos hP_C1 hP_am hd_m hP_am_deriv hP_deriv_cont_am
+  exists_bang_to_crunch_solution ha_m hP_cont hP_pos hP_C1 hP_am hP_deriv_cont_am
     (intervalIntegrable_div_sqrt_of_simple_zeros ha_m hP_cont hP_pos hP_am hd_m
       hP_am_deriv.hasDerivWithinAt h0)
 
@@ -964,6 +960,39 @@ private lemma intervalIntegrable_mul_div_sqrt {a_m : ℝ} {P f : ℝ → ℝ}
   refine Filter.Eventually.of_forall fun u hu => ?_
   rw [mul_div_assoc, norm_mul, Real.norm_of_nonneg (div_nonneg hu.1.le (Real.sqrt_nonneg _))]
   exact mul_le_mul_of_nonneg_right (hM u ⟨hu.1.le, hu.2⟩) (div_nonneg hu.1.le (Real.sqrt_nonneg _))
+
+private lemma tendsto_intervalIntegral_endpoints {g : ℝ → ℝ} {b : ℝ} {u v : ℕ → ℝ}
+    (hb : 0 ≤ b)
+    (hg : IntervalIntegrable g volume 0 b)
+    (hu_mem : ∀ n, u n ∈ Set.Icc 0 b)
+    (hv_mem : ∀ n, v n ∈ Set.Icc 0 b)
+    (hu : Tendsto u atTop (𝓝 0))
+    (hv : Tendsto v atTop (𝓝 b)) :
+    Tendsto (fun n => ∫ x in (u n)..(v n), g x) atTop (𝓝 (∫ x in (0 : ℝ)..b, g x)) := by
+  have hprim : ContinuousOn (fun t => ∫ x in (0 : ℝ)..t, g x) (Set.Icc 0 b) := by
+    have hIntOn : IntegrableOn g [[(0 : ℝ), b]] volume := by
+      rw [Set.uIcc_of_le hb]
+      exact (intervalIntegrable_iff_integrableOn_Icc_of_le hb).mp hg
+    have h := intervalIntegral.continuousOn_primitive_interval hIntOn
+    rwa [Set.uIcc_of_le hb] at h
+  have h1 := (hprim b (Set.right_mem_Icc.mpr hb)).tendsto.comp
+    (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hv
+      (Filter.Eventually.of_forall hv_mem))
+  have h2 := (hprim 0 (Set.left_mem_Icc.mpr hb)).tendsto.comp
+    (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hu
+      (Filter.Eventually.of_forall hu_mem))
+  have hsub := h1.sub h2
+  simp only [intervalIntegral.integral_same, sub_zero] at hsub
+  refine hsub.congr fun n => ?_
+  simp only [Function.comp_apply]
+  have hi1 : IntervalIntegrable g volume 0 (u n) :=
+    hg.mono_set (Set.uIcc_subset_uIcc Set.left_mem_uIcc
+      (Set.mem_uIcc_of_le (hu_mem n).1 (hu_mem n).2))
+  have hi2 : IntervalIntegrable g volume (u n) (v n) :=
+    hg.mono_set (Set.uIcc_subset_uIcc
+      (Set.mem_uIcc_of_le (hu_mem n).1 (hu_mem n).2)
+      (Set.mem_uIcc_of_le (hv_mem n).1 (hv_mem n).2))
+  linarith [intervalIntegral.integral_add_adjacent_intervals hi1 hi2]
 
 private lemma integral_risingScaleFactor_eq {a_m : ℝ} {P f : ℝ → ℝ}
     (ha_m : 0 < a_m)
@@ -1053,72 +1082,16 @@ private lemma integral_risingScaleFactor_eq {a_m : ℝ} {P f : ℝ → ℝ}
       (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within δ hδ_tendsto
         (Filter.Eventually.of_forall hδ_mem))
     simpa [Function.comp_def, halfPeriod] using h1
-  have hprim_L : ContinuousOn (fun t => ∫ s in (0 : ℝ)..t, f (risingScaleFactor P a_m s))
-      (Set.Icc 0 (halfPeriod P a_m)) := by
-    have hIntOn : IntegrableOn (fun s => f (risingScaleFactor P a_m s))
-        [[(0 : ℝ), halfPeriod P a_m]] volume := by
-      rw [Set.uIcc_of_le htm_pos.le]
-      exact (intervalIntegrable_iff_integrableOn_Icc_of_le htm_pos.le).mp hfr_int
-    have h := intervalIntegral.continuousOn_primitive_interval hIntOn
-    rwa [Set.uIcc_of_le htm_pos.le] at h
-  have hprim_R : ContinuousOn (fun u => ∫ x in (0 : ℝ)..u, f x * x / Real.sqrt (P x))
-      (Set.Icc 0 a_m) := by
-    have hIntOn : IntegrableOn (fun x => f x * x / Real.sqrt (P x)) [[(0 : ℝ), a_m]] volume := by
-      rw [Set.uIcc_of_le ha_m.le]
-      exact (intervalIntegrable_iff_integrableOn_Icc_of_le ha_m.le).mp hf_int
-    have h := intervalIntegral.continuousOn_primitive_interval hIntOn
-    rwa [Set.uIcc_of_le ha_m.le] at h
-  have hLHS_tendsto : Tendsto
-      (fun n => ∫ t in (timeOfFlight P (ε n))..(timeOfFlight P (δ n)),
-        f (risingScaleFactor P a_m t))
-      atTop (𝓝 (∫ t in (0 : ℝ)..(halfPeriod P a_m), f (risingScaleFactor P a_m t))) := by
-    have hTε_mem : ∀ n, timeOfFlight P (ε n) ∈ Set.Icc 0 (halfPeriod P a_m) := fun n => by
-      rw [← image_timeOfFlight_Icc ha_m hP_cont hP_pos hInt]
-      exact ⟨ε n, hε_mem n, rfl⟩
-    have hTδ_mem : ∀ n, timeOfFlight P (δ n) ∈ Set.Icc 0 (halfPeriod P a_m) := fun n => by
-      rw [← image_timeOfFlight_Icc ha_m hP_cont hP_pos hInt]
-      exact ⟨δ n, hδ_mem n, rfl⟩
-    have h1 := (hprim_L (halfPeriod P a_m) (Set.right_mem_Icc.mpr htm_pos.le)).tendsto.comp
-      (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hTδ_tendsto
-        (Filter.Eventually.of_forall hTδ_mem))
-    have h2 := (hprim_L 0 (Set.left_mem_Icc.mpr htm_pos.le)).tendsto.comp
-      (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hTε_tendsto
-        (Filter.Eventually.of_forall hTε_mem))
-    have hsub := h1.sub h2
-    simp only [intervalIntegral.integral_same, sub_zero] at hsub
-    refine hsub.congr fun n => ?_
-    simp only [Function.comp_apply]
-    have hi1 : IntervalIntegrable (fun t => f (risingScaleFactor P a_m t)) volume
-        0 (timeOfFlight P (ε n)) :=
-      hfr_int.mono_set (Set.uIcc_subset_uIcc Set.left_mem_uIcc
-        (Set.mem_uIcc_of_le (hTε_mem n).1 (hTε_mem n).2))
-    have hi2 : IntervalIntegrable (fun t => f (risingScaleFactor P a_m t)) volume
-        (timeOfFlight P (ε n)) (timeOfFlight P (δ n)) :=
-      hfr_int.mono_set (Set.uIcc_subset_uIcc
-        (Set.mem_uIcc_of_le (hTε_mem n).1 (hTε_mem n).2)
-        (Set.mem_uIcc_of_le (hTδ_mem n).1 (hTδ_mem n).2))
-    linarith [intervalIntegral.integral_add_adjacent_intervals hi1 hi2]
-  have hRHS_tendsto : Tendsto
-      (fun n => ∫ u in (ε n)..(δ n), f u * u / Real.sqrt (P u))
-      atTop (𝓝 (∫ u in (0 : ℝ)..a_m, f u * u / Real.sqrt (P u))) := by
-    have h1 := (hprim_R a_m (Set.right_mem_Icc.mpr ha_m.le)).tendsto.comp
-      (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hδ_tendsto
-        (Filter.Eventually.of_forall hδ_mem))
-    have h2 := (hprim_R 0 (Set.left_mem_Icc.mpr ha_m.le)).tendsto.comp
-      (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hε_tendsto
-        (Filter.Eventually.of_forall hε_mem))
-    have hsub := h1.sub h2
-    simp only [intervalIntegral.integral_same, sub_zero] at hsub
-    refine hsub.congr fun n => ?_
-    simp only [Function.comp_apply]
-    have hi1 : IntervalIntegrable (fun u => f u * u / Real.sqrt (P u)) volume 0 (ε n) :=
-      hf_int.mono_set (Set.uIcc_subset_uIcc Set.left_mem_uIcc
-        (Set.mem_uIcc_of_le (hε_mem n).1 (hε_mem n).2))
-    have hi2 : IntervalIntegrable (fun u => f u * u / Real.sqrt (P u)) volume (ε n) (δ n) :=
-      hf_int.mono_set (Set.uIcc_subset_uIcc
-        (Set.mem_uIcc_of_le (hε_mem n).1 (hε_mem n).2)
-        (Set.mem_uIcc_of_le (hδ_mem n).1 (hδ_mem n).2))
-    linarith [intervalIntegral.integral_add_adjacent_intervals hi1 hi2]
+  have hTε_mem : ∀ n, timeOfFlight P (ε n) ∈ Set.Icc 0 (halfPeriod P a_m) := fun n => by
+    rw [← image_timeOfFlight_Icc ha_m hP_cont hP_pos hInt]
+    exact ⟨ε n, hε_mem n, rfl⟩
+  have hTδ_mem : ∀ n, timeOfFlight P (δ n) ∈ Set.Icc 0 (halfPeriod P a_m) := fun n => by
+    rw [← image_timeOfFlight_Icc ha_m hP_cont hP_pos hInt]
+    exact ⟨δ n, hδ_mem n, rfl⟩
+  have hLHS_tendsto := tendsto_intervalIntegral_endpoints htm_pos.le hfr_int hTε_mem hTδ_mem
+    hTε_tendsto hTδ_tendsto
+  have hRHS_tendsto := tendsto_intervalIntegral_endpoints ha_m.le hf_int hε_mem hδ_mem
+    hε_tendsto hδ_tendsto
   exact tendsto_nhds_unique hLHS_tendsto (hRHS_tendsto.congr fun n => (h_eq_n n).symm)
 
 /-- Change-of-variables integral formula for the bang-to-crunch solution:

@@ -433,12 +433,6 @@ private theorem prod_christoffelLower_llr {x : Fin (n₁ + n₂) → ℝ} (hx : 
   rw [partialDeriv_comp_projLeft_natAdd ν (g₁.differentiableAt_val hx.1 le_rfl hg₁ μ σ)]
   ring
 
-private theorem prod_christoffelLower_lrl {x : Fin (n₁ + n₂) → ℝ} (hx : x ∈ (g₁.prod g₂).domain)
-    (hg₁ : g₁.IsSmooth 1) (σ : Fin n₁) (μ : Fin n₂) (ν : Fin n₁) :
-    (g₁.prod g₂).christoffelLower (Fin.castAdd n₂ σ) (Fin.natAdd n₁ μ) (Fin.castAdd n₂ ν) x = 0 := by
-  rw [(g₁.prod g₂).christoffelLower_symm hx]
-  exact g₁.prod_christoffelLower_llr g₂ hx hg₁ σ ν μ
-
 private theorem prod_christoffelLower_lrr {x : Fin (n₁ + n₂) → ℝ} (hx : x ∈ (g₁.prod g₂).domain)
     (hg₂ : g₂.IsSmooth 1) (σ : Fin n₁) (μ ν : Fin n₂) :
     (g₁.prod g₂).christoffelLower (Fin.castAdd n₂ σ) (Fin.natAdd n₁ μ) (Fin.natAdd n₁ ν) x = 0 := by
@@ -462,12 +456,6 @@ private theorem prod_christoffelLower_rlr {x : Fin (n₁ + n₂) → ℝ} (hx : 
   simp only [prod, blockDiag_natAdd_natAdd, blockDiag_castAdd_natAdd, partialDeriv_const]
   rw [partialDeriv_comp_projRight_castAdd μ (g₂.differentiableAt_val hx.2 le_rfl hg₂ ν σ)]
   ring
-
-private theorem prod_christoffelLower_rrl {x : Fin (n₁ + n₂) → ℝ} (hx : x ∈ (g₁.prod g₂).domain)
-    (hg₂ : g₂.IsSmooth 1) (σ μ : Fin n₂) (ν : Fin n₁) :
-    (g₁.prod g₂).christoffelLower (Fin.natAdd n₁ σ) (Fin.natAdd n₁ μ) (Fin.castAdd n₂ ν) x = 0 := by
-  rw [(g₁.prod g₂).christoffelLower_symm hx]
-  exact g₁.prod_christoffelLower_rlr g₂ hx hg₂ σ ν μ
 
 /-- Left-block Christoffel symbols of `g₁.prod g₂` agree with those of `g₁`. -/
 theorem prod_christoffel_left {x : Fin (n₁ + n₂) → ℝ} (hx : x ∈ (g₁.prod g₂).domain)

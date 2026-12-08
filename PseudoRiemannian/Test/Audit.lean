@@ -2,14 +2,14 @@ import PseudoRiemannian
 import PseudoRiemannian.Test.Instantiation
 
 /-!
-# Axiom Audit & Integration Tests (Phases 1–5)
+# Axiom Audit & Integration Tests
 
 This module verifies:
-1. Concrete integration tests tying Phase 1 general identities to Phase 2 exact solutions
-   and Phase 3–5 infrastructure.
-2. `#print axioms` on all headline theorems across Phases 1–5, confirming that every theorem
-   depends only on the standard Lean foundational axioms (`propext`, `Classical.choice`,
-   `Quot.sound`).
+1. Concrete integration tests tying general differential-geometry identities to exact solutions
+   and infrastructure across the library.
+2. `#print axioms` on all headline theorems across Phases 1–5, WP0–WP10, Issue #17, and Issue #18,
+   confirming that every theorem depends only on the standard Lean foundational axioms (`propext`,
+   `Classical.choice`, `Quot.sound`).
 -/
 
 namespace PseudoRiemannian.Test
@@ -426,15 +426,8 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.kerr_kretschmann
 #print axioms PseudoRiemannian.kerr_exists_point
 
-
-
-
-
-
-
-
-
-
-
-
-
+-- Issue #18 Axiom Audit (Primed FLRW Curvature Formulas)
+#print axioms PseudoRiemannian.flrw_ricci_00'
+#print axioms PseudoRiemannian.flrw_einstein_00'
+#print axioms PseudoRiemannian.flrw_einstein_spatial'
+#print axioms PseudoRiemannian.flrw_kretschmann'

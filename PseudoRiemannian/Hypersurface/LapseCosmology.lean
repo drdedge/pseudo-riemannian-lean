@@ -95,25 +95,6 @@ private lemma partialDeriv_neg_fn_sq {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (
     ring
   rw [partialDeriv_comp_coord (φ := fun t => -(f t ^ 2)) μ 0 hφ.differentiableAt, hφ.deriv]
 
-private lemma partialDeriv_r_sq (μ : Fin 4) (x : Fin 4 → ℝ) :
-    partialDeriv μ (fun y : Fin 4 → ℝ => (y 1) ^ 2) x =
-      if (1 : Fin 4) = μ then 2 * x 1 else 0 := by
-  have hφ : HasDerivAt (fun r : ℝ => r ^ 2) (2 * x 1) (x 1) := by
-    have h := hasDerivAt_pow 2 (x 1)
-    convert h using 1
-    ring
-  rw [partialDeriv_comp_coord (φ := fun r => r ^ 2) μ 1 hφ.differentiableAt, hφ.deriv]
-
-private lemma partialDeriv_sin_sq (μ : Fin 4) (x : Fin 4 → ℝ) :
-    partialDeriv μ (fun y : Fin 4 → ℝ => Real.sin (y 2) ^ 2) x =
-      if (2 : Fin 4) = μ then 2 * Real.sin (x 2) * Real.cos (x 2) else 0 := by
-  have hφ : HasDerivAt (fun θ : ℝ => Real.sin θ ^ 2)
-      (2 * Real.sin (x 2) * Real.cos (x 2)) (x 2) := by
-    have h := (Real.hasDerivAt_sin (x 2)).pow 2
-    convert h using 1
-    ring
-  rw [partialDeriv_comp_coord (φ := fun θ => Real.sin θ ^ 2) μ 2 hφ.differentiableAt, hφ.deriv]
-
 private lemma diffAt_fn_sq {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (x : Fin 4 → ℝ) :
     DifferentiableAt ℝ (fun y : Fin 4 → ℝ => f (y 0) ^ 2) x :=
   ((diffAt_of_contDiff2 hf (x 0)).comp x (differentiableAt_apply 0 x)).pow 2

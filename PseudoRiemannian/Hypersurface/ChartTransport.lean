@@ -1,7 +1,6 @@
 import PseudoRiemannian.Basic.Diffeomorphism
 import PseudoRiemannian.Hypersurface.Constraints
 import PseudoRiemannian.Hypersurface.Raychaudhuri
-import PseudoRiemannian.Hypersurface.LevelSet
 
 /-!
 # Chart transport of hypersurface curvature, constraint, and Raychaudhuri equations

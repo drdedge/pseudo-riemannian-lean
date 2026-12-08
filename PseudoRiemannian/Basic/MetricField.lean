@@ -34,6 +34,16 @@ structure MetricField (n : ℕ) where
 
 namespace MetricField
 
+/-- Two `MetricField n` structures are equal if they have the same `domain` and `val`. -/
+@[ext]
+theorem ext {n : ℕ} {g₁ g₂ : MetricField n}
+    (hdom : g₁.domain = g₂.domain) (hval : g₁.val = g₂.val) : g₁ = g₂ := by
+  cases g₁
+  cases g₂
+  cases hdom
+  cases hval
+  rfl
+
 variable {n : ℕ} (g : MetricField n)
 
 /-- The inverse metric tensor `g^{μν}(x) = (g(x))⁻¹`. -/
@@ -44,6 +54,7 @@ noncomputable def inv (x : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
 def IsSmooth (k : WithTop ℕ∞) : Prop :=
   ∀ μ ν : Fin n, ContDiffOn ℝ k (fun x => g.val x μ ν) g.domain
 
+/-- Smoothness monotonicity: `C^k` implies `C^l` for `l ≤ k`. -/
 theorem IsSmooth.of_le {k l : WithTop ℕ∞} (h : g.IsSmooth k) (hle : l ≤ k) : g.IsSmooth l :=
   fun μ ν => (h μ ν).of_le hle
 
@@ -113,6 +124,106 @@ theorem contDiffOn_det_of_entries {m : ℕ} {A : (Fin n → ℝ) → Matrix (Fin
   refine ContDiffOn.sum fun σ _ => ContDiffOn.mul contDiffOn_const ?_
   exact contDiffOn_finset_prod Finset.univ fun i _ => hA (σ i) i
 
+/-- If a matrix-valued function has `C^k` entries on `U`, then every entry of its adjugate
+matrix is `C^k` on `U`. -/
+theorem contDiffOn_adjugate_of_entries {m : ℕ} {A : (Fin n → ℝ) → Matrix (Fin m) (Fin m) ℝ}
+    {U : Set (Fin n → ℝ)} {k : WithTop ℕ∞}
+    (hA : ∀ i j, ContDiffOn ℝ k (fun x => A x i j) U) (i j : Fin m) :
+    ContDiffOn ℝ k (fun x => (A x).adjugate i j) U := by
+  have hadj : (fun x => (A x).adjugate i j) =
+      fun x => (Matrix.updateRow (A x) j (Pi.single (M := fun _ : Fin m => ℝ) i 1)).det := by
+    ext x
+    simp [Matrix.adjugate_apply]
+  rw [hadj]
+  refine contDiffOn_det_of_entries fun p q => ?_
+  by_cases hp : p = j
+  · subst hp
+    have heq : (fun x => Matrix.updateRow (A x) p (Pi.single (M := fun _ : Fin m => ℝ) i 1) p q) =
+        (fun _ => Pi.single (M := fun _ : Fin m => ℝ) i 1 q) := by
+      ext x; simp [Matrix.updateRow_self]
+    rw [heq]
+    exact contDiffOn_const
+  · simpa [Matrix.updateRow_ne hp] using hA p q
+
+/-- If a pointwise invertible matrix-valued function has `C^k` entries on `U`, then every entry
+of its inverse matrix `(A x)⁻¹` is `C^k` on `U`. -/
+theorem contDiffOn_inv_of_entries {m : ℕ} {A : (Fin n → ℝ) → Matrix (Fin m) (Fin m) ℝ}
+    {U : Set (Fin n → ℝ)} {k : WithTop ℕ∞}
+    (hA : ∀ i j, ContDiffOn ℝ k (fun x => A x i j) U)
+    (hdet : ∀ x ∈ U, (A x).det ≠ 0) (i j : Fin m) :
+    ContDiffOn ℝ k (fun x => (A x)⁻¹ i j) U := by
+  have hinv : (fun x => (A x)⁻¹ i j) =
+      fun x => (A x).det⁻¹ * (A x).adjugate i j := by
+    ext x
+    simp [Matrix.inv_def, smul_eq_mul]
+  rw [hinv]
+  exact ((contDiffOn_det_of_entries hA).inv hdet).mul
+    (contDiffOn_adjugate_of_entries hA i j)
+
+/-- Partial derivative of the inverse of a `C^1` pointwise invertible matrix field on an open set:
+`∂_λ ((A y)⁻¹ i j) = - ∑ p, ∑ q, (A x)⁻¹ i p * (∂_λ (A y p q)) * (A x)⁻¹ q j`. -/
+theorem partialDeriv_inv_of_entries {m : ℕ} {A : (Fin n → ℝ) → Matrix (Fin m) (Fin m) ℝ}
+    {U : Set (Fin n → ℝ)} {x : Fin n → ℝ} (hU : IsOpen U) (hx : x ∈ U)
+    (hA : ∀ p q, ContDiffOn ℝ 1 (fun y => A y p q) U)
+    (hdet : ∀ y ∈ U, (A y).det ≠ 0) (lam : Fin n) (i j : Fin m) :
+    partialDeriv lam (fun y => (A y)⁻¹ i j) x =
+      - ∑ p : Fin m, ∑ q : Fin m,
+          (A x)⁻¹ i p * partialDeriv lam (fun y => A y p q) x * (A x)⁻¹ q j := by
+  have hdA : ∀ p q, DifferentiableAt ℝ (fun y => A y p q) x :=
+    fun p q => differentiableAt_of_contDiffOn hU hx le_rfl (hA p q)
+  have hdInv : ∀ p q, DifferentiableAt ℝ (fun y => (A y)⁻¹ p q) x :=
+    fun p q => differentiableAt_of_contDiffOn hU hx le_rfl (contDiffOn_inv_of_entries hA hdet p q)
+  have hmul : ∀ y ∈ U, ∀ p q : Fin m,
+      ∑ r : Fin m, A y p r * (A y)⁻¹ r q = if p = q then 1 else 0 := by
+    intro y hy p q
+    have h := congrFun (congrFun
+      (Matrix.mul_nonsing_inv (A y) (isUnit_iff_ne_zero.mpr (hdet y hy))) p) q
+    simpa [Matrix.mul_apply, Matrix.one_apply] using h
+  have hinv_mul : ∀ p q : Fin m,
+      ∑ r : Fin m, (A x)⁻¹ p r * A x r q = if p = q then 1 else 0 := by
+    intro p q
+    have h := congrFun (congrFun
+      (Matrix.nonsing_inv_mul (A x) (isUnit_iff_ne_zero.mpr (hdet x hx))) p) q
+    simpa [Matrix.mul_apply, Matrix.one_apply] using h
+  have hprod : ∀ p : Fin m,
+      ∑ q : Fin m, (partialDeriv lam (fun y => A y p q) x * (A x)⁻¹ q j +
+        A x p q * partialDeriv lam (fun y => (A y)⁻¹ q j) x) = 0 := by
+    intro p
+    have h0 : partialDeriv lam (fun y => ∑ q : Fin m, A y p q * (A y)⁻¹ q j) x = 0 := by
+      rw [partialDeriv_congr_on lam hU hx (fun y hy => hmul y hy p j)]
+      exact partialDeriv_const lam _ x
+    rw [partialDeriv_sum Finset.univ lam (fun q _ => (hdA p q).fun_mul (hdInv q j))] at h0
+    simpa [partialDeriv_mul lam (hdA p _) (hdInv _ j)] using h0
+  have hsum : ∑ p : Fin m, (A x)⁻¹ i p *
+      (∑ q : Fin m, (partialDeriv lam (fun y => A y p q) x * (A x)⁻¹ q j +
+        A x p q * partialDeriv lam (fun y => (A y)⁻¹ q j) x)) = 0 := by
+    simp [hprod]
+  have hsplit : ∑ p : Fin m, (A x)⁻¹ i p *
+      (∑ q : Fin m, (partialDeriv lam (fun y => A y p q) x * (A x)⁻¹ q j +
+        A x p q * partialDeriv lam (fun y => (A y)⁻¹ q j) x)) =
+      (∑ p : Fin m, ∑ q : Fin m,
+        (A x)⁻¹ i p * partialDeriv lam (fun y => A y p q) x * (A x)⁻¹ q j) +
+      partialDeriv lam (fun y => (A y)⁻¹ i j) x := by
+    simp_rw [Finset.mul_sum, mul_add, Finset.sum_add_distrib]
+    congr 1
+    · refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => by ring
+    · rw [Finset.sum_comm]
+      calc
+        ∑ q : Fin m, ∑ p : Fin m,
+            (A x)⁻¹ i p * (A x p q * partialDeriv lam (fun y => (A y)⁻¹ q j) x)
+          = ∑ q : Fin m, (∑ p : Fin m, (A x)⁻¹ i p * A x p q) *
+              partialDeriv lam (fun y => (A y)⁻¹ q j) x := by
+            refine Finset.sum_congr rfl fun q _ => ?_
+            rw [Finset.sum_mul]
+            refine Finset.sum_congr rfl fun p _ => by ring
+        _ = ∑ q : Fin m, (if i = q then (1 : ℝ) else 0) *
+              partialDeriv lam (fun y => (A y)⁻¹ q j) x := by
+            refine Finset.sum_congr rfl fun q _ => ?_
+            rw [hinv_mul i q]
+        _ = partialDeriv lam (fun y => (A y)⁻¹ i j) x := by
+            simp
+  linarith
+
 /-- If `g` is `C^k` on `g.domain`, then `x ↦ det (g.val x)` is `C^k` on `g.domain`. -/
 theorem contDiffOn_det {k : WithTop ℕ∞} (hg : g.IsSmooth k) :
     ContDiffOn ℝ k (fun x => (g.val x).det) g.domain :=
@@ -120,33 +231,14 @@ theorem contDiffOn_det {k : WithTop ℕ∞} (hg : g.IsSmooth k) :
 
 /-- If `g` is `C^k` on `g.domain`, then every entry of the adjugate matrix is `C^k` on `g.domain`. -/
 theorem contDiffOn_adjugate {k : WithTop ℕ∞} (hg : g.IsSmooth k) (μ ν : Fin n) :
-    ContDiffOn ℝ k (fun x => (g.val x).adjugate μ ν) g.domain := by
-  have hadj : (fun x => (g.val x).adjugate μ ν) =
-      fun x => (Matrix.updateRow (g.val x) ν (Pi.single (M := fun _ : Fin n => ℝ) μ 1)).det := by
-    ext x
-    simp [Matrix.adjugate_apply]
-  rw [hadj]
-  refine contDiffOn_det_of_entries fun i j => ?_
-  by_cases hi : i = ν
-  · subst hi
-    have heq : (fun x => Matrix.updateRow (g.val x) i (Pi.single (M := fun _ : Fin n => ℝ) μ 1) i j) =
-        (fun _ => Pi.single (M := fun _ : Fin n => ℝ) μ 1 j) := by
-      ext x; simp [Matrix.updateRow_self]
-    rw [heq]
-    exact contDiffOn_const
-  · simpa [Matrix.updateRow_ne hi] using hg i j
+    ContDiffOn ℝ k (fun x => (g.val x).adjugate μ ν) g.domain :=
+  contDiffOn_adjugate_of_entries hg μ ν
 
 /-- If `g` is `C^k` on `g.domain`, then every entry of the inverse metric `g^{μν}` is `C^k`
 on `g.domain`. -/
 theorem contDiffOn_inv {k : WithTop ℕ∞} (hg : g.IsSmooth k) (μ ν : Fin n) :
-    ContDiffOn ℝ k (fun x => g.inv x μ ν) g.domain := by
-  have hinv : (fun x => g.inv x μ ν) =
-      fun x => (g.val x).det⁻¹ * (g.val x).adjugate μ ν := by
-    ext x
-    simp [inv, Matrix.inv_def, smul_eq_mul]
-  rw [hinv]
-  exact ((g.contDiffOn_det hg).inv (fun x hx => g.det_ne_zero x hx)).mul
-    (g.contDiffOn_adjugate hg μ ν)
+    ContDiffOn ℝ k (fun x => g.inv x μ ν) g.domain :=
+  contDiffOn_inv_of_entries hg g.det_ne_zero μ ν
 
 /-- Metric entries are differentiable at every point of `g.domain` when `g` is `C^1`. -/
 theorem differentiableAt_val {k : WithTop ℕ∞} {x : Fin n → ℝ} (hx : x ∈ g.domain)
@@ -166,49 +258,8 @@ theorem partialDeriv_inv {x : Fin n → ℝ} (hx : x ∈ g.domain) (hg : g.IsSmo
     (lam α β : Fin n) :
     partialDeriv lam (fun y => g.inv y α β) x =
       - ∑ μ : Fin n, ∑ ν : Fin n,
-          g.inv x α μ * partialDeriv lam (fun y => g.val y μ ν) x * g.inv x ν β := by
-  have hprod : ∀ μ : Fin n,
-      ∑ ν : Fin n, (partialDeriv lam (fun y => g.val y μ ν) x * g.inv x ν β +
-        g.val x μ ν * partialDeriv lam (fun y => g.inv y ν β) x) = 0 := by
-    intro μ
-    have h0 : partialDeriv lam (fun y => ∑ ν : Fin n, g.val y μ ν * g.inv y ν β) x = 0 := by
-      rw [partialDeriv_congr_on lam g.isOpen_domain hx
-        (fun y hy => g.sum_mul_inv hy μ β)]
-      exact partialDeriv_const lam _ x
-    rw [partialDeriv_sum Finset.univ lam (fun ν _ =>
-      (g.differentiableAt_val hx le_rfl hg μ ν).fun_mul
-        (g.differentiableAt_inv hx le_rfl hg ν β))] at h0
-    simpa [partialDeriv_mul lam (g.differentiableAt_val hx le_rfl hg μ _)
-      (g.differentiableAt_inv hx le_rfl hg _ β)] using h0
-  have hsum : ∑ μ : Fin n, g.inv x α μ *
-      (∑ ν : Fin n, (partialDeriv lam (fun y => g.val y μ ν) x * g.inv x ν β +
-        g.val x μ ν * partialDeriv lam (fun y => g.inv y ν β) x)) = 0 := by
-    simp [hprod]
-  have hsplit : ∑ μ : Fin n, g.inv x α μ *
-      (∑ ν : Fin n, (partialDeriv lam (fun y => g.val y μ ν) x * g.inv x ν β +
-        g.val x μ ν * partialDeriv lam (fun y => g.inv y ν β) x)) =
-      (∑ μ : Fin n, ∑ ν : Fin n,
-        g.inv x α μ * partialDeriv lam (fun y => g.val y μ ν) x * g.inv x ν β) +
-      partialDeriv lam (fun y => g.inv y α β) x := by
-    simp_rw [Finset.mul_sum, mul_add, Finset.sum_add_distrib]
-    congr 1
-    · refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => by ring
-    · rw [Finset.sum_comm]
-      calc
-        ∑ ν : Fin n, ∑ μ : Fin n,
-            g.inv x α μ * (g.val x μ ν * partialDeriv lam (fun y => g.inv y ν β) x)
-          = ∑ ν : Fin n, (∑ μ : Fin n, g.inv x α μ * g.val x μ ν) *
-              partialDeriv lam (fun y => g.inv y ν β) x := by
-            refine Finset.sum_congr rfl fun ν _ => ?_
-            rw [Finset.sum_mul]
-            refine Finset.sum_congr rfl fun μ _ => by ring
-        _ = ∑ ν : Fin n, (if α = ν then (1 : ℝ) else 0) *
-              partialDeriv lam (fun y => g.inv y ν β) x := by
-            refine Finset.sum_congr rfl fun ν _ => ?_
-            rw [g.sum_inv_mul hx α ν]
-        _ = partialDeriv lam (fun y => g.inv y α β) x := by
-            simp
-  linarith
+          g.inv x α μ * partialDeriv lam (fun y => g.val y μ ν) x * g.inv x ν β :=
+  partialDeriv_inv_of_entries g.isOpen_domain hx hg g.det_ne_zero lam α β
 
 end MetricField
 

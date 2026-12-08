@@ -12,8 +12,6 @@ satisfying the constant-coefficient Bianchi Class A Maurer–Cartan equations
 `dσⁱ = nᵢ σʲ ∧ σᵏ` for cyclic `(i, j, k)`.
 
 ## Contents
-* General `OrthonormalCoframe` curvature contraction identities (`ricci_eq_sum_curvForm`,
-  `scalarCurvature_eq_sum_curvForm`).
 * `BianchiClassASpatial`: data of a `C^2` spatial 3-coframe with Bianchi Class A structure
   constants `(n₁, n₂, n₃)`.
 * `bianchiClassAMetric` and `bianchiClassACoframe`: the induced 4D Lorentzian `MetricField 4`
@@ -31,104 +29,6 @@ satisfying the constant-coefficient Bianchi Class A Maurer–Cartan equations
 namespace PseudoRiemannian
 
 open scoped ContDiff Matrix
-
-/-! ## General OrthonormalCoframe Ricci and Scalar Curvature Formulas -/
-
-namespace OrthonormalCoframe
-
-variable {n : ℕ} {g : MetricField (n + 1)} {s : ℝ} (e : OrthonormalCoframe n g s)
-
-/-- Coordinate Ricci tensor expressed in terms of Cartan's curvature 2-form:
-`R_{σν} = ∑ a, ∑ b, ∑ ρ, E^ρ_a Ω^a_{bρν} e^b_σ`. -/
-theorem ricci_eq_sum_curvForm {x : Fin (n + 1) → ℝ} (hx : x ∈ g.domain) (he : e.IsSmooth 2)
-    (σ ν : Fin (n + 1)) :
-    g.ricci σ ν x =
-      ∑ a : Fin (n + 1), ∑ b : Fin (n + 1), ∑ ρ : Fin (n + 1),
-        e.frame x ρ a * e.curvForm a b ρ ν x * e.coframe x b σ := by
-  unfold MetricField.ricci
-  simp_rw [e.riemann_eq_curvForm hx he]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun a _ => Finset.sum_comm
-
-/-- Scalar curvature expressed directly as a frame-basis contraction of Cartan's curvature 2-form:
-`R = ∑ a, ∑ b, η_b ∑ μ, ∑ ν, Ω^a_{bμν} E^μ_a E^ν_b`. -/
-theorem scalarCurvature_eq_sum_curvForm {x : Fin (n + 1) → ℝ} (hx : x ∈ g.domain)
-    (he : e.IsSmooth 2) :
-    g.scalarCurvature x =
-      ∑ a : Fin (n + 1), ∑ b : Fin (n + 1),
-        sigDiag n s b *
-          ∑ μ : Fin (n + 1), ∑ ν : Fin (n + 1),
-            e.curvForm a b μ ν x * e.frame x μ a * e.frame x ν b := by
-  unfold MetricField.scalarCurvature
-  have hstep : ∀ σ ν : Fin (n + 1),
-      g.inv x σ ν * g.ricci σ ν x =
-        ∑ c : Fin (n + 1), ∑ a : Fin (n + 1), ∑ b : Fin (n + 1), ∑ μ : Fin (n + 1),
-          sigDiag n s c * (e.coframe x b σ * e.frame x σ c) *
-            (e.curvForm a b μ ν x * e.frame x μ a * e.frame x ν c) := by
-    intro σ ν
-    rw [e.inv_metric_eq hx σ ν, e.ricci_eq_sum_curvForm hx he σ ν]
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun c _ => ?_
-    simp_rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
-      Finset.sum_congr rfl fun μ _ => by ring
-  simp_rw [hstep]
-  calc
-    ∑ σ : Fin (n + 1), ∑ ν : Fin (n + 1), ∑ c : Fin (n + 1), ∑ a : Fin (n + 1),
-        ∑ b : Fin (n + 1), ∑ μ : Fin (n + 1),
-          sigDiag n s c * (e.coframe x b σ * e.frame x σ c) *
-            (e.curvForm a b μ ν x * e.frame x μ a * e.frame x ν c)
-      = ∑ a : Fin (n + 1), ∑ b : Fin (n + 1), ∑ c : Fin (n + 1),
-          sigDiag n s c * (∑ σ : Fin (n + 1), e.coframe x b σ * e.frame x σ c) *
-            ∑ μ : Fin (n + 1), ∑ ν : Fin (n + 1),
-              e.curvForm a b μ ν x * e.frame x μ a * e.frame x ν c := by
-        -- Swap σ to the inside, then reorder (ν, c, a, b, μ) to (a, b, c, μ, ν)
-        have h1 : ∀ f : Fin (n + 1) → Fin (n + 1) → Fin (n + 1) → Fin (n + 1) → Fin (n + 1) → Fin (n + 1) → ℝ,
-            (∑ σ, ∑ ν, ∑ c, ∑ a, ∑ b, ∑ μ, f σ ν c a b μ) =
-            (∑ a, ∑ b, ∑ c, ∑ μ, ∑ ν, ∑ σ, f σ ν c a b μ) := by
-          intro f
-          rw [Finset.sum_comm]
-          trans (∑ ν, ∑ c, ∑ σ, ∑ a, ∑ b, ∑ μ, f σ ν c a b μ)
-          · refine Finset.sum_congr rfl fun ν _ => Finset.sum_comm
-          trans (∑ ν, ∑ c, ∑ a, ∑ σ, ∑ b, ∑ μ, f σ ν c a b μ)
-          · refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun c _ => Finset.sum_comm
-          trans (∑ ν, ∑ c, ∑ a, ∑ b, ∑ σ, ∑ μ, f σ ν c a b μ)
-          · refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun c _ =>
-              Finset.sum_congr rfl fun a _ => Finset.sum_comm
-          trans (∑ ν, ∑ c, ∑ a, ∑ b, ∑ μ, ∑ σ, f σ ν c a b μ)
-          · refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun c _ =>
-              Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => Finset.sum_comm
-          -- Now reorder (ν, c, a, b, μ) → (a, b, c, μ, ν)
-          trans (∑ c, ∑ ν, ∑ a, ∑ b, ∑ μ, ∑ σ, f σ ν c a b μ)
-          · exact Finset.sum_comm
-          trans (∑ c, ∑ a, ∑ ν, ∑ b, ∑ μ, ∑ σ, f σ ν c a b μ)
-          · refine Finset.sum_congr rfl fun c _ => Finset.sum_comm
-          trans (∑ a, ∑ c, ∑ ν, ∑ b, ∑ μ, ∑ σ, f σ ν c a b μ)
-          · exact Finset.sum_comm
-          refine Finset.sum_congr rfl fun a _ => ?_
-          trans (∑ c, ∑ b, ∑ ν, ∑ μ, ∑ σ, f σ ν c a b μ)
-          · refine Finset.sum_congr rfl fun c _ => Finset.sum_comm
-          trans (∑ b, ∑ c, ∑ ν, ∑ μ, ∑ σ, f σ ν c a b μ)
-          · exact Finset.sum_comm
-          refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => Finset.sum_comm
-        rw [h1]
-        refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
-          Finset.sum_congr rfl fun c _ => ?_
-        simp_rw [Finset.mul_sum, Finset.sum_mul]
-    _ = ∑ a : Fin (n + 1), ∑ b : Fin (n + 1), ∑ c : Fin (n + 1),
-          sigDiag n s c * (if b = c then (1 : ℝ) else 0) *
-            ∑ μ : Fin (n + 1), ∑ ν : Fin (n + 1),
-              e.curvForm a b μ ν x * e.frame x μ a * e.frame x ν c := by
-        refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
-          Finset.sum_congr rfl fun c _ => by rw [e.sum_coframe_mul_frame hx b c]
-    _ = ∑ a : Fin (n + 1), ∑ b : Fin (n + 1),
-          sigDiag n s b *
-            ∑ μ : Fin (n + 1), ∑ ν : Fin (n + 1),
-              e.curvForm a b μ ν x * e.frame x μ a * e.frame x ν b := by
-        refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-        simp
-
-end OrthonormalCoframe
 
 /-! ## Calculus Helpers for `x 0` and `Fin.tail x` -/
 
@@ -248,21 +148,26 @@ def bianchiClassACoframeMatrix (S : BianchiClassASpatial) (a₁ a₂ a₃ : ℝ 
       (fun i => Fin.cases (0 : ℝ)
         (fun j => bianchiScaleFn a₁ a₂ a₃ i (x 0) * S.σ (Fin.tail x) i j) μ) a
 
+/-- The `(0, 0)` entry of the Bianchi Class A coframe matrix is `1`. -/
 @[simp]
 theorem bianchiClassACoframeMatrix_zero_zero (S : BianchiClassASpatial) (a₁ a₂ a₃ : ℝ → ℝ)
     (x : Fin 4 → ℝ) :
     bianchiClassACoframeMatrix S a₁ a₂ a₃ x 0 0 = 1 := rfl
 
+/-- The `(0, j + 1)` entries of the Bianchi Class A coframe matrix vanish. -/
 @[simp]
 theorem bianchiClassACoframeMatrix_zero_succ (S : BianchiClassASpatial) (a₁ a₂ a₃ : ℝ → ℝ)
     (x : Fin 4 → ℝ) (j : Fin 3) :
     bianchiClassACoframeMatrix S a₁ a₂ a₃ x 0 j.succ = 0 := rfl
 
+/-- The `(i + 1, 0)` entries of the Bianchi Class A coframe matrix vanish. -/
 @[simp]
 theorem bianchiClassACoframeMatrix_succ_zero (S : BianchiClassASpatial) (a₁ a₂ a₃ : ℝ → ℝ)
     (x : Fin 4 → ℝ) (i : Fin 3) :
     bianchiClassACoframeMatrix S a₁ a₂ a₃ x i.succ 0 = 0 := rfl
 
+/-- The `(i + 1, j + 1)` spatial block entry of the Bianchi Class A coframe matrix is
+`a_i(x 0) * S.σ (Fin.tail x) i j`. -/
 @[simp]
 theorem bianchiClassACoframeMatrix_succ_succ (S : BianchiClassASpatial) (a₁ a₂ a₃ : ℝ → ℝ)
     (x : Fin 4 → ℝ) (i j : Fin 3) :
@@ -405,6 +310,7 @@ noncomputable def bianchiClassASpinConn (S : BianchiClassASpatial) (a₁ a₂ a�
     | 1, 3 => -(bianchiClassAOmegaCoeff S.n₁ S.n₂ S.n₃ a₁ a₂ a₃ (x 0) 1 * S.σ (Fin.tail x) 1 m)
     | _, _ => 0) μ
 
+/-- The temporal (`μ = 0`) coordinate components of `bianchiClassASpinConn` all vanish. -/
 @[simp]
 theorem bianchiClassASpinConn_zero_coord (S : BianchiClassASpatial) (a₁ a₂ a₃ : ℝ → ℝ)
     (a b : Fin 4) (x : Fin 4 → ℝ) :

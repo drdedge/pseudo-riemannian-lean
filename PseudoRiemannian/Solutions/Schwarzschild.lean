@@ -176,11 +176,6 @@ end DomainAndMetric
 
 section PartialDerivHelpers
 
-private theorem partialDeriv_comp_coord_of_hasDerivAt {n : ℕ} {φ : ℝ → ℝ} {d : ℝ}
-    {x : Fin n → ℝ} (μ ν : Fin n) (hφ : HasDerivAt φ d (x ν)) :
-    partialDeriv μ (fun y : Fin n → ℝ => φ (y ν)) x = if ν = μ then d else 0 := by
-  rw [partialDeriv_comp_coord μ ν hφ.differentiableAt, hφ.deriv]
-
 private theorem hasDerivAt_schwarzschildF (M : ℝ) {r : ℝ} (hr : r ≠ 0) :
     HasDerivAt (fun u : ℝ => 1 - 2 * M / u) (2 * M / r ^ 2) r := by
   have hinv : HasDerivAt (fun u : ℝ => u⁻¹) (-(r ^ 2)⁻¹) r := hasDerivAt_inv hr
@@ -200,20 +195,6 @@ private theorem partialDeriv_inv_f {M : ℝ} {x : Fin 4 → ℝ} (hx : x ∈ sch
     partialDeriv μ (fun y : Fin 4 → ℝ => (1 - 2 * M / y 1)⁻¹) x =
       if (1 : Fin 4) = μ then -(2 * M / (x 1) ^ 2) / (1 - 2 * M / x 1) ^ 2 else 0 :=
   partialDeriv_comp_coord_of_hasDerivAt μ 1 ((hasDerivAt_schwarzschildF M hx.1.ne').inv hx.2.1)
-
-private theorem partialDeriv_r_sq (x : Fin 4 → ℝ) (μ : Fin 4) :
-    partialDeriv μ (fun y : Fin 4 → ℝ => (y 1) ^ 2) x =
-      if (1 : Fin 4) = μ then 2 * x 1 else 0 := by
-  have h : HasDerivAt (fun u : ℝ => u ^ 2) (2 * x 1) (x 1) := by
-    simpa using hasDerivAt_pow 2 (x 1)
-  exact partialDeriv_comp_coord_of_hasDerivAt μ 1 h
-
-private theorem partialDeriv_sin_sq (x : Fin 4 → ℝ) (μ : Fin 4) :
-    partialDeriv μ (fun y : Fin 4 → ℝ => Real.sin (y 2) ^ 2) x =
-      if (2 : Fin 4) = μ then 2 * Real.sin (x 2) * Real.cos (x 2) else 0 := by
-  have h : HasDerivAt (fun u : ℝ => Real.sin u ^ 2) (2 * Real.sin (x 2) * Real.cos (x 2)) (x 2) := by
-    simpa [mul_assoc] using (Real.hasDerivAt_sin (x 2)).fun_pow 2
-  exact partialDeriv_comp_coord_of_hasDerivAt μ 2 h
 
 private theorem partialDeriv_r_sq_sin_sq (x : Fin 4 → ℝ) (μ : Fin 4) :
     partialDeriv μ (fun y : Fin 4 → ℝ => (y 1) ^ 2 * Real.sin (y 2) ^ 2) x =
@@ -358,7 +339,7 @@ theorem schwarzschild_christoffel_1_1_1 (hx : x ∈ schwarzschildDomain M) :
 theorem schwarzschild_christoffel_1_2_2 (hx : x ∈ schwarzschildDomain M) :
     (schwarzschild M).christoffel 1 2 2 x = -(x 1 * (1 - 2 * M / x 1)) := by
   rw [schwarzschild, (schwarzschildDiag M).christoffel_diag_lower_eq hx (by decide),
-      schwarzschildDiag_diag_1, schwarzschildDiag_diag_2_eq, inv_inv, partialDeriv_r_sq x 1]
+      schwarzschildDiag_diag_1, schwarzschildDiag_diag_2_eq, inv_inv, partialDeriv_r_sq 1 x]
   simp only [↓reduceIte]
   ring
 
@@ -375,7 +356,7 @@ theorem schwarzschild_christoffel_1_3_3 (hx : x ∈ schwarzschildDomain M) :
 theorem schwarzschild_christoffel_2_1_2 (hx : x ∈ schwarzschildDomain M) :
     (schwarzschild M).christoffel 2 1 2 x = (x 1)⁻¹ := by
   rw [schwarzschild, (schwarzschildDiag M).christoffel_diag_second_eq hx (by decide),
-      schwarzschildDiag_diag_2_eq, partialDeriv_r_sq x 1]
+      schwarzschildDiag_diag_2_eq, partialDeriv_r_sq 1 x]
   have hr : x 1 ≠ 0 := hx.1.ne'
   simp only [↓reduceIte]
   field_simp
@@ -441,7 +422,7 @@ private theorem schwarzschild_partialDeriv_diag_1 (hx : x ∈ schwarzschildDomai
 
 private theorem schwarzschild_partialDeriv_diag_2 {μ : Fin 4} (hμ : μ ≠ 1) :
     partialDeriv μ ((schwarzschildDiag M).diag 2) x = 0 := by
-  rw [schwarzschildDiag_diag_2_eq, partialDeriv_r_sq x μ]
+  rw [schwarzschildDiag_diag_2_eq, partialDeriv_r_sq μ x]
   simp [hμ.symm]
 
 private theorem schwarzschild_partialDeriv_diag_3 {μ : Fin 4} (h1 : μ ≠ 1) (h2 : μ ≠ 2) :

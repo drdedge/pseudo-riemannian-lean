@@ -1,5 +1,4 @@
 import PseudoRiemannian.Hypersurface.Lapse
-import PseudoRiemannian.Hypersurface.Constraints
 
 /-!
 # Hypersurface curvature equations with a general lapse function

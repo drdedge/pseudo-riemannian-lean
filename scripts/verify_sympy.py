@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """
-Independent SymPy cross-check of all Phase 2 exact solutions and Phase 5
-4D Chern-Gauss-Bonnet / Myers boundary term formulas against MTW / Wald conventions.
+Independent SymPy cross-check of all Phase 2 exact solutions, Phase 5 4D
+Chern-Gauss-Bonnet / Myers boundary term formulas, WP1-WP9 cosmological
+lapse / minisuperspace / matter / Gauss-Bonnet / scalar-tensor / Bianchi IX
+identities, and Issue #17 Schwarzschild-de Sitter & Kerr formulas against
+MTW / Wald conventions.
 
 Conventions (matching PseudoRiemannian Lean 4 library):
   Gamma^rho_{mu nu} = 1/2 g^{rho sigma} (d_mu g_{nu sigma} + d_nu g_{mu sigma} - d_sigma g_{mu nu})
@@ -116,7 +119,7 @@ def main():
     a = sp.Function("a")(t)
     ap, app = sp.diff(a, t), sp.diff(a, t, 2)
     g_FLRW = sp.diag(-1, a ** 2 / (1 - k * r ** 2), a ** 2 * r ** 2, a ** 2 * r ** 2 * sp.sin(th) ** 2)
-    _, _, Ric, R, G, K, _ = compute_curvature([t, r, th, ph], g_FLRW)
+    _, _, Ric, R, G, K, GB_FLRW = compute_curvature([t, r, th, ph], g_FLRW)
     check_eq("FLRW R_00", Ric[0, 0], -3 * app / a)
     check_eq("FLRW R", R, 6 * (app / a + ap ** 2 / a ** 2 + k / a ** 2))
     check_eq("FLRW G_00", G[0, 0], 3 * (ap ** 2 + k) / a ** 2)
@@ -136,7 +139,7 @@ def main():
     print("5. Reissner-Nordstrom:")
     f_RN = 1 - 2 * M / r + Q ** 2 / r ** 2
     g_RN = sp.diag(-f_RN, 1 / f_RN, r ** 2, r ** 2 * sp.sin(th) ** 2)
-    _, _, Ric, R, G, K, _ = compute_curvature([t, r, th, ph], g_RN)
+    _, _, Ric, R, G, K, GB_RN = compute_curvature([t, r, th, ph], g_RN)
     check_eq("RN R_00 = f Q^2 / r^4", Ric[0, 0], f_RN * Q ** 2 / r ** 4)
     check_eq("RN R_11 = -Q^2 / (f r^4)", Ric[1, 1], -Q ** 2 / (f_RN * r ** 4))
     check_eq("RN R_22 = Q^2 / r^2", Ric[2, 2], Q ** 2 / r ** 2)
@@ -159,7 +162,7 @@ def main():
     Ap, App = sp.diff(A, t), sp.diff(A, t, 2)
     Bp, Bpp = sp.diff(B, t), sp.diff(B, t, 2)
     g_KS = sp.diag(-1, A ** 2, B ** 2, B ** 2 * sp.sin(th) ** 2)
-    _, _, Ric, R, G, K, _ = compute_curvature([t, r, th, ph], g_KS)
+    _, _, Ric, R, G, K, GB_KS = compute_curvature([t, r, th, ph], g_KS)
     check_eq("KS R", R, 2 * App / A + 4 * Bpp / B + 4 * Ap * Bp / (A * B) + 2 * (1 + Bp ** 2) / B ** 2)
     check_eq("KS G_00", G[0, 0], 2 * Ap * Bp / (A * B) + (1 + Bp ** 2) / B ** 2)
     check_eq(
@@ -173,7 +176,7 @@ def main():
     Np = sp.diff(N, t)
     # 8a. FLRW with lapse N(t)
     g_FLRW_N = sp.diag(-N ** 2, a ** 2 / (1 - k * r ** 2), a ** 2 * r ** 2, a ** 2 * r ** 2 * sp.sin(th) ** 2)
-    _, _, Ric_FN, R_FN, G_FN, _, _ = compute_curvature([t, r, th, ph], g_FLRW_N)
+    _, _, Ric_FN, R_FN, G_FN, _, GB_FN = compute_curvature([t, r, th, ph], g_FLRW_N)
     check_eq(
         "FLRW(N) N a^3 R = 6 d/dt(a^2 a'/N) - 6 a a'^2/N + 6 k N a",
         N * a ** 3 * R_FN,
@@ -250,7 +253,6 @@ def main():
 
     print("12. WP6 Gauss-Bonnet on Standard Solutions:")
     # FLRW GB
-    _, _, _, _, _, _, GB_FLRW = compute_curvature([t, r, th, ph], g_FLRW)
     check_eq("FLRW GB = 24 a'' (a'^2 + k) / a^3", GB_FLRW, 24 * app * (ap ** 2 + k) / a ** 3)
     check_eq("FLRW d/dt(8 a' (a'^2 + 3k)) = a^3 * GB", sp.diff(8 * ap * (ap ** 2 + 3 * k), t), a ** 3 * GB_FLRW)
     # Bianchi I GB
@@ -259,14 +261,11 @@ def main():
     _, _, _, _, _, _, GB_BI = compute_curvature([t, x, y, z], g_BI)
     check_eq("Bianchi I GB", GB_BI, 8 * (a1pp * a2p * a3p + a1p * a2pp * a3p + a1p * a2p * a3pp) / (a1 * a2 * a3))
     # Kantowski-Sachs GB
-    _, _, _, _, _, _, GB_KS = compute_curvature([t, r, th, ph], g_KS)
     check_eq("KS GB", GB_KS, 8 * (App * (Bp ** 2 + 1) + 2 * Ap * Bp * Bpp) / (A * B ** 2))
     # Reissner-Nordstrom GB
-    _, _, _, _, _, _, GB_RN = compute_curvature([t, r, th, ph], g_RN)
     check_eq("RN GB", GB_RN, 8 * (6 * M ** 2 * r ** 2 - 12 * M * Q ** 2 * r + 5 * Q ** 4) / r ** 8)
 
     print("13. WP7 Scalar-Tensor Building Blocks on FLRW(N):")
-    Gamma_FN, Riem_FN, Ric_FN, R_FN_val, G_FN_val, _, GB_FN = compute_curvature([t, r, th, ph], g_FLRW_N)
     ginv_FN = g_FLRW_N.inv()
     check_eq(
         "FLRW(N) N a^3 GB = d/dt(8 (a'/N)((a'/N)^2 + 3k))",
@@ -275,7 +274,7 @@ def main():
     )
     check_eq(
         "FLRW(N) G^{mu nu} d_mu phi d_nu phi",
-        ginv_FN[0, 0] ** 2 * G_FN_val[0, 0] * phip ** 2,
+        ginv_FN[0, 0] ** 2 * G_FN[0, 0] * phip ** 2,
         3 * (ap ** 2 + k * N ** 2) * phip ** 2 / (N ** 4 * a ** 2),
     )
     # 4 reduced Lagrangians and N-derivatives
@@ -304,7 +303,7 @@ def main():
         for mu in range(3):
             for nu in range(3):
                 lhs = sp.diff(sig[i][nu], coords3[mu]) - sp.diff(sig[i][mu], coords3[nu])
-                rhs = -2 * (sig[j][mu] * sig[k := kk][nu] - sig[j][nu] * sig[k][mu])
+                rhs = -2 * (sig[j][mu] * sig[kk][nu] - sig[j][nu] * sig[kk][mu])
                 assert sp.simplify(lhs - rhs) == 0
     print("  [OK] SU(2) Maurer-Cartan d(sigma^i) = -2 sigma^j ^ sigma^k")
     c1 = (a2 ** 2 + a3 ** 2 - a1 ** 2) / (a1 * a2 * a3)

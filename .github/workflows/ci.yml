@@ -2,8 +2,9 @@ name: Lean 4 Build & Audit
 
 on:
   push:
-    branches: [main, milestone-1, phases-2-5]
+    branches: [main]
   pull_request:
+    branches: [main]
 
 jobs:
   build-and-audit:
@@ -25,6 +26,7 @@ jobs:
 
       - name: Build integration tests & axiom audit
         run: |
+          lake build PseudoRiemannian.Test.Instantiation
           lake build PseudoRiemannian.Test.Audit 2>&1 | tee audit.log
           # Verify every #print axioms line uses only standard Lean axioms
           python3 - <<'EOF'
@@ -32,7 +34,7 @@ jobs:
           text = open("audit.log").read()
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, re.S)
-          assert len(matches) >= 70, f"Expected >=70 audited theorems, got {len(matches)}"
+          assert len(matches) >= 320, f"Expected >=320 audited theorems, got {len(matches)}"
           bad = []
           for name, ax_str in matches:
               axs = {a.strip() for a in ax_str.split(",") if a.strip()}
@@ -45,13 +47,13 @@ jobs:
           print(f"OK: {len(matches)} theorems audited; all use only standard axioms.")
           EOF
 
-      - name: Hygiene check (no sorry / admit / native_decide / custom axiom)
+      - name: Hygiene check (no sorry / admit / native_decide / maxHeartbeats / custom axiom)
         run: |
-          if grep -rnE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom\b' PseudoRiemannian/; then
+          if grep -rnE '\b(sorry|admit|native_decide|maxHeartbeats)\b|^[[:space:]]*axiom\b' PseudoRiemannian/; then
             echo "Forbidden token found!"
             exit 1
           fi
-          echo "OK: zero sorry / admit / native_decide / custom axiom."
+          echo "OK: zero sorry / admit / native_decide / maxHeartbeats / custom axiom."
 
   sympy-crosscheck:
     runs-on: ubuntu-latest

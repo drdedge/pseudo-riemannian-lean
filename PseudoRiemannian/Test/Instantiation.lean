@@ -1,10 +1,10 @@
 import PseudoRiemannian
 
 /-!
-# Non-Vacuity & End-to-End Instantiation Tests (Phases 2–5)
+# Non-Vacuity & End-to-End Instantiation Tests
 
-This module proves that the main Phase 2–5 structures and theorems are inhabited on concrete
-physical examples and evaluate to the exact expected values:
+This module proves that the main structures and theorems across Phases 2–5, WP0–WP10, and
+Issue #17 are inhabited on concrete physical examples and evaluate to the exact expected values:
 
 1. **Phase 2 (Exact-solution domains)**: explicit points inhabiting `schwarzschildExterior M`,
    `schwarzschildInterior M`, `antiDeSitterDomain`, `kasnerDomain`, and `rnDomain M Q`.
@@ -20,6 +20,11 @@ physical examples and evaluate to the exact expected values:
    `myersTransgression_eq_myers_lorentzian` yielding `8 exp(3 H t) H³`, computation of
    `(deSitter H).gaussBonnetDensity x = 24 H⁴`, and verification of the exact time-derivative
    relation `∂_0 (8 exp(3 H t) H³) = √|det g| · 𝒢`.
+5. **WP0–WP10 & Issue #17**: concrete instantiations of cosmological time-function bridges, lapse
+   metrics, first variations and York split, standard matter, Kantowski–Sachs identities, general
+   Raychaudhuri, Gauss–Bonnet solutions, scalar-tensor contractions, diffeomorphism invariance,
+   Bianchi IX, bang-to-crunch ODE histories, geodesics, energy conditions, Schwarzschild–de Sitter,
+   and Kerr spacetime.
 -/
 
 namespace PseudoRiemannian.Test
@@ -433,60 +438,8 @@ theorem deSitter_volDensity (H : ℝ) (x : Fin 4 → ℝ) :
 
 /-- The 4D Gauss–Bonnet scalar density of de Sitter spacetime is `𝒢 = 24 H⁴`. -/
 theorem deSitter_gaussBonnetDensity (H : ℝ) (x : Fin 4 → ℝ) :
-    (deSitter H).gaussBonnetDensity x = 24 * H ^ 4 := by
-  unfold MetricField.gaussBonnetDensity
-  rw [deSitter_kretschmann, deSitter_scalarCurvature]
-  have hric2 : ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4,
-      (deSitter H).inv x μ α * (deSitter H).inv x ν β *
-        (deSitter H).ricci μ ν x * (deSitter H).ricci α β x = 36 * H ^ 4 := by
-    simp_rw [deSitter_ricci]
-    have hfactor : ∀ μ ν α β : Fin 4,
-        (deSitter H).inv x μ α * (deSitter H).inv x ν β *
-          (3 * H ^ 2 * (deSitter H).val x μ ν) * (3 * H ^ 2 * (deSitter H).val x α β) =
-        (9 * H ^ 4) * (((deSitter H).inv x μ α * (deSitter H).val x α β) *
-          ((deSitter H).inv x ν β * (deSitter H).val x μ ν)) := fun _ _ _ _ => by ring
-    simp_rw [hfactor, ← Finset.mul_sum]
-    have htr : ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4,
-        ((deSitter H).inv x μ α * (deSitter H).val x α β) *
-          ((deSitter H).inv x ν β * (deSitter H).val x μ ν) = 4 := by
-      have hinner : ∀ μ ν : Fin 4,
-          ∑ α : Fin 4, ∑ β : Fin 4,
-            ((deSitter H).inv x μ α * (deSitter H).val x α β) *
-              ((deSitter H).inv x ν β * (deSitter H).val x μ ν) =
-          ∑ β : Fin 4, (if μ = β then (1 : ℝ) else 0) *
-            ((deSitter H).inv x ν β * (deSitter H).val x μ ν) := by
-        intro μ ν
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun β _ => ?_
-        rw [← Finset.sum_mul]
-        congr 1
-        have hmul := congrFun (congrFun ((deSitter H).inv_mul (Set.mem_univ x)) μ) β
-        simpa [Matrix.mul_apply, Matrix.one_apply] using hmul
-      simp_rw [hinner]
-      have hμ : ∀ μ : Fin 4,
-          ∑ ν : Fin 4, ∑ β : Fin 4,
-            (if μ = β then (1 : ℝ) else 0) *
-              ((deSitter H).inv x ν β * (deSitter H).val x μ ν) = 1 := by
-        intro μ
-        have hstep : ∀ ν : Fin 4,
-            ∑ β : Fin 4, (if μ = β then (1 : ℝ) else 0) *
-              ((deSitter H).inv x ν β * (deSitter H).val x μ ν) =
-            (deSitter H).val x μ ν * (deSitter H).inv x ν μ := by
-          intro ν
-          rw [Finset.sum_eq_single μ]
-          · simp [mul_comm]
-          · intro β _ hβμ; simp [hβμ.symm]
-          · intro hμ; exact absurd (Finset.mem_univ μ) hμ
-        simp_rw [hstep]
-        have hmul := congrFun (congrFun ((deSitter H).mul_inv (Set.mem_univ x)) μ) μ
-        simpa [Matrix.mul_apply, Matrix.one_apply] using hmul
-      simp_rw [hμ]
-      rw [Fin.sum_univ_four]
-      norm_num
-    rw [htr]
-    ring
-  rw [hric2]
-  ring
+    (deSitter H).gaussBonnetDensity x = 24 * H ^ 4 :=
+  deSitter_gaussBonnetDensity_eq H x
 
 /-- Exact Chern–Gauss–Bonnet time-derivative check on 4D de Sitter spacetime:
 `∂_0 (8 exp(3 H t) H³) = √|det g| · 𝒢 = 24 exp(3 H t) H⁴`. -/
@@ -579,7 +532,7 @@ end WP1Lapse
 section WP2Variations
 
 /-- WP2 non-vacuity: concrete one-parameter family of 4D Lorentzian lapse metrics
-`ds² = -(1 + λ² + 1) dt² + exp(2 (1 + λ) t) δ_{ij} dx^i dx^j` on `Set.univ`. -/
+`ds² = -(1 + λ²)² dt² + exp(2 (1 + λ) t) δ_{ij} dx^i dx^j` on `Set.univ`. -/
 noncomputable def deSitterLapseFamily : LapseFamily 3 (-1) where
   hs := by norm_num
   domain := Set.univ
@@ -922,15 +875,3 @@ example (H : ℝ) (x : Fin 4 → ℝ) :
 end Issue17FurtherTargets
 
 end PseudoRiemannian.Test
-
-
-
-
-
-
-
-
-
-
-
-
