@@ -112,7 +112,7 @@ and General Relativity in Lean~4}
 \maketitle
 
 \begin{abstract}
-We present PseudoRiemannian, a Lean~4 library built on Mathlib for the local differential geometry of metrics of arbitrary signature on open coordinate domains, applied to general relativity. A metric is a symmetric, non-degenerate matrix-valued function on an open subset of $\mathbb{R}^n$; derivatives are Mathlib's Fr\'echet derivatives, and each theorem states the regularity it assumes. The central construction relates the curvature of an orthonormal coframe, computed with Cartan's structure equations, to the coordinate Riemann tensor. With Carter's coframe this verifies Ricci-flatness and the Kretschmann scalar of the Kerr metric for all parameters on its Boyer--Lindquist chart, and the same calculus gives the curvature and Hamiltonian constraint of Bianchi~IX. The library also proves the Bianchi identities, tensoriality under $C^3$ coordinate changes, invariance of curvature and volume integrals across declared chart overlaps, the ADM constraints with non-zero shift and Gibbons--Hawking--York boundary-term variations, and, in four dimensions, a transgression formula for the Euler density on coordinate boxes with the Myers boundary term. A focusing pipeline proves Raychaudhuri inequalities and finite-parameter caustic bounds for smooth congruences under energy conditions; these are the local, chart-level half of the Hawking and Penrose arguments, not the global singularity theorems. Release v0.4.1 has 54,306 lines in 100 modules, uses no sorry or custom axioms, and builds under default heartbeat limits. We describe the design, report a selected axiom audit of 372 theorems, an independent SymPy cross-check and a bridge to PhysLib, and state what the formal results do and do not establish.
+We present PseudoRiemannian, a Lean~4 library built on Mathlib for the local differential geometry of metrics of arbitrary signature on open coordinate domains, applied to general relativity. A metric is a symmetric, non-degenerate matrix-valued function on an open subset of $\mathbb{R}^n$; derivatives are Mathlib's Fr\'echet derivatives, and each theorem states the regularity it assumes. The central construction relates the curvature of an orthonormal coframe, computed with Cartan's structure equations, to the coordinate Riemann tensor. With Carter's coframe this verifies Ricci-flatness and the Kretschmann scalar of the Kerr metric for all parameters on its Boyer--Lindquist chart, and the same calculus gives the curvature and Hamiltonian constraint of Bianchi~IX. The library also proves the Bianchi identities, tensoriality under $C^3$ coordinate changes, invariance of curvature and volume integrals across declared chart overlaps, the ADM constraints with non-zero shift and Gibbons--Hawking--York boundary-term variations, and, in four dimensions, a transgression formula for the Euler density on coordinate boxes with the Myers boundary term. A focusing pipeline proves Raychaudhuri inequalities and finite-parameter caustic bounds for smooth congruences under energy conditions; these are the local, chart-level half of the Hawking and Penrose arguments, not the global singularity theorems. Release v0.4.2 has 54,306 lines in 100 modules, uses no sorry or custom axioms, and builds under default heartbeat limits. We describe the design, report a selected axiom audit of 372 theorems, an independent SymPy cross-check and a bridge to PhysLib, and state what the formal results do and do not establish.
 \end{abstract}
 
 % ============================================================================
@@ -133,7 +133,7 @@ Mathlib's manifold library~\cite{Mathlib2020,Gouezel2025} is building the global
 
 \paragraph{What is not claimed.} No theorem is stated on a manifold. ``Atlas'' results concern finite families of charts with declared transition maps (Section~\ref{sec:integrals}). The focusing results show that a smooth congruence cannot stay in a chart beyond a finite parameter; they do not prove geodesic incompleteness of a spacetime (Section~\ref{sec:matter}). The Chern--Gauss--Bonnet results are local transgression identities, not statements about the Euler characteristic.
 
-\paragraph{Artifact.} Release \lean{v0.4.1} of \url{https://github.com/drdedge/pseudo-riemannian-lean} (Apache-2.0) is pinned to Lean \lean{v4.36.0} and Mathlib commit \lean{fc4f59e5}. Relative to \lean{v0.4.0}, \lean{v0.4.1} adds kernel-checked Boyer--Lindquist components for Kerr and a transversality condition on trapped null pairs, and revises this paper and the supplementary SymPy script. The core library depends only on Mathlib; an optional package \lean{bridge-physlib/} (4 modules, 1{,}078 lines) depends on PhysLib~\cite{Physlib}.
+\paragraph{Artifact.} Release \lean{v0.4.2} of \url{https://github.com/drdedge/pseudo-riemannian-lean} (Apache-2.0) is pinned to Lean \lean{v4.36.0} and Mathlib commit \lean{fc4f59e5}. Relative to \lean{v0.4.0}, \lean{v0.4.1} adds kernel-checked Boyer--Lindquist components for Kerr and a transversality condition on trapped null pairs; \lean{v0.4.2} has the same Lean sources as \lean{v0.4.1} and revises this paper and the supplementary SymPy script. The core library depends only on Mathlib; an optional package \lean{bridge-physlib/} (4 modules, 1{,}078 lines) depends on PhysLib~\cite{Physlib}.
 
 % ============================================================================
 \section{Design, conventions and trusted definitions}
@@ -181,7 +181,7 @@ The kernel guarantees that proofs are correct relative to the definitions. A rea
 
 \begin{table}[t]
 \centering
-\caption{Organization of \lean{PseudoRiemannian} (\lean{v0.4.1}). LOC counts physical lines, including comments and blank lines. ``Audit'' is the number of theorems in the selected \lean{\#print axioms} audit.}
+\caption{Organization of \lean{PseudoRiemannian} (\lean{v0.4.2}). LOC counts physical lines, including comments and blank lines. ``Audit'' is the number of theorems in the selected \lean{\#print axioms} audit.}
 \label{tab:arch}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}l r r r >{\raggedright\arraybackslash}X@{}}
@@ -351,7 +351,7 @@ Two definitions are weaker than their names suggest. First, ``twist-free'' in \l
 
 \begin{table}[t]
 \centering
-\caption{Size, build and automation profile (core library, \lean{v0.4.1}; declaration and tactic counts are from a source scan and are approximate).}
+\caption{Size, build and automation profile (core library, \lean{v0.4.2}; declaration and tactic counts are from a source scan and are approximate).}
 \label{tab:eval}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}l X@{}}
@@ -414,7 +414,7 @@ The library and this manuscript were developed with substantial assistance from 
 
 A chart-level Lean library can carry a substantial part of classical GR: curvature of non-diagonal metrics such as Kerr through certified Cartan frames, ADM constraints with shift, boundary terms, and the local half of the focusing arguments. All of it is kernel-checked and builds in minutes. Its value depends on stating precisely what is proved, and we have tried to do so: the global theorems that the local results point toward remain future work.
 
-\paragraph{Code availability.} Source, CI configuration and the SymPy script are at \url{https://github.com/drdedge/pseudo-riemannian-lean}, tag \lean{v0.4.1}. To reproduce: \lean{lake exe cache get}, \lean{lake build}, \lean{lake build PseudoRiemannian.Test.Instantiation PseudoRiemannian.Test.Audit}, and \lean{python3 scripts/verify\_sympy.py}.
+\paragraph{Code availability.} Source, CI configuration and the SymPy script are at \url{https://github.com/drdedge/pseudo-riemannian-lean}, tag \lean{v0.4.2}. To reproduce: \lean{lake exe cache get}, \lean{lake build}, \lean{lake build PseudoRiemannian.Test.Instantiation PseudoRiemannian.Test.Audit}, and \lean{python3 scripts/verify\_sympy.py}.
 
 \bibliographystyle{plain}
 \bibliography{references}
