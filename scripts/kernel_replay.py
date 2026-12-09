@@ -40,7 +40,7 @@ Failure modes, all of which make the script exit non-zero:
 Timing: locally (Windows, 2026-12) one leaf takes about 22-30 s, dominated by loading the Mathlib
 imports, with a peak working set of about 1.3 GB per process. With about 96 leaves this is roughly
 40 min serially, so CI runs 3 processes at a time (about 4 GB of the 16 GB on ubuntu-latest);
-expect roughly 15-25 min for the step.
+on ubuntu-latest the step measured 2-3 min (CI runs of 2026-12-09), well under the estimate.
 """
 
 from __future__ import annotations
