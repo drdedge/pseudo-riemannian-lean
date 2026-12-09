@@ -18,7 +18,7 @@
 - **Orthonormal frames & Cartan equivalence:** Signature $(s, +, \dots, +)$ with $s^2 = 1$, spin connection 1-forms, Cartan's two structure equations, uniqueness, and the bridge theorem `curvForm_eq_riemann` equating Cartan curvature to coordinate Riemann.
 - **Full ADM hypersurfaces, causal cones, focusing & congruence breakdown:** Gaussian normal, general lapse, embedded level sets, and **full non-zero-shift ADM** (`ADMMetric`: exact block inverse, Schur-complement $\sqrt{|g|} = N\sqrt{|h|}$, $K_{ij} = \frac{1}{2N}(\partial_0 h_{ij} - \mathcal{L}_{\vec N} h_{ij})$, full Gauss, Codazzi, Hamiltonian, and momentum constraints in `ADMCurvature.lean`); general $C^2$ congruence Raychaudhuri equation; affine geodesics & Killing conserved quantities; perfect fluid & scalar stress tensors; NEC/WEC/SEC/DEC, timelike (SEC) & null (NEC) Raychaudhuri focusing, finite-parameter Riccati caustic blow-up, Lorentzian causal cones, **chart-level congruence-breakdown (focusing-to-caustic) theorems** under SEC with $\Lambda = 0$ and under NEC with any $\Lambda$ (named `timelike_congruence_breakdown_*` / `null_pair_congruence_breakdown_*`; the old `hawking_*`/`penrose_*` names are kept as deprecated aliases; these are the local half of the Hawking–Penrose argument, not the global singularity theorems, and `IsTrappedNullPair` does not yet encode an embedded 2-surface), with direct Schwarzschild-interior and contracting FLRW computations; and bang-to-crunch ODEs.
 - **Box/atlas integrals & full-shift first variations:** Jacobi's formula, Voss–Weyl identity, box divergence & partition-of-unity integrals over declared chart overlaps (`AtlasIntegral.lean`), Palatini first variation, **full non-zero-shift ADM Palatini/GHY/4D York ($\frac{1}{3}$ GHY) face variations** (`ADMVariation.lean`), minisuperspace lapse derivatives, and the **local 4D Chern–Gauss–Bonnet transgression identity on coordinate boxes** with the Myers boundary term $8\sqrt{|h|}(\det K + s\,\hat{G}_{ab} K^{ab})$ plus periodic side-flux cancellation.
-- **Audited end-to-end:** **0** `sorry`, **0** `admit`, **0** `native_decide`, **0** custom axioms, **0** `maxHeartbeats` overrides; **372 core + 10 bridge selected headline theorems** audited via `#print axioms` strictly to `[propext, Classical.choice, Quot.sound]`; concrete non-vacuity & PhysLib output-agreement witnesses; and **85 independent SymPy assertions** running in CI.
+- **Audited end-to-end:** in the library (`PseudoRiemannian/`, 104 modules, about 56k lines): **0** `sorry`, **0** `admit`, **0** `native_decide`, **0** custom axioms, **0** `maxHeartbeats` overrides (the out-of-tree timing probe in `bench/`, never built by CI, passes one on the command line; see [docs/BENCHMARK.md](docs/BENCHMARK.md)); **428 core + 10 bridge selected headline theorems** audited via `#print axioms` strictly to `[propext, Classical.choice, Quot.sound]`; a **full-environment axiom audit** of every constant of every module (`Test/FullAudit.lean`, about 5,250 constants including auxiliaries); a **kernel replay** of every module with the toolchain's `leanchecker`; concrete non-vacuity & PhysLib output-agreement witnesses; and **85 independent SymPy assertions** running in CI.
 
 ---
 
@@ -56,8 +56,11 @@ git clone https://github.com/drdedge/pseudo-riemannian-lean.git
 cd pseudo-riemannian-lean
 lake exe cache get                        # download prebuilt Mathlib .oleans
 lake build                                # build all library modules
-lake build PseudoRiemannian.Test.Audit    # non-vacuity tests + 372-theorem #print axioms audit
+lake build PseudoRiemannian.Test.Audit    # non-vacuity tests + 428-theorem #print axioms audit
+lake build PseudoRiemannian.Test.FullAudit  # axiom audit of every constant of every module
+python3 scripts/kernel_replay.py --jobs 3  # leanchecker kernel replay, one module per process
 python3 scripts/verify_sympy.py           # independent SymPy cross-check (85 assertions)
+python3 scripts/paper_numbers.py          # regenerate size / audit counts
 ```
 
 ---
@@ -66,6 +69,9 @@ python3 scripts/verify_sympy.py           # independent SymPy cross-check (85 as
 
 - **Auto-generated HTML API Docs:** https://drdedge.github.io/pseudo-riemannian-lean/ *(built with `doc-gen4` on every push to `main`)*
 - **arXiv Preprint (LaTeX source):** [paper/pseudo-riemannian-lean.tex](paper/pseudo-riemannian-lean.tex) *(see [paper/README.md](paper/README.md) for compilation instructions)*
+- **Reviewer's index of headline results:** [PseudoRiemannian/MainResults.lean](PseudoRiemannian/MainResults.lean) *(each `main_*` theorem restates a headline result and is proved by the library theorem it cites)*
+- **Tutorial: adding your own metric:** [docs/TUTORIAL.md](docs/TUTORIAL.md) *(worked example: Schwarzschild in ingoing Eddington–Finkelstein coordinates, [PseudoRiemannian/Examples/AddYourOwnMetric.lean](PseudoRiemannian/Examples/AddYourOwnMetric.lean); not imported by the `PseudoRiemannian` umbrella)*
+- **Design notes:** [docs/BENCHMARK.md](docs/BENCHMARK.md) (Kerr frame route vs coordinate route timing experiment), [docs/MATHLIB_BRIDGE.md](docs/MATHLIB_BRIDGE.md) (gap analysis for a bridge to Mathlib's Levi-Civita connection)
 - **Development Log & Compile Times:** [PROGRESS.md](PROGRESS.md)
 - **Roadmap & Open Problems:** [TODO.md](TODO.md)
 - **Lean 4.33.1 Compatibility Notes:** [COMPAT_4_33_1.md](COMPAT_4_33_1.md)
@@ -112,14 +118,16 @@ python3 scripts/verify_sympy.py           # independent SymPy cross-check (85 as
 |---|---|
 | Hypersurfaces & congruences | `GaussianNormal`, `GaussCodazzi`, `Constraints`, `Raychaudhuri`, `Lapse`/`LapseCurvature`/`LapseCosmology`, `ADM`/`ADMCurvature` (full non-zero-shift `ADMMetric`, block inverse, Schur-complement $\sqrt{|g|} = N\sqrt{|h|}$, full ADM Gauss, Codazzi, Hamiltonian, and momentum constraints), `CongruenceKinematics`, `GeneralRaychaudhuri`, `LevelSet`, `ChartTransport` |
 | Integrals & variations | `VolumeDivergence`, `AtlasIntegral` (chart-invariant EH/Kretschmann/GB integrals, partition-of-unity independence, closed-atlas divergence vanishing), `EinsteinHilbert`, `ParamCalculus`, `PalatiniVariation`, `FirstVariation`, `ADMVariation` (full non-zero-shift ADM Palatini/GHY/4D York $\frac{1}{3}$ GHY face variations), `Minisuperspace`, `ChernGaussBonnet/` (10 submodules + `MyersCosmology`) |
-| Matter, focusing & singularities | `StressEnergy`, `CosmologyMatter`, `KantowskiSachsMatter`, `DoubleDualRiemann`, `ScalarTensorFLRW`, `EnergyConditions/` (`Basic`, `Focusing`, `NullFocusing`, `Caustic`, `CausalStructure`, `Singularity` chart-level timelike (SEC) and null-pair (NEC) congruence breakdown with caustic bounds, `SingularityWitnesses` Schwarzschild-interior transverse null pair & contracting-FLRW caustic bound) |
+| Matter, focusing & singularities | `StressEnergy`, `CosmologyMatter`, `KantowskiSachsMatter`, `DoubleDualRiemann`, `ScalarTensorFLRW`, `EnergyConditions/` (`Basic`, `Focusing`, `NullFocusing`, `Caustic`, `CausalStructure`, `Singularity` chart-level timelike (SEC) and null-pair (NEC) congruence breakdown with caustic bounds, `SingularityWitnesses` Schwarzschild-interior transverse null pair & contracting-FLRW caustic bound, `FocusingInstances` all hypotheses of domain-guarded breakdown theorems discharged on FLRW with a perfect fluid, coasting FLRW, and the Schwarzschild interior, with explicit integral curves) |
 | Whole histories (ODE) | `Analysis.BangToCrunch` ($C^2$ bang-to-crunch existence & change-of-variables), `Analysis.EndpointLimits` (dust/radiation & kinetic-scalar limits of $a^2\dot{a}$) |
 
 ### Testing & Auditing
 | Module | Purpose |
 |---|---|
 | `Test.Instantiation` | Non-vacuity tests with explicit domains, coframes, ADM metrics, chart transitions, Schwarzschild-interior transverse null pairs, geodesics, focusing/caustics, and solutions |
-| `Test.Audit` | Integration tests + `#print axioms` verification for all 372 core headline theorems |
+| `Test.Audit` | Integration tests + `#print axioms` verification for all 428 core headline theorems (including every `main_*` theorem of `MainResults.lean` and the tutorial example) |
+| `Test.FullAudit` | Axiom audit of *every* constant (including private and auxiliary declarations) of every imported `PseudoRiemannian` module, via `collectAxioms` and an independent dependency-closure walk; fails on any unresolved name |
+| `scripts/kernel_replay.py` | Kernel replay of every leaf module with the toolchain's `leanchecker`, one module per process (import-only umbrella modules are checked to contain no declarations and skipped) |
 | `bridge-physlib/BridgePhyslib/Audit.lean` | Concrete output-agreement witnesses (4D Minkowski, curved 4D de Sitter, de Sitter FLRW) + `#print axioms` audit of 10 bridge theorems |
 | `scripts/verify_sympy.py` | Independent SymPy cross-check of 85 symbolic assertions (84 `check_eq` identities, including a diagonal-metric Ricci-norm regression and a Kerr Carter-coframe vs Boyer–Lindquist specification check, + $\mathrm{SU}(2)$ Maurer–Cartan check) |
 

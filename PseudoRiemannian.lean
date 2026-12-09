@@ -80,6 +80,13 @@ import PseudoRiemannian.Solutions.Geodesics
 import PseudoRiemannian.Analysis.BangToCrunch
 import PseudoRiemannian.Analysis.EndpointLimits
 
+-- Reviewer's index of headline results (restated statements). Kept in the umbrella: it only adds
+-- `main_*` restatements in the `PseudoRiemannian` namespace and imports nothing outside the
+-- library, so downstream users can cite these names and the API docs cover them.
+-- The tutorial example `PseudoRiemannian.Examples.AddYourOwnMetric` (namespace `IngoingEF`) is
+-- deliberately not imported here; CI builds and audits it via `PseudoRiemannian.Test.Audit`.
+import PseudoRiemannian.MainResults
+
 /-!
 # PseudoRiemannian
 

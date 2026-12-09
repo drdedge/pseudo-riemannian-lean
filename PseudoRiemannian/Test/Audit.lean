@@ -1,5 +1,8 @@
 import PseudoRiemannian
 import PseudoRiemannian.Test.Instantiation
+-- The tutorial example is not part of the root umbrella; importing it here makes CI build it,
+-- audit its theorems below, and include it in `Test/FullAudit.lean` and the kernel replay.
+import PseudoRiemannian.Examples.AddYourOwnMetric
 
 /-!
 # Axiom Audit & Integration Tests
@@ -489,3 +492,65 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.flrw_caustic_bound_of_sec
 #print axioms PseudoRiemannian.kerrMetric_val_03
 #print axioms PseudoRiemannian.MetricField.IsTrappedNullPair.ne
+
+-- Concrete instances of the focusing theorems (Matter/EnergyConditions/FocusingInstances.lean)
+#print axioms PseudoRiemannian.MetricField.congruenceVorticity_eq_zero_of_closed
+#print axioms PseudoRiemannian.MetricField.timelike_congruence_breakdown_of_sec_4d_onDomain
+#print axioms PseudoRiemannian.MetricField.null_pair_congruence_breakdown_of_nec_onDomain
+#print axioms PseudoRiemannian.MetricField.null_pair_congruence_breakdown_of_nec_4d_onDomain
+#print axioms PseudoRiemannian.DiagonalMetric.permCoframe
+#print axioms PseudoRiemannian.flrwComoving_vorticity_zero
+#print axioms PseudoRiemannian.flrw_timelike_congruence_breakdown
+#print axioms PseudoRiemannian.coastingFLRW_timelike_congruence_breakdown
+#print axioms PseudoRiemannian.coastingFLRW_comoving_worldline
+#print axioms PseudoRiemannian.schwarzschildCoframe
+#print axioms PseudoRiemannian.schwarzschildCoframe_interior_e0
+#print axioms PseudoRiemannian.schwarzschild_interior_null_pair_breakdown
+#print axioms PseudoRiemannian.schwarzschildRadialNullCurve_zero
+#print axioms PseudoRiemannian.schwarzschildRadialNullCurve_integral
+#print axioms PseudoRiemannian.schwarzschild_interior_null_pair_nonvacuous
+
+-- Reviewer's index (PseudoRiemannian/MainResults.lean)
+#print axioms PseudoRiemannian.main_partialDeriv_comm
+#print axioms PseudoRiemannian.main_contracted_bianchi
+#print axioms PseudoRiemannian.main_connForm_unique
+#print axioms PseudoRiemannian.main_curvForm_eq_riemann
+#print axioms PseudoRiemannian.main_einstein_field_eq_iff
+#print axioms PseudoRiemannian.main_kretschmann_wellDefined
+#print axioms PseudoRiemannian.main_integral_volDensity_eq
+#print axioms PseudoRiemannian.main_schwarzschild_vacuum
+#print axioms PseudoRiemannian.main_schwarzschild_kretschmann
+#print axioms PseudoRiemannian.main_kerr_vacuum
+#print axioms PseudoRiemannian.main_kerr_kretschmann
+#print axioms PseudoRiemannian.main_reissnerNordstrom_einstein
+#print axioms PseudoRiemannian.main_deSitter_einstein
+#print axioms PseudoRiemannian.main_kasner_vacuum
+#print axioms PseudoRiemannian.main_planeWave_riemann_nonzero
+#print axioms PseudoRiemannian.main_flrw_friedmann
+#print axioms PseudoRiemannian.main_gauss_equation
+#print axioms PseudoRiemannian.main_codazzi_equation
+#print axioms PseudoRiemannian.main_adm_hamiltonian_constraint
+#print axioms PseudoRiemannian.main_adm_momentum_constraint
+#print axioms PseudoRiemannian.main_atlasIntegral_divVector_eq_zero
+#print axioms PseudoRiemannian.main_pfaffianDensity_eq_det_mul_gaussBonnet
+#print axioms PseudoRiemannian.main_chernGaussBonnet_box
+#print axioms PseudoRiemannian.main_raychaudhuri_focusing_of_sec
+#print axioms PseudoRiemannian.main_timelike_congruence_breakdown_of_sec_4d
+#print axioms PseudoRiemannian.main_null_pair_congruence_breakdown_of_nec_4d
+#print axioms PseudoRiemannian.main_flrw_caustic_bound_of_sec
+#print axioms PseudoRiemannian.main_schwarzschild_interior_trapped_null_pair
+#print axioms PseudoRiemannian.main_schwarzschild_interior_null_pair_breakdown
+#print axioms PseudoRiemannian.main_coastingFLRW_timelike_congruence_breakdown
+
+-- Worked example: Schwarzschild in ingoing Eddington-Finkelstein coordinates (Examples/AddYourOwnMetric.lean)
+#print axioms PseudoRiemannian.IngoingEF.efMatrix_det
+#print axioms PseudoRiemannian.IngoingEF.efMetric_isSmooth
+#print axioms PseudoRiemannian.IngoingEF.jacobian_efToSchwarzschild
+#print axioms PseudoRiemannian.IngoingEF.efTransition
+#print axioms PseudoRiemannian.IngoingEF.schwarzschildExterior_subset_overlap
+#print axioms PseudoRiemannian.IngoingEF.efMetric_einstein_zero
+#print axioms PseudoRiemannian.IngoingEF.efMetric_ricci_zero
+#print axioms PseudoRiemannian.IngoingEF.efMetric_scalarCurvature_zero
+#print axioms PseudoRiemannian.IngoingEF.efMetric_kretschmann
+#print axioms PseudoRiemannian.IngoingEF.horizon_mem_efDomain
+#print axioms PseudoRiemannian.IngoingEF.efMetric_horizon
