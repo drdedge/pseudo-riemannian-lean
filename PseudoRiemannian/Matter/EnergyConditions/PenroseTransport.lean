@@ -38,7 +38,7 @@ theorem jacobian_christoffel (e : ChartTransition g g') {x : (Fin n → ℝ)} (h
     Matrix.one_mulVec]
 
 /-- Contracting a transformed bilinear form with a vector twice. -/
-private theorem quadratic (J : Matrix (Fin n) (Fin n) ℝ) (v : (Fin n → ℝ)) (B : Fin n → Fin n → ℝ) :
+theorem chartQuadratic (J : Matrix (Fin n) (Fin n) ℝ) (v : (Fin n → ℝ)) (B : Fin n → Fin n → ℝ) :
     ∑ a, ∑ b, B a b * (∑ i, J a i * v i) * (∑ j, J b j * v j) =
       ∑ i, ∑ j, (∑ a, ∑ b, J a i * J b j * B a b) * v i * v j := by
   simp only [Finset.mul_sum, Finset.sum_mul]
@@ -74,7 +74,7 @@ private theorem along {f : (Fin n → ℝ) → ℝ} (hf : DifferentiableAt ℝ f
   rw [map_smul, smul_eq_mul, mul_comm]
   rfl
 
-private theorem velocity (e : ChartTransition g g') (hc : DifferentiableAt ℝ c s)
+theorem chartVelocity (e : ChartTransition g g') (hc : DifferentiableAt ℝ c s)
     (hx : c s ∈ e.overlap) (he : d =ᶠ[𝓝 s] e.toFun ∘ c) (a : Fin n) :
     curveVel d a s = ∑ i, jacobian e.toFun (c s) a i * curveVel c i s := by
   have h := ((contDiffOn_pi.mp e.smooth a).contDiffAt
@@ -82,7 +82,7 @@ private theorem velocity (e : ChartTransition g g') (hc : DifferentiableAt ℝ c
   apply HasDerivAt.deriv
   exact (along h hc).congr_of_eventuallyEq (he.mono fun t ht => congrFun ht a)
 
-private theorem accel (e : ChartTransition g g') (hc : ContDiffAt ℝ 2 c s)
+theorem chartAccel (e : ChartTransition g g') (hc : ContDiffAt ℝ 2 c s)
     (hx : c s ∈ e.overlap) (he : d =ᶠ[𝓝 s] e.toFun ∘ c) (a : Fin n) :
     curveAcc d a s =
       (∑ i, ∑ j, partialDeriv i (fun y => jacobian e.toFun y a j) (c s) *
@@ -93,7 +93,7 @@ private theorem accel (e : ChartTransition g g') (hc : ContDiffAt ℝ 2 c s)
       hc.continuousAt (e.isOpen_overlap.mem_nhds hx)
     filter_upwards [hc.eventually (by simp), hmem, eventually_eventually_nhds.mpr he]
       with t ht hx' he'
-    exact velocity e (ht.differentiableAt (by norm_num)) hx' he' a
+    exact chartVelocity e (ht.differentiableAt (by norm_num)) hx' he' a
   have hvel (j : Fin n) : HasDerivAt (curveVel c j) (curveAcc c j s) s := by
     have hf := (contDiffAt_pi.mp hc j).fderiv_right (by norm_num : (1 : WithTop ℕ∞) + 1 ≤ 2)
     have h : ContDiffAt ℝ 1 (deriv (fun t => c t j)) s := hf.clm_apply contDiffAt_const
@@ -138,10 +138,10 @@ theorem geodesicAt (e : ChartTransition g g') (hg : g'.IsSmooth 1)
         ∑ i, ∑ j, g.christoffel l i j (c s) * v i * v j = 0 from hgeo l, mul_zero]
   unfold J at h
   simp_rw [e.jacobian_christoffel hx hg, add_mul, Finset.sum_add_distrib] at h
-  rw [accel e hc hx he a, he.eq_of_nhds]
-  simp_rw [velocity e (hc.differentiableAt (by norm_num)) hx he]
+  rw [chartAccel e hc hx he a, he.eq_of_nhds]
+  simp_rw [chartVelocity e (hc.differentiableAt (by norm_num)) hx he]
   simp only [Function.comp_apply]
-  rw [quadratic J v (fun i j => g'.christoffel a i j (e.toFun (c s)))]
+  rw [chartQuadratic J v (fun i j => g'.christoffel a i j (e.toFun (c s)))]
   rw [add_assoc, add_comm, add_assoc]
   exact h
 
@@ -158,7 +158,7 @@ theorem null_tangent (e : ChartTransition g g') (hc : ContDiffAt ℝ 2 c s)
   let J := jacobian e.toFun (c s)
   have hvel : deriv d s = J *ᵥ deriv c s := by
     ext a
-    have h := velocity e (hc.differentiableAt (by norm_num)) hx he a
+    have h := chartVelocity e (hc.differentiableAt (by norm_num)) hx he a
     have h' (j : Fin n) : curveVel c j s = deriv c s j :=
       (hasDerivAt_pi.mp (hc.differentiableAt (by norm_num)).hasDerivAt j).deriv
     simp_rw [h'] at h
@@ -167,7 +167,7 @@ theorem null_tangent (e : ChartTransition g g') (hc : ContDiffAt ℝ 2 c s)
   · unfold MetricField.IsNull MetricField.inner at hn ⊢
     rw [he.eq_of_nhds, hvel]
     simp only [Matrix.mulVec, dotProduct, Function.comp_apply]
-    rw [quadratic J (deriv c s) (fun i j => g'.val (e.toFun (c s)) i j)]
+    rw [chartQuadratic J (deriv c s) (fun i j => g'.val (e.toFun (c s)) i j)]
     simp_rw [e.val_eq_pullback hx] at hn
     exact hn
   · rw [hvel]
