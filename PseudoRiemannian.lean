@@ -71,10 +71,15 @@ import PseudoRiemannian.Solutions.ReissnerNordstrom
 import PseudoRiemannian.Solutions.KantowskiSachs
 import PseudoRiemannian.Solutions.KerrTetrad
 import PseudoRiemannian.Solutions.Kerr
+import PseudoRiemannian.Solutions.KerrSpecification
+import PseudoRiemannian.Solutions.KerrDual
 import PseudoRiemannian.Solutions.PPWave
 import PseudoRiemannian.Solutions.TimeFunctions
 import PseudoRiemannian.Solutions.GaussBonnetSolutions
 import PseudoRiemannian.Solutions.Geodesics
+
+-- Local comparison with Mathlib's positive-definite Levi-Civita connection
+import PseudoRiemannian.MathlibBridgeLocal
 
 -- Whole-history ODE & asymptotic analysis
 import PseudoRiemannian.Analysis.BangToCrunch

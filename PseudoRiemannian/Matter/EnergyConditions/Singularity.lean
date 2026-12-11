@@ -211,16 +211,16 @@ structure IsTrappedNullPair (S : Set (Fin n → ℝ))
   kPlus_cong : g.IsTwistFreeAffineNullCongruence kPlus
   /-- The null congruence `kMinus` is closed-`k♭`, nonvanishing, and affinely geodesic. -/
   kMinus_cong : g.IsTwistFreeAffineNullCongruence kMinus
-  /-- The two null congruences are transverse (`g(k_+, k_-) < 0`) on `S`, ensuring they are
-  distinct, linearly independent null directions (in the same half of the light cone) rather than
-  the same field twice. -/
+  /-- Transversality (`g(k_+, k_-) < 0`) holds on `S`. On `S ∩ g.domain` the two vectors are
+  null and linearly independent. In mostly-plus Lorentzian signature they lie in the same
+  half of the light cone. -/
   transverse : ∀ x ∈ S, g.inner x (kPlus x) (kMinus x) < 0
   /-- Negative outgoing optical expansion `θ_+ < 0` on `S`. -/
   thetaPlus_neg : ∀ x ∈ S, g.nullExpansion kPlus x < 0
   /-- Negative incoming optical expansion `θ_- < 0` on `S`. -/
   thetaMinus_neg : ∀ x ∈ S, g.nullExpansion kMinus x < 0
 
-/-- Transversality (`g(k_+, k_-) < 0`) guarantees `kPlus x ≠ kMinus x` at every point of `S`. -/
+/-- Transversality (`g(k_+, k_-) < 0`) gives `kPlus x ≠ kMinus x` on `S ∩ g.domain`. -/
 theorem IsTrappedNullPair.ne {g : MetricField n} {S : Set (Fin n → ℝ)}
     {kPlus kMinus : (Fin n → ℝ) → (Fin n → ℝ)}
     (htrapped : g.IsTrappedNullPair S kPlus kMinus) {x : Fin n → ℝ} (hx : x ∈ S)

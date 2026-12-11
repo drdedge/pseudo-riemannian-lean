@@ -18,6 +18,8 @@ Conventions (matching PseudoRiemannian Lean 4 library):
   G_GB = K - 4 R_{mu nu} R^{mu nu} + R^2
 """
 
+from itertools import combinations
+
 import sympy as sp
 
 
@@ -139,6 +141,26 @@ def check_eq(label, actual, expected):
     ok = (diff == sp.zeros(*diff.shape)) if isinstance(diff, sp.MatrixBase) else (diff == 0)
     assert ok, f"MISMATCH in {label}: got {actual}, expected {expected}, diff={diff}"
     print(f"  [OK] {label}")
+
+
+def curvature_on_pairs_at(coords, g, point, pairs):
+    """Lowered coordinate Riemann tensor at an exact point, using the metric's 2-jet."""
+    # Differentiate before substitution. This avoids a symbolic inverse of the Kerr
+    # metric and does not use the frame connection or the proposed curvature table.
+    idx = range(len(coords))
+    inv = g.subs(point).inv()
+    dg = [g.diff(x) for x in coords]
+    ddg = [[v.diff(x).subs(point) for x in coords] for v in dg]
+    dg = [v.subs(point) for v in dg]
+
+    def gamma(i, j):
+        return sp.Matrix([(dg[i][p, j] + dg[j][p, i] - dg[p][i, j]) / 2 for p in idx])
+
+    def riemann(a, b, c, d):
+        linear = (ddg[b][c][a, d] + ddg[a][d][b, c] - ddg[b][d][a, c] - ddg[a][c][b, d]) / 2
+        return linear + gamma(a, d).dot(inv * gamma(b, c)) - gamma(a, c).dot(inv * gamma(b, d))
+
+    return sp.Matrix([[riemann(a, b, c, d) for c, d in pairs] for a, b in pairs])
 
 
 def main():
@@ -457,6 +479,58 @@ def main():
     # Sign of the Weyl scalar: with Psi_2 = -M / (r - i a cos(theta))^3, the encoded
     # (kerrCurvI, kerrCurvJ) satisfy I + i J = -Psi_2 = M / (r - i a cos(theta))^3.
     check_eq("Kerr I + i J = M / (r - i a cos theta)^3", sp.simplify(sp.expand_complex(I_kerr + sp.I * J_kerr - M / (r - sp.I * ak * sp.cos(th)) ** 3)), 0)
+
+    print("19. Kerr frame contractions, zero-K witness and Schwarzschild limit:")
+    # Both index pairs are antisymmetric. Use ordered pairs 01,02,03,12,13,23.
+    # The matrix below represents the proposed Carter frame curvature. Check it
+    # against derivatives of the Boyer-Lindquist metric at the witness below.
+    pairs = list(combinations(range(4), 2))
+    I, J = sp.symbols("I J", real=True)
+    frame_R = sp.Matrix([
+        [-2 * I, 0, 0, 0, 0, 2 * J],
+        [0, I, 0, 0, J, 0],
+        [0, 0, I, -J, 0, 0],
+        [0, 0, -J, -I, 0, 0],
+        [0, J, 0, 0, -I, 0],
+        [2 * J, 0, 0, 0, 0, 2 * I],
+    ])
+    # epsilon_0123 = +1, (*R)_abcd = epsilon_ab^ef R_efcd / 2. The factor
+    # 1/2 disappears when summing only e < f. Each fully contracted scalar
+    # needs a factor of four to restore both orders of both pairs.
+    eta = (-1, 1, 1, 1)
+    pair_eta = sp.diag(*(eta[i] * eta[j] for i, j in pairs))
+    epsilon = sp.Matrix([[sp.LeviCivita(i, j, k, l) for k, l in pairs] for i, j in pairs])
+
+    def contractions(curvature):
+        dual = epsilon * pair_eta * curvature
+        raised = pair_eta * curvature * pair_eta
+        return 4 * (raised * curvature.T).trace(), 4 * (raised * dual.T).trace()
+
+    frame_K, frame_P = contractions(frame_R)
+    check_eq("Kerr R . R", frame_K, 48 * (I ** 2 - J ** 2))
+    check_eq("Kerr R . (*R) with epsilon_0123 = +1", frame_P, -96 * I * J)
+    amplitudes = {I: I_kerr, J: J_kerr}
+    K_kerr, P_kerr = frame_K.subs(amplitudes), frame_P.subs(amplitudes)
+    check_eq("Kerr I^2 + J^2", I_kerr ** 2 + J_kerr ** 2, M ** 2 / Sig ** 3)
+    check_eq("Kerr K^2 + P^2", sp.factor(K_kerr ** 2 + P_kerr ** 2), 2304 * M ** 4 / Sig ** 6)
+
+    witness = {M: sp.Rational(9, 8), ak: 1, r: sp.Rational(1, 2), th: sp.pi / 3}
+    check_eq("Kerr witness (Sigma, Delta, sin theta)", sp.Matrix([Sig, Del, sp.sin(th)]).subs(witness),
+             sp.Matrix([sp.Rational(1, 2), sp.Rational(1, 8), sp.sqrt(3) / 2]))
+    # The 2x2 minors transform antisymmetric index pairs from coordinates to the frame.
+    E = e_carter.subs(witness).inv()
+    wedge_E = sp.Matrix([[E.extract(rows, cols).det() for cols in pairs] for rows in pairs])
+    coord_R = curvature_on_pairs_at([t, r, th, ph], g_BL, witness, pairs)
+    actual_R = wedge_E.T * coord_R * wedge_E
+    check_eq("Kerr witness coordinate Riemann in Carter frame", actual_R, frame_R.subs(amplitudes).subs(witness))
+    check_eq("Kerr witness frame R_0202 and coordinate R_1212", sp.Matrix([actual_R[1, 1], coord_R[3, 3]]),
+             sp.Matrix([-sp.Rational(9, 4), sp.Rational(9, 2)]))
+    actual_K, actual_P = contractions(actual_R)
+    check_eq("Kerr witness K", actual_K, 0)
+    check_eq("Kerr witness P", actual_P, 486)
+    check_eq("Kerr a=0 metric on common exterior", g_from_frame.subs(ak, 0), g_S)
+    check_eq("Kerr a=0 K", K_kerr.subs(ak, 0), 48 * M ** 2 / r ** 6)
+    check_eq("Kerr a=0 P", P_kerr.subs(ak, 0), 0)
 
     print("\nALL SYMPY CROSS-CHECKS PASSED!")
 

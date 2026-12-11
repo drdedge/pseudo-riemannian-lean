@@ -5,10 +5,10 @@ import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.LinearAlgebra.Determinant
 
 /-!
-# Coordinate-Chart Atlases, Partition-of-Unity Integration, and Closed-Atlas Variational Principles
+# Chart Overlaps, Partition-of-Unity Integration, and Boundary Terms on Boxes
 
-This file closes the gap between single-chart coordinate integration and global manifold
-integration on overlapping coordinate atlases (`MetricAtlas ι n`):
+A `MetricAtlas ι n` specifies chart transitions without requiring a cover of a manifold.
+The integration results below use the declared overlaps.
 
 * **Volume-density Jacobian transformation** (`ChartTransition.jacobian_det_eq_fderiv_det`,
   `ChartTransition.volDensity_eq`): across any `C^3` `ChartTransition g₁ g₂`,
@@ -26,7 +26,7 @@ integration on overlapping coordinate atlases (`MetricAtlas ι n`):
   - `atlasIntegral_einsteinHilbert_eq_of_partitionOfUnity`,
   - `atlasIntegral_kretschmann_eq_of_partitionOfUnity`,
   - `atlasIntegral_gaussBonnet_eq_of_partitionOfUnity` (4D).
-* **Closed-atlas divergence theorem & boundary-vanishing Palatini first variation**:
+* **Box divergence and Palatini first variation with boundary conditions**
   - `MetricField.integral_volDensity_divVector_eq_zero_of_vanish_boundary`,
   - `MetricField.integral_volDensity_divVector_domain_eq_zero_of_support_Ioo`,
   - `atlasIntegral_divVector_eq_zero`,
@@ -412,12 +412,12 @@ theorem atlasIntegral_gaussBonnet_eq_of_partitionOfUnity {ι : Type*} [Fintype �
   atlasIntegral_eq_of_partitionOfUnity A hA ψ φ (fun i => (A.chart i).gaussBonnetDensity)
     (fun i j _ hx => A.gaussBonnetDensity_wellDefined i j hx) hint
 
-/-! ### 4. Closed-atlas divergence theorem (Stokes without boundary) and Palatini stationarity -/
+/-! ### 4. Divergence on coordinate boxes and Palatini stationarity -/
 
 namespace MetricField
 
-/-- **Divergence theorem on a box with vanishing boundary flux**: if a `C^1` vector field `V`
-vanishes on all coordinate faces of `Set.Icc a b ⊆ g.domain`, then
+/-- If the `i`th component of the `C^1` field `V` vanishes on each face `x i = a i` or
+`x i = b i` of `Set.Icc a b ⊆ g.domain` for every `i`, then
 `∫ x in Set.Icc a b, √|det g(x)| * ∇_μ V^μ(x) = 0`. -/
 theorem integral_volDensity_divVector_eq_zero_of_vanish_boundary {n : ℕ}
     (g : MetricField (n + 1)) {a b : Fin (n + 1) → ℝ} (hle : a ≤ b)
@@ -526,11 +526,11 @@ theorem integral_volDensity_divVector_domain_eq_zero_of_support_Ioo {n : ℕ}
 
 end MetricField
 
-/-- **Closed-atlas divergence theorem (Stokes' theorem without boundary)**:
-for any finite `MetricAtlas ι (n + 1)` and any family of `C^1` chart vector fields `V i` each
-vanishing on the faces of a coordinate box `Set.Icc (a i) (b i) ⊆ (A.chart i).domain` (and
-outside it), the sum of covariant-divergence volume integrals over all charts vanishes
-identically. -/
+/-- The divergence integrals over a finite family of chart boxes sum to zero.
+In each box `Set.Icc (a i) (b i)`, the `k`th component of `V i` vanishes on the two
+faces of constant `k`th coordinate, for each `k`. The proof sums the single-box
+identities. It requires neither compatibility on overlaps nor vanishing outside
+the boxes. -/
 theorem atlasIntegral_divVector_eq_zero {ι : Type*} [Fintype ι] {n : ℕ}
     (A : MetricAtlas ι (n + 1))
     (a b : ι → Fin (n + 1) → ℝ)

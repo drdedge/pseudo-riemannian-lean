@@ -12,7 +12,7 @@ and determines its exact Levi-Civita spin connection 1-form via Cartan's uniquen
 (`OrthonormalCoframe.connForm_unique`).
 
 ## Contents
-* Boyer–Lindquist metric functions `kerrSigma`, `kerrDelta`, open exterior domain `kerrDomain`,
+* Boyer–Lindquist metric functions `kerrSigma`, `kerrDelta`, open domain `kerrDomain`,
   Carter coframe matrix `kerrCoframeMatrix`, metric `kerrMetric`, and orthonormal coframe
   `kerrCoframe`.
 * Smoothness `kerrCoframe_isSmooth` (`C^2` on `kerrDomain`).
@@ -94,8 +94,9 @@ noncomputable def kerrSigma (a r θ : ℝ) : ℝ :=
 def kerrDelta (M a r : ℝ) : ℝ :=
   r ^ 2 - 2 * M * r + a ^ 2
 
-/-- The exterior Boyer–Lindquist coordinate domain for Kerr spacetime (off the ring singularity
-`Σ = 0`, horizons `Δ = 0`, and polar axis `sin θ = 0`). -/
+/-- The Boyer–Lindquist domain of the real Carter coframe. The condition `Δ > 0`
+includes both the exterior and the region inside the inner horizon for subextremal
+Kerr. We also exclude the ring `Σ = 0` and polar axis `sin θ = 0`. -/
 def kerrDomain (M a : ℝ) : Set (Fin 4 → ℝ) :=
   {x : Fin 4 → ℝ | 0 < kerrSigma a (x 1) (x 2) ∧ 0 < kerrDelta M a (x 1) ∧ Real.sin (x 2) ≠ 0}
 
