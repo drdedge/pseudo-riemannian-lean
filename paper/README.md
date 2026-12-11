@@ -7,7 +7,10 @@ This directory contains the LaTeX source and BibTeX bibliography for the arXiv p
 
 ## Building locally
 
+The [repository build instructions](../README.md#build--verify-locally) reproduce the Lean checks and SymPy results for the `v0.5.0` baseline. To build the manuscript from a checkout, run the following from the repository root with pdfLaTeX and BibTeX installed.
+
 ```bash
+cd paper
 pdflatex pseudo-riemannian-lean.tex
 bibtex pseudo-riemannian-lean
 pdflatex pseudo-riemannian-lean.tex

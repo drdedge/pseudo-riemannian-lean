@@ -42,7 +42,7 @@ Currently "atlas" results are finite families of charts with declared transition
   - Schwarzschild interior with `Λ = 0`, `T = 0` and an `OrthonormalCoframe` with `e⁰ ∝ dr` on the interior domain, with explicit radial null integral curves as a non-vacuity witness.
   - Still open: in both models the bound equals the parameter time to leave the chart, so an example where focusing gives information beyond chart exit is missing.
 - [ ] Measure the Cartan-frame route against a direct coordinate route for Kerr (curvature components and timings). Partly done as an experiment (`docs/BENCHMARK.md`, `bench/`): the algebraic core of 3 of the 10 Ricci components; with the script used, `R_11` needs a raised heartbeat limit. No complete coordinate-route proof.
-- [ ] Bridge to Mathlib's Levi-Civita connection in positive signature: show `christoffel` agrees with it in the trivial chart. Design note only (`docs/MATHLIB_BRIDGE.md`); no Lean code yet.
+- [x] Compare the Levi-Civita connection with Mathlib locally on positive-definite charts, including differentiable vector fields. See [the proof guide](docs/MATHLIB_BRIDGE.md).
 - [ ] Eddington–Finkelstein chart covering the Schwarzschild horizon, and Kerr–Schild coordinates for Kerr, linked by `ChartTransition`. Ingoing Eddington–Finkelstein done (`Examples/AddYourOwnMetric.lean`, with a `ChartTransition` to Schwarzschild coordinates); Kerr–Schild not done.
 
 ## Smaller gaps
@@ -53,4 +53,4 @@ Currently "atlas" results are finite families of charts with declared transition
 - [ ] ADM evolution equations.
 - [ ] Myers identity for general lapse and shift.
 - [ ] Rename `atlasIntegral_divVector_eq_zero`, since it is a sum of per-chart box results (keep a deprecated alias).
-- [ ] Add `PseudoRiemannian/Diagonal/**` to the bridge CI path filter (`.github/workflows/bridge-physlib.yml`).
+- [x] Add `PseudoRiemannian/Diagonal/**` to the bridge CI path filter (`.github/workflows/bridge-physlib.yml`).
