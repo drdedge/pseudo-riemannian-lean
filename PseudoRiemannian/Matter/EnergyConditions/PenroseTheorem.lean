@@ -12,7 +12,7 @@ The main theorem uses a supplied timelike product presentation and an
 atlas containing adapted charts on compact achronal null segments. It does
 not construct that presentation from an abstract globally hyperbolic
 Lorentzian manifold. The second proof exposes the alternative Jacobi and
-vector index hypotheses. Both conclusions exhibit an future-incomplete
+vector index hypotheses. Both conclusions exhibit a future-incomplete
 null geodesic. No endpoint map, generator theorem or focusing bound is assumed.
 -/
 

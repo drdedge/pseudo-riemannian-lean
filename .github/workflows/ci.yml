@@ -35,7 +35,7 @@ jobs:
           text = open("audit.log").read()
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           matches = re.findall(r"'([^\n]+)' depends on axioms: \[([^\]]*)\]", text, re.S)
-          assert len(matches) >= 765, f"Expected >=765 audited declarations, got {len(matches)}"
+          assert len(matches) >= 821, f"Expected >=821 audited declarations, got {len(matches)}"
           bad = []
           for name, ax_str in matches:
               axs = {a.strip() for a in ax_str.split(",") if a.strip()}

@@ -11,9 +11,9 @@ Items marked `[x]` are implemented on this branch. Module paths are relative to 
 - [x] Construct a compact trapped sphere in the Schwarzschild interior, including both poles. In polar coordinates, prove the affine null ray equations and the obstruction to a continuous endpoint with finite curvature.
 - [x] Prove the focusing bound, noncompactness of the frontier in a timelike splitting, and the compactness contradiction under explicit boundary and flow hypotheses.
 - [x] Prove continuous dependence across chart changes, short-time extension and finite maximal lifetime. Derive frontier coverage under survival from compact diamonds and local null geodesic rigidity.
-- [x] Prove [Penrose incompleteness in the split null Fermi presentation](docs/PENROSE.md), including the variational time estimate without a sign hypothesis. Derive nonfocality in a separate optical proof under a vector index criterion.
+- [x] Prove [Penrose incompleteness in the split null Fermi presentation](docs/PENROSE.md), including the variational time estimate without a sign hypothesis.
 - [ ] Construct a smooth splitting and adapted charts from abstract global hyperbolicity and a noncompact connected Cauchy surface. Relate the finite-chain diamonds to general causal-curve definitions.
-- [ ] For the optical proof, construct the compatible Jacobi data and derive the full one-corner vector index sign geometrically.
+- [x] Under the same adapted-chart hypothesis, derive the one-corner vector index inequality, solve the projected Jacobi equation and prove the optical bound.
 - [ ] Instantiate the general theorem in a concrete spacetime, including the global causal data. The explicit Schwarzschild calculation is a separate result.
 
 ### (b) A manifold layer

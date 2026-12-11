@@ -805,11 +805,18 @@ end PseudoRiemannian.Test
 -- Penrose theorem and causal geometry
 
 -- PenroseAdapted
+#print axioms PseudoRiemannian.Penrose.extend_curve_germ
 #print axioms PseudoRiemannian.Penrose.Surface.chart_edges
 
 -- PenroseAdaptedSurface
 #print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.initial_velocity_chart
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.fermi_edges_of_adapted
 #print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.fermi_of_adapted
+
+-- PenroseApprox
+#print axioms PseudoRiemannian.Penrose.smooth_jet_approx
+#print axioms PseudoRiemannian.Penrose.ScreenTrial.smooth_approx
+#print axioms PseudoRiemannian.Penrose.nonnegativeScreenIndex_of_smooth
 
 -- PenroseAtlasFlow
 #print axioms PseudoRiemannian.Penrose.stability_before_exit
@@ -824,6 +831,15 @@ end PseudoRiemannian.Test
 -- PenroseAtlasFlowMaximal
 #print axioms PseudoRiemannian.Penrose.NullData.Segment.same_endpoint
 #print axioms PseudoRiemannian.Penrose.NullData.maximal_ray
+
+-- PenroseCornerDeform
+#print axioms PseudoRiemannian.Penrose.EnergyJetOn.uniform_neg
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.future_of_negative_corner_jet
+
+-- PenroseCornerDeformIntegral
+#print axioms PseudoRiemannian.Penrose.exists_smooth_longitudinal_correction_on
+#print axioms PseudoRiemannian.Penrose.exists_smooth_corner_correction
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.integral_nonneg_of_corner_competitors
 
 -- PenroseCorners
 #print axioms PseudoRiemannian.Penrose.Surface.orthogonal_departure
@@ -905,6 +921,14 @@ end PseudoRiemannian.Test
 -- PenroseJacobiIndex
 #print axioms PseudoRiemannian.Penrose.tracedIndexForm_nonneg_of_riccati
 
+-- PenroseJacobiIVP
+#print axioms PseudoRiemannian.Penrose.TidalOn.exists_jacobiSystem
+#print axioms PseudoRiemannian.Penrose.TidalOn.exists_screenJacobi
+#print axioms PseudoRiemannian.Penrose.time_le_of_screenIndex
+
+-- PenroseJacobiIVPCompact
+#print axioms PseudoRiemannian.Penrose.exists_solution_of_uniform_lipschitz
+
 -- PenroseJacobiVariation
 #print axioms PseudoRiemannian.MetricField.screenTidal_project
 #print axioms PseudoRiemannian.Penrose.Variation.jacobi_equation
@@ -930,6 +954,9 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.SplitAtlas.inner_mulVec_transition
 #print axioms PseudoRiemannian.Penrose.SplitAtlas.change_velocity
 #print axioms PseudoRiemannian.Penrose.SplitAtlas.futureTimelikeAt_of_chart
+
+-- PenroseOptical
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.penrose_optical_of_null_fermi_charts
 
 -- PenroseOrder
 #print axioms PseudoRiemannian.Penrose.SplitAtlas.NullArc.reaches
@@ -975,6 +1002,7 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.trace_eq_of_chart
 
 -- PenroseScreenFermi
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.tidal_continuous
 #print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.screenWitness
 
 -- PenroseScreenIndex
@@ -1049,3 +1077,67 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.Variation.corrected_acceleration
 #print axioms PseudoRiemannian.Penrose.Variation.corrected_longitudinal
 #print axioms PseudoRiemannian.Penrose.Variation.StripProfile.realize
+
+-- PenroseVectorBoundaryAdapted
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.vectorBoundary_of_adapted
+
+-- PenroseVectorBoundaryHessian
+#print axioms PseudoRiemannian.Penrose.surface_line_jet
+#print axioms PseudoRiemannian.Penrose.surface_line_velocity
+#print axioms PseudoRiemannian.Penrose.surfaceShape_symmetric
+#print axioms PseudoRiemannian.Penrose.surfaceShape_acceleration
+
+-- PenroseVectorDensity
+#print axioms PseudoRiemannian.Penrose.screenLift_smooth
+#print axioms PseudoRiemannian.Penrose.screenLift_deriv
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.lift_perp
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.lift_inner
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.lift_tidal
+
+-- PenroseVectorFormula
+#print axioms PseudoRiemannian.Penrose.vectorMap_smooth
+#print axioms PseudoRiemannian.Penrose.vectorMap_central
+#print axioms PseudoRiemannian.Penrose.vectorMap_start
+#print axioms PseudoRiemannian.Penrose.vectorMap_end
+#print axioms PseudoRiemannian.Penrose.vectorMap_0
+#print axioms PseudoRiemannian.Penrose.vectorMap_1
+#print axioms PseudoRiemannian.Penrose.vectorMap_00
+#print axioms PseudoRiemannian.Penrose.vectorMap_01
+#print axioms PseudoRiemannian.Penrose.vectorMap_11
+
+-- PenroseVectorFormulaStrip
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.vectorStrip_regular
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.vectorStrip_central
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.vectorStrip_mem
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.vectorStrip_vel
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.vectorStrip_acceleration
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.vectorStrip_longitudinal
+
+-- PenroseVectorIntegral
+#print axioms PseudoRiemannian.Penrose.TidalOn.density_continuous
+#print axioms PseudoRiemannian.Penrose.ScreenTrial.index_eq_integrals
+
+-- PenroseVectorJet
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.cornerCompetitor_of_screen
+
+-- PenroseVectorJetEnergy
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.screenStrip_energy
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.screenStrip_piece
+
+-- PenroseVectorJetLocal
+#print axioms PseudoRiemannian.Penrose.Variation.halfSpeed_cont
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.worldCurve_piece
+
+-- PenroseVectorShift
+#print axioms PseudoRiemannian.Penrose.edgeShift_zero
+#print axioms PseudoRiemannian.Penrose.edgeShift_smooth
+#print axioms PseudoRiemannian.Penrose.edgeShift_first
+#print axioms PseudoRiemannian.Penrose.edgeShift_second
+#print axioms PseudoRiemannian.Penrose.vectorMap_joint
+
+-- PenroseVectorSign
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.nonnegative_screen_index
+
+-- PenroseVectorTidal
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.tidal_on
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.trace_nonneg

@@ -16,9 +16,9 @@
 - [Mathlib connection comparison](docs/MATHLIB_BRIDGE.md) proves local agreement for positive-definite C¹ metrics, including covariant derivatives of differentiable vector fields.
 - [Ingoing Kerr–Schild coordinates](PseudoRiemannian/Solutions/KerrSchildVacuum.lean) extend the vacuum and Kretschmann identities across the horizons, including the region between the roots of Δ.
 - [Full-shift ADM evolution](PseudoRiemannian/Hypersurface/ADMEvolutionEinstein.lean) establishes both directions of the pointwise equivalence with Einstein's equations for a symmetric source in 3+1 dimensions.
-- [Penrose incompleteness](docs/PENROSE.md) gives a finite maximal future null geodesic from a trapped surface in a timelike split spacetime with compact causal diamonds, null convergence and adapted null Fermi charts. A second comparison uses Jacobi variations and an explicit vector-index sign hypothesis. The [Schwarzschild trapped sphere](docs/HORIZONS_ADM_PENROSE.md) provides a separate concrete example.
+- [Penrose incompleteness](docs/PENROSE.md) gives a finite maximal future null geodesic from a trapped surface in a timelike split spacetime with compact causal diamonds, null convergence and adapted null Fermi charts. The direct and optical proofs use the same geometric assumptions. The optical proof derives the full transverse index inequality and solves the screen Jacobi equation. The [Schwarzschild trapped sphere](docs/HORIZONS_ADM_PENROSE.md) provides a separate concrete example.
 
-The current selected audit covers 765 declarations. The two independent symbolic checks cover 113 identities and test cases in `verify_sympy.py` and 32 in `verify_adm.py`. See the [proof guide](docs/HORIZONS_ADM_PENROSE.md) for hypotheses, limitations and verification commands. To check this revision, use the current checkout without switching to the baseline tag.
+The current selected audit covers 821 declarations. The two independent symbolic checks cover 113 identities and test cases in `verify_sympy.py` and 32 in `verify_adm.py`. See the [proof guide](docs/HORIZONS_ADM_PENROSE.md) for hypotheses, limitations and verification commands. To check this revision, use the current checkout without switching to the baseline tag.
 
 ---
 

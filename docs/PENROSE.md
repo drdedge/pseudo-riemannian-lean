@@ -1,13 +1,14 @@
 # Penrose incompleteness in a split spacetime
 
-The two entry points in [PenroseTheorem.lean](../PseudoRiemannian/Matter/EnergyConditions/PenroseTheorem.lean) are in `PseudoRiemannian.Penrose.Surface.InitialNormals`.
+The [direct proof](../PseudoRiemannian/Matter/EnergyConditions/PenroseTheorem.lean) and the [optical proof](../PseudoRiemannian/Matter/EnergyConditions/PenroseOptical.lean) have the same hypotheses and conclusion. All three entry points below are in `PseudoRiemannian.Penrose.Surface.InitialNormals`.
 
 | Theorem | Geometric input for the length estimate | What Lean derives |
 | --- | --- | --- |
 | `penrose_of_null_fermi_charts` | A C³ surface and an atlas containing a null Fermi chart for each compact achronal null segment | Explicit variations, the required sign of the second variation, the affine bound and a future-incomplete null geodesic |
+| `penrose_optical_of_null_fermi_charts` | The same surface and atlas | The full one-corner transverse index inequality, solvability of the screen Jacobi equation, absence of strict interior focal zeros and the same incompleteness conclusion |
 | `penrose_of_screen_index` | Compatible local geodesic variations and parallel screens, with nonnegative transverse index on one-corner vector tests for the relevant normal segments | No strict focal point, the optical inequality, the affine bound and the same incompleteness conclusion |
 
-**The first theorem is the stronger result for applications.** It requires no assumption about focal points, the sign of an index form, the existence of a continuous exponential map, the existence of normal generators or the compactness of the frontier.
+The two null Fermi chart theorems make no assumption about focal points, the sign of an index form, the existence of a continuous exponential map, the existence of normal generators or the compactness of the frontier.
 
 ## Conclusion
 
@@ -23,16 +24,16 @@ This is incompleteness in the given spacetime. It does not assert curvature dive
 
 ## Exact scope
 
-Both proofs use the following data.
+All three theorems use the following data.
 
 - A four-dimensional Lorentzian [split atlas](../PseudoRiemannian/Matter/EnergyConditions/PenroseGlobal.lean) on ℝ × X with X Hausdorff, connected and noncompact. The vertical lines are future timelike, the coframes' time rows are continuous in each chart, and the time coordinate has strictly positive derivative along future timelike curves.
 - Compact diamonds for [`Reaches`](../PseudoRiemannian/Matter/EnergyConditions/PenroseOrder.lean), the reflexive transitive closure of timelike pieces and directed affine null geodesic arcs. The chronological future uses finite chains of future timelike pieces.
 - Null convergence. This is expressed by the Einstein tensor evaluated on null vectors. Its metric trace term vanishes in this contraction.
 - A nonempty compact embedded spacelike two-surface. [InitialNormals](../PseudoRiemannian/Matter/EnergyConditions/PenroseInitial.lean) specifies null normal fields on patches. Both future directions are continuously labelled on the surface, with continuous, strictly negative expansions computed as surface traces. The labelling assumption is relevant for a nontrivial normal bundle.
 
-The [adapted-chart property](../PseudoRiemannian/Matter/EnergyConditions/PenroseAdapted.lean) in the first proof is a spacetime hypothesis independent of the trapped surface. For each compact achronal future null segment, one member of the supplied atlas must contain the segment, make its affine coordinates linear, and have constant metric components and vanishing Christoffel symbols along that line, including short two-sided germs at the ends. Different segments may use different charts. Curvature away from and on the line is unrestricted by this coordinate normalization. [The surface construction](../PseudoRiemannian/Matter/EnergyConditions/PenroseAdaptedSurface.lean) transports the initial frame and constructs the two surface edges in this chart.
+The [adapted-chart property](../PseudoRiemannian/Matter/EnergyConditions/PenroseAdapted.lean) in the first two theorems is a spacetime hypothesis independent of the trapped surface. For each compact achronal future null segment, one member of the supplied atlas must contain the segment, make its affine coordinates linear, and have constant metric components and vanishing Christoffel symbols along that line, including short two-sided germs at the ends. Different segments may use different charts. Curvature away from and on the line is unrestricted by this coordinate normalization. [The surface construction](../PseudoRiemannian/Matter/EnergyConditions/PenroseAdaptedSurface.lean) transports the initial frame and constructs the two surface edges in this chart.
 
-**Remaining generality.** The development starts with a split spacetime equipped with this atlas. It does not construct a smooth Cauchy splitting from abstract global hyperbolicity, prove a general Fermi coordinate existence theorem, or identify the finite-chain causal relation with every conventional definition of causal reachability. The optical route instead requires its own variation and vector index hypotheses. The earlier [Schwarzschild calculation](HORIZONS_ADM_PENROSE.md) is a separate example and has not been used as a witness to all of these hypotheses.
+**Remaining generality.** The development starts with a split spacetime equipped with this atlas. It does not construct a smooth Cauchy splitting from abstract global hyperbolicity, prove a general Fermi coordinate existence theorem, or identify the finite-chain causal relation with every conventional definition of causal reachability. The third theorem offers an alternative for presentations where compatible variations and a vector index sign are already available. The earlier [Schwarzschild calculation](HORIZONS_ADM_PENROSE.md) is a separate example and has not been used as a witness to all of these hypotheses.
 
 ## Proof outline
 
@@ -62,18 +63,29 @@ $$
 
 Hence L ≤ −2/θ₀. The proof uses only the two required screen profiles and their longitudinal corrections.
 
-### Optical comparison
+### Optical comparison in the same atlas
 
-[Geodesic variations](../PseudoRiemannian/Matter/EnergyConditions/PenroseJacobiVariation.lean) give the projected Jacobi equation. If the screen matrix is singular at an interior time, [reverse uniqueness](../PseudoRiemannian/Matter/EnergyConditions/PenroseFocalMatrix.lean) gives a nonzero field vanishing there with nonzero speed. Cutting that field off and perturbing it yields a [strictly negative one-corner test](../PseudoRiemannian/Matter/EnergyConditions/PenroseFocal.lean). The assumed vector-index sign excludes this. [Wronskian conservation and Riccati comparison](../PseudoRiemannian/Matter/EnergyConditions/PenroseJacobi.lean) now apply on strict prefixes. The terminal point itself may be focal.
+For a segment whose endpoint lies outside the chronological future of the entire surface, the optical argument needs the index sign for every transverse field with one possible corner. The two scalar estimates in the direct proof do not suffice. Write \(M\) for the symmetric initial shape matrix and \(R\) for the symmetric tidal matrix in the parallel screen. The [surface Hessian](../PseudoRiemannian/Matter/EnergyConditions/PenroseVectorBoundaryAdapted.lean) supplies the full quadratic boundary term, including mixed directions. Its trace is the initial expansion. The [tidal trace](../PseudoRiemannian/Matter/EnergyConditions/PenroseVectorTidal.lean) is the null Ricci contraction.
 
-The sign of **all** one-corner vector tests in the optical proof is stronger than the two integrated inequalities obtained in the first proof. Those inequalities alone do not justify replacing the vector-index hypothesis.
+For \(0<s<L\), let \(W\) be a continuous screen field with two C¹ pieces meeting at \(s\), and \(W(L)=0\). The [index inequality](../PseudoRiemannian/Matter/EnergyConditions/PenroseVectorSign.lean) is
+
+$$
+0\leq \langle MW(0),W(0)\rangle+
+\int_0^s\left(|W'|^2-\langle RW,W\rangle\right)\,dt+
+\int_s^L\left(|W'|^2-\langle RW,W\rangle\right)\,dt.
+$$
+
+1. For smooth pieces, [construct two actual variations](../PseudoRiemannian/Matter/EnergyConditions/PenroseVectorJet.lean) agreeing at the corner for every variation parameter. The velocities at the corner may differ. If the sum were negative, [longitudinal corrections](../PseudoRiemannian/Matter/EnergyConditions/PenroseCornerDeformIntegral.lean) with a common corner value would make both pieces timelike, contradicting the endpoint condition.
+2. [Smooth approximation](../PseudoRiemannian/Matter/EnergyConditions/PenroseApprox.lean) preserves the three prescribed values and passes the index inequality to the original C¹ pieces.
+3. [Solve the matrix equation](../PseudoRiemannian/Matter/EnergyConditions/PenroseJacobiIVP.lean) \(J''=-RJ\) with \(J(0)=I\), \(J'(0)=M\). If the screen matrix is singular at an interior time, [reverse uniqueness](../PseudoRiemannian/Matter/EnergyConditions/PenroseFocalMatrix.lean) gives a nonzero field vanishing there with nonzero speed. Cutting that field off and perturbing it yields a [strictly negative one-corner test](../PseudoRiemannian/Matter/EnergyConditions/PenroseFocal.lean), contradicting step 2.
+4. [Wronskian conservation and Riccati comparison](../PseudoRiemannian/Matter/EnergyConditions/PenroseJacobi.lean) yield the time bound on strict prefixes. The terminal point itself may be focal. This argument concerns the projected Jacobi equation. It does not identify the matrix with a derivative of the normal exponential map.
 
 ## Reproduction
 
 Use the pinned Lean toolchain and Mathlib revision, then run
 
 ```sh
-lake build PseudoRiemannian.Matter.EnergyConditions.PenroseTheorem
+lake build PseudoRiemannian.Matter.EnergyConditions.PenroseOptical
 lake build PseudoRiemannian PseudoRiemannian.Test.Instantiation PseudoRiemannian.Test.Audit PseudoRiemannian.Test.FullAudit
 python scripts/kernel_replay.py --jobs 3
 ```

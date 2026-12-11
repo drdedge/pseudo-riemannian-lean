@@ -98,7 +98,7 @@ import PseudoRiemannian.Solutions.KerrSchildBackground
 import PseudoRiemannian.Solutions.KerrSchildFrame
 import PseudoRiemannian.Solutions.KerrSchildVacuum
 
-import PseudoRiemannian.Matter.EnergyConditions.PenroseTheorem
+import PseudoRiemannian.Matter.EnergyConditions.PenroseOptical
 
 /-!
 # PseudoRiemannian
