@@ -24,7 +24,9 @@ $$
 
 The lapse Hessian has a plus sign with this convention. [Projection and reconstruction](../PseudoRiemannian/Hypersurface/ADMEvolutionProjection.lean) recover a symmetric residual tensor from its normal and trace-reversed spatial equations. [`ADMMetric.einstein_iff_adm`](../PseudoRiemannian/Hypersurface/ADMEvolutionEinstein.lean) therefore proves a pointwise equivalence for a C² metric in 3+1 dimensions with a symmetric source, cosmological constant and coupling κ². The equations on the ADM side are the Hamiltonian and momentum constraints and the evolution of both h and K. Existence, well-posedness and constraint propagation of an initial-value problem remain separate questions.
 
-## What the Penrose argument proves
+## What the initial Penrose argument proves
+
+The following describes the hypotheses of the initial conditional results. The [subsequent Penrose proof](PENROSE.md) derives the frontier cover, multi-chart flow and index estimate in a split presentation with adapted null Fermi charts.
 
 The conclusion of [`Penrose.Surface.Normals.incomplete_of_trapped`](../PseudoRiemannian/Matter/EnergyConditions/PenroseSurface.lean) is that **some normal initial datum has a short null geodesic but no affinely parametrized geodesic segment through time −2/θ₀**. Segments obey the geodesic equation in every covering chart. The conclusion concerns continuation in the given spacetime.
 
