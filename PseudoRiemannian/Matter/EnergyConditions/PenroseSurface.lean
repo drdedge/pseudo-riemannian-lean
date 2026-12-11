@@ -1,6 +1,6 @@
 import PseudoRiemannian.Matter.EnergyConditions.PenroseFuture
 import PseudoRiemannian.Matter.EnergyConditions.ScreenExpansion
-import PseudoRiemannian.Matter.EnergyConditions.PenroseGlobalFlow
+import PseudoRiemannian.Matter.EnergyConditions.PenroseGlobalExistence
 
 /-!
 # From a trapped surface to conditional null incompleteness
@@ -10,7 +10,7 @@ an orthonormal tangent pair at each centre. Both families of null initial
 velocities are realized by local normal congruences. Negativity concerns the
 trace over the surface, not a free scalar attached to a generator.
 
-The global hypotheses include a timelike product splitting, local existence
+The global hypotheses include a timelike product splitting
 and a common C¹ phase-space lift of the geodesics, and generation of the
 future boundary by normal segments with regular optics before their endpoints.
 In particular we do not deduce the generator statement from global hyperbolicity.
@@ -134,14 +134,13 @@ theorem incomplete_from_spray {K : Type*} [TopologicalSpace K] [CompactSpace K]
     (C : Set (ℝ × X)) (hcompact : IsCompact C) (hne : C.Nonempty)
     (hgen : ∀ q ∈ frontier (A.future C), ∃ a γ t θ, 0 ≤ t ∧ N.Segment a γ t ∧ γ t = q ∧
       θ 0 = θ₀ a ∧ ∀ r ∈ Ico 0 t, A.RegularOpticsAt γ θ r)
-    (hlocal : ∀ a, ∃ s > 0, ∃ γ, N.Segment a γ s)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
     (lift : SprayLift N E) :
     ∃ a, (∃ s > 0, ∃ γ, N.Segment a γ s) ∧ ∀ η, ¬N.Segment a η (-2 / θ₀ a) := by
   obtain ⟨F, hflow, heval⟩ := lift.exists_continuous_flow
   exact null_geodesic_incompleteness N (A.future_vertical ht C)
     (A.future_nonempty ht hne) (A.future_proper htime hcompact hne)
-    hn θ₀ hc hneg hlocal F hflow heval hgen
+    hn θ₀ hc hneg (exists_short_null_segment N) F hflow heval hgen
 
 /-- Conditional Penrose argument in a timelike splitting. Some null normal
 starts a geodesic but no solution for that initial data reaches the focal bound. -/
@@ -150,7 +149,6 @@ theorem incomplete_of_trapped [CompactSpace S] [Nonempty S]
     (hn : A.NullConvergence) (θ₀ : S × Bool → ℝ) (htrace : θ₀ = D.expansion)
     (hc : Continuous θ₀)
     (htrap : ∀ a, θ₀ a < 0) (hgen : D.GeneratesBoundary)
-    (hlocal : ∀ a, ∃ s > 0, ∃ γ, D.data.Segment a γ s)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
     (lift : SprayLift D.data E) :
     ∃ a, (∃ s > 0, ∃ γ, D.data.Segment a γ s) ∧
@@ -158,7 +156,7 @@ theorem incomplete_of_trapped [CompactSpace S] [Nonempty S]
   have hne : (range L.embed).Nonempty := range_nonempty L.embed
   have hcompact : IsCompact (range L.embed) := isCompact_range L.embedding.continuous
   refine incomplete_from_spray ht htime hn D.data θ₀ hc htrap
-    (range L.embed) hcompact hne ?_ hlocal lift
+    (range L.embed) hcompact hne ?_ lift
   rw [htrace]
   exact GeneratesBoundary.optical_data hgen
 

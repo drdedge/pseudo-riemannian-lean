@@ -1,6 +1,7 @@
 import PseudoRiemannian.Matter.EnergyConditions.PenroseGlobalSpray
+import PseudoRiemannian.Matter.EnergyConditions.PenroseTransport
 
-/-! # Short null geodesics in a single chart via Picard–Lindelöf -/
+/-! # Short null geodesics in a covering atlas via Picard–Lindelöf -/
 
 namespace PseudoRiemannian.Penrose
 
@@ -63,10 +64,11 @@ private theorem phase_geodesic {g : MetricField 4} {I : Set ℝ} (hI : IsOpen I)
   exact neg_add_cancel _
 
 
-/-- Picard–Lindelöf gives a local null segment from every datum in
-a single-chart spacetime. The null condition propagates by conservation
-of the geodesic tangent norm. -/
-theorem exists_short_null_segment [Subsingleton ι] (N : NullData A K) (a : K) :
+/-- Picard–Lindelöf gives a local null segment from every datum in a
+covering atlas. The geodesic tangent norm is conserved in the initial
+chart. Transport through chart changes gives the affine geodesic equation
+and a nonzero null tangent in every chart containing the point. -/
+theorem exists_short_null_segment (N : NullData A K) (a : K) :
     ∃ s > 0, ∃ γ, N.Segment a γ s := by
   let i := N.index a
   let e := A.coord i
@@ -133,11 +135,11 @@ theorem exists_short_null_segment [Subsingleton ι] (N : NullData A K) (a : K) :
     exact h
   · intro t ht
     have h := hsub ht
-    refine ⟨(e.continuousOn_symm.continuousAt (e.open_target.mem_nhds (htar t h))).comp
-      (f := fun u => (z u).1) (hzs t h).continuousAt.fst, ?_⟩
-    intro j _
-    rw [Subsingleton.elim j i]
-    refine ⟨hr.contDiffAt (ho.mem_nhds h), (hgeo t h).2, ?_, ?_⟩
+    have hγ : ContinuousAt γ t :=
+      (e.continuousOn_symm.continuousAt (e.open_target.mem_nhds (htar t h))).comp
+        (f := fun u => (z u).1) (hzs t h).continuousAt.fst
+    refine ⟨hγ, fun j hj => A.transport (i := i) (j := j) hγ
+      (e.map_target (htar t h)) hj (hr.contDiffAt (ho.mem_nhds h)) (hgeo t h).2 ?_ ?_⟩
     · have hh := g.geodesic_normSq_const (convex_ball _ _) (fun j k => (hg j k).of_le (by norm_num))
         (fun r hr' μ => contDiffAt_pi.mp (hr.contDiffAt (ho.mem_nhds hr')) μ) hgeo h hinit
       rw [hnorm t h, hnull] at hh
