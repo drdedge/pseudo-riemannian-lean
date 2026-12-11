@@ -554,3 +554,45 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.IngoingEF.efMetric_kretschmann
 #print axioms PseudoRiemannian.IngoingEF.horizon_mem_efDomain
 #print axioms PseudoRiemannian.IngoingEF.efMetric_horizon
+
+-- KerrSpecification
+#print axioms PseudoRiemannian.kerrMetric_eq_boyerLindquist
+#print axioms PseudoRiemannian.kerrMetric_det
+#print axioms PseudoRiemannian.kerrDomain_zero_inter_schwarzschildDomain
+#print axioms PseudoRiemannian.isOpen_schwarzschildExterior
+#print axioms PseudoRiemannian.kerrMetric_zero_eq_schwarzschild
+#print axioms PseudoRiemannian.kerr_christoffel_zero_spin
+#print axioms PseudoRiemannian.kerr_riemann_zero_spin
+#print axioms PseudoRiemannian.kerr_kretschmann_zero_spin
+
+-- KerrInvariants
+#print axioms PseudoRiemannian.OrthonormalCoframe.frameRiemannLower_eq_of_curvFormLower
+#print axioms PseudoRiemannian.kerr_frameRiemannLower_eq
+#print axioms PseudoRiemannian.kerr_pontryagin
+#print axioms PseudoRiemannian.kerr_curv_modulus_sq
+#print axioms PseudoRiemannian.kerr_kretschmann_eq_curv
+#print axioms PseudoRiemannian.kerr_kretschmann_sq_add_pontryagin_sq
+#print axioms PseudoRiemannian.kerr_curvature_tendsto_atTop
+#print axioms PseudoRiemannian.kerr_invariants_on_cancellation_locus
+#print axioms PseudoRiemannian.kerr_riemannLower_nonzero
+#print axioms PseudoRiemannian.kerr_zero_kretschmann_nonflat
+
+-- KerrDual
+#print axioms PseudoRiemannian.lorentzLeftDual_eq_leviCivita4
+#print axioms PseudoRiemannian.lorentzLeftDual_twice
+#print axioms PseudoRiemannian.kerr_cancellation_path
+
+-- MathlibBridge
+#print axioms PseudoRiemannian.MetricField.leviCivitaConnection_inner_eq_christoffelLower
+#print axioms PseudoRiemannian.MetricField.leviCivitaConnection_eq_christoffel
+#print axioms PseudoRiemannian.MetricField.leviCivitaConnection_eq_covDerivVector
+
+-- MathlibBridgeMetric
+#print axioms PseudoRiemannian.MetricField.isContMDiffRiemannianBundle
+#print axioms PseudoRiemannian.MetricField.inner_coord_eq_val
+#print axioms PseudoRiemannian.MetricField.induced_leviCivitaConnection_eq_christoffel
+#print axioms PseudoRiemannian.MetricField.induced_leviCivitaConnection_eq_covDerivVector
+
+-- MathlibBridgeLocal
+#print axioms PseudoRiemannian.MetricField.exists_positive_extension
+#print axioms PseudoRiemannian.MetricField.exists_local_leviCivitaConnection
