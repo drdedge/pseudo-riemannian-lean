@@ -28,21 +28,23 @@ The lapse Hessian has a plus sign with this convention. [Projection and reconstr
 
 The conclusion of [`Penrose.Surface.Normals.incomplete_of_trapped`](../PseudoRiemannian/Matter/EnergyConditions/PenroseSurface.lean) is that **some normal initial datum has a short null geodesic but no affinely parametrized geodesic segment through time −2/θ₀**. Segments obey the geodesic equation in every covering chart. The conclusion concerns continuation in the given spacetime.
 
-- The surface is compact, nonempty and embedded, with two-dimensional local parametrizations and orthonormal tangents at their centres. Two transverse future null normals have twist-free affine extensions on the selected charts. [The screen trace identity](../PseudoRiemannian/Matter/EnergyConditions/ScreenExpansion.lean) identifies their surface traces with the initial optical divergences. The traces must be continuous and negative.
+- The surface is compact, nonempty and embedded, with two-dimensional local parametrizations and orthonormal tangents at their centres. In the optical proof the two transverse future null normals have affine extensions with closed metric duals throughout their selected charts. [The screen trace identity](../PseudoRiemannian/Matter/EnergyConditions/ScreenExpansion.lean) identifies their surface traces with the initial optical divergences. The traces must be continuous and negative.
 - A product splitting ℝ × X with connected noncompact X is supplied. Verticals are future timelike and time increases with positive derivative on future timelike curves. [Finite chains of such curves](../PseudoRiemannian/Matter/EnergyConditions/PenroseFuture.lean) give a nonempty proper future. Its frontier cannot be compact. Otherwise sufficiently high and low time slices would lie wholly inside and outside the future, respectively. The frontier would project onto all of X.
 - **Geometric input still needed.** `GeneratesBoundary` assumes each frontier point lies at the end of a normal null geodesic with regular optical expansion on each strict prefix, initially agreeing with the chosen normal field. Each local optical witness must be defined on its selected chart. No bound on the generator length is assumed.
 - Under null convergence, [Raychaudhuri comparison](../PseudoRiemannian/Matter/EnergyConditions/PenroseGlobal.lean) bounds each such length by −2/θ₀. The region of labels and times up to these continuous bounds is compact. If every geodesic survived to its bound, the continuous endpoint image of this compact set would contain the whole closed frontier, a contradiction.
 - [Continuous dependence and uniqueness of endpoints](../PseudoRiemannian/Matter/EnergyConditions/PenroseGlobalFlow.lean) follow from a supplied common C¹ lift of the geodesics to a normed phase space. [The coordinate spray](../PseudoRiemannian/Matter/EnergyConditions/PenroseGlobalSpray.lean) supplies the flow in the single-chart case. Short-time existence holds across a covering atlas by [Picard–Lindelöf](../PseudoRiemannian/Matter/EnergyConditions/PenroseGlobalExistence.lean) and [transport of the affine geodesic equation and null tangent](../PseudoRiemannian/Matter/EnergyConditions/PenroseTransport.lean).
 
-### A second proof using variations
+### A conditional comparison using a scalar index form
 
-[`incomplete_of_trapped_index`](../PseudoRiemannian/Matter/EnergyConditions/PenroseIndex.lean) replaces the optical regularity hypothesis along the generators by nonnegativity of the traced index form on those segments. For every C¹ scalar profile vanishing at T, the assumed inequality is
+[`Surface.InitialNormals.incomplete_of_trapped_index`](../PseudoRiemannian/Matter/EnergyConditions/PenroseIndex.lean) uses [normal fields defined only on the surface patches](../PseudoRiemannian/Matter/EnergyConditions/PenroseInitial.lean). Tangential derivatives at the centres determine the trace. Restricting the optical data to these patches preserves the initial velocities and the expansion by the chain rule. No off-surface extension is needed for this proof.
+
+The hypothesis `GeneratesBoundaryByIndex` covers the frontier by **endpoints** of null segments with future initial directions. It imposes no maximality condition or frontier membership on their interiors. For each selected segment and every globally C¹ scalar profile vanishing at T, the assumed inequality is
 
 $
 0 \leq \theta_0 f(0)^2 + \int_0^T \big(2(f')^2 - \mathrm{Ric}(\dot\gamma,\dot\gamma) f^2\big)\,du.
 $
 
-The proof identifies the Ricci contraction in overlapping charts. For f(u) = T − u, null convergence gives 0 ≤ 2T + θ₀T², hence the same bound on T. The sign of the form still has to be deduced from causal maximality.
+The proof identifies the Ricci contraction in overlapping charts. For f(u) = T − u, null convergence gives 0 ≤ 2T + θ₀T², hence the same bound on T. Identifying this scalar form with a geometric second variation and deriving its sign from causal maximality remain open.
 
 To obtain the classical result from the usual causal hypotheses, one still needs to construct the splitting and flow data in that setting, prove that the frontier is generated by orthogonal null geodesics, and exclude earlier focal points on those generators. The conditional theorem does not supply these implications.
 

@@ -685,7 +685,12 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.tracedIndexForm_linear_le
 #print axioms PseudoRiemannian.Penrose.generator_bound_of_index
 #print axioms PseudoRiemannian.Penrose.incomplete_from_index
-#print axioms PseudoRiemannian.Penrose.Surface.Normals.incomplete_of_trapped_index
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.incomplete_of_trapped_index
+
+-- PenroseInitial
+#print axioms PseudoRiemannian.Penrose.Surface.Normals.initial_data
+#print axioms PseudoRiemannian.Penrose.Surface.Normals.initial_along
+#print axioms PseudoRiemannian.Penrose.Surface.Normals.initial_expansion
 
 -- PenroseSurface
 #print axioms PseudoRiemannian.Penrose.Surface.point_mem

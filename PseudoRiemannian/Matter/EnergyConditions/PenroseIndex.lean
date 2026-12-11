@@ -1,4 +1,4 @@
-import PseudoRiemannian.Matter.EnergyConditions.PenroseSurface
+import PseudoRiemannian.Matter.EnergyConditions.PenroseInitial
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
@@ -192,9 +192,9 @@ theorem incomplete_from_index [TopologicalSpace K] [CompactSpace K]
     (A.future_nonempty ht hne) hp hb hflow hcov
   exact ⟨a, exists_short_null_segment N a, fun η hη => hmiss ⟨hr.1, η, hη.restrict hr.2⟩⟩
 
-namespace Surface.Normals
+namespace Surface.InitialNormals
 
-variable {S : Type*} [TopologicalSpace S] {L : Surface A S} (D : L.Normals)
+variable {S : Type*} [TopologicalSpace S] {L : Surface A S} (D : L.InitialNormals)
 
 /-- Boundary generation with a variational condition in place of regular
 optics on the generator. No bound on the affine time is assumed. -/
@@ -216,6 +216,6 @@ theorem incomplete_of_trapped_index [CompactSpace S] [Nonempty S]
   rw [htrace]
   exact hgen
 
-end Surface.Normals
+end Surface.InitialNormals
 
 end PseudoRiemannian.Penrose
