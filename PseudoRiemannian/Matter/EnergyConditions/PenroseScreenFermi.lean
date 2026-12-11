@@ -16,9 +16,9 @@ variable {X : Type*} [TopologicalSpace X] {ι : Type*} {A : SplitAtlas X ι}
 
 local notation "V" => (Fin 4 → ℝ)
 
-private theorem tidal_continuous (g : MetricField 4) (hg : g.IsSmooth 2)
-    (x k e : V) (hs : ∀ t ∈ Icc 0 T, x + t • k ∈ g.domain) :
-    ContinuousOn (fun t => g.screenTidal (x + t • k) k e e) (Icc 0 T) := by
+theorem tidal_continuous (g : MetricField 4) (hg : g.IsSmooth 2)
+    (x k e f : V) (hs : ∀ t ∈ Icc 0 T, x + t • k ∈ g.domain) :
+    ContinuousOn (fun t => g.screenTidal (x + t • k) k e f) (Icc 0 T) := by
   intro t ht
   have hc : ContinuousAt (fun s : ℝ => x + s • k) t :=
     (continuous_const.add (continuous_id.smul continuous_const)).continuousAt
@@ -70,7 +70,7 @@ longitudinal primitives on a positive-length null segment. -/
 theorem screenWitness (h : D.data.Segment a γ T) (hT : 0 < T) :
     D.ScreenWitness a γ T F.tidal F.primitive where
   tidal_cont j := tidal_continuous (A.atlas.chart F.i) (A.atlas.smooth_chart F.i)
-    F.x F.k (F.E j) (by
+    F.x F.k (F.E j) (F.E j) (by
       intro t ht
       rw [← F.straight t ht, ← A.target]
       exact (A.coord F.i).map_source (F.inside t ht))

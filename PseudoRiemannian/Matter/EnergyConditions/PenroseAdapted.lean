@@ -34,7 +34,7 @@ def SplitAtlas.Adapted (A : SplitAtlas X ι) (γ : ℝ → ℝ × X) (T : ℝ) :
 def Surface.RegularThree (L : Surface A S) : Prop :=
   ∀ s, ContDiffAt ℝ 3 (A.coord (L.index s) ∘ L.embed ∘ (L.patch s).symm) (L.patch s s)
 
-private theorem extend_germ {f : ℝ → V} (hf : ContDiffAt ℝ 3 f 0) :
+theorem extend_curve_germ {f : ℝ → V} (hf : ContDiffAt ℝ 3 f 0) :
     ∃ g : ℝ → V, ContDiff ℝ 3 g ∧ g =ᶠ[𝓝 0] f := by
   obtain ⟨s,hs,hfs⟩ := hf.contDiffOn (le_refl 3) (by simp)
   obtain ⟨d,hd,hsd⟩ := Metric.mem_nhds_iff.mp hs
@@ -89,7 +89,7 @@ theorem chart_edges (L : Surface A S) (hL : L.RegularThree) (s : S)
   have hf (j) : ContDiffAt ℝ 3 (τ.toFun ∘ F ∘ l j) 0 := by
     have hcomp : ContDiffAt ℝ 3 (τ.toFun ∘ F) (l j 0) := by rw [hl]; exact hτ.comp z hF
     exact hcomp.comp 0 (hreg j).contDiffAt
-  choose p hp heq using fun j => extend_germ (hf j)
+  choose p hp heq using fun j => extend_curve_germ (hf j)
   refine ⟨p,hp,?_,?_⟩
   · intro j
     have hj : ContinuousAt (L.embed ∘ U.symm ∘ l j) 0 :=

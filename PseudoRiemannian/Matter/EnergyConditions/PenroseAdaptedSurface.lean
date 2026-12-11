@@ -61,9 +61,11 @@ private theorem edge_second {p : ℝ → V} (hp : ContDiff ℝ 3 p) :
 
 /-- No screen, transverse variation, metric dual or surface-acceleration
 identity is required from the adapted-chart hypothesis. -/
-theorem fermi_of_adapted (hL : L.RegularThree)
+theorem fermi_edges_of_adapted (hL : L.RegularThree)
     (h : I.data.Segment a γ T) (hT : 0 ≤ T) (had : A.Adapted γ T) :
-    Nonempty (I.Fermi a γ T) := by
+    ∃ F : I.Fermi a γ T, ∀ j, F.p j =ᶠ[𝓝 0] fun t =>
+      A.coord F.i (L.embed ((L.patch a.1).symm
+        (L.patch a.1 a.1 + t • Pi.single j (1 : ℝ)))) := by
   obtain ⟨i,hi,hr,hflat⟩ := had
   have h0 : γ 0 = L.embed a.1 := h.1
   have hix : L.embed a.1 ∈ (A.coord i).source := h0 ▸ hi 0 (left_mem_Icc.mpr hT)
@@ -93,7 +95,7 @@ theorem fermi_of_adapted (hL : L.RegularThree)
   obtain ⟨p,hp,hedge,hd⟩ := L.chart_edges hL a.1 i hix
   refine ⟨⟨i,x,J *ᵥ v,c⁻¹ • (J *ᵥ w),fun l => J *ᵥ L.tangent a.1 a.1 l,p,
     fun l => deriv (deriv (p l)) 0, hi, ?_,hflat',?_,?_,?_,?_,?_,?_,hp,?_,?_,hd,?_,
-    I.trace_eq_of_chart a i hix p hedge hz⟩⟩
+    I.trace_eq_of_chart a i hix p hedge hz⟩,hedge⟩
   · rw [h0,hvel] at hr
     exact hr
   · change G.inner x (J *ᵥ v) (J *ᵥ v) = 0
@@ -120,6 +122,12 @@ theorem fermi_of_adapted (hL : L.RegularThree)
     simpa [x,L.centre a.1] using (hedge l).eq_of_nhds
   · exact fun l => edge_mem l hix (hedge l)
   · exact fun l => edge_second (hp l)
+
+theorem fermi_of_adapted (hL : L.RegularThree)
+    (h : I.data.Segment a γ T) (hT : 0 ≤ T) (had : A.Adapted γ T) :
+    Nonempty (I.Fermi a γ T) := by
+  obtain ⟨F,_⟩ := I.fermi_edges_of_adapted hL h hT had
+  exact ⟨F⟩
 
 end Surface.InitialNormals
 end PseudoRiemannian.Penrose
