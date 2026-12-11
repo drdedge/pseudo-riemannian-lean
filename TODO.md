@@ -1,21 +1,18 @@
 # Roadmap and open problems
 
-Items marked `[x]` were done on the v0.5 branch (PR #49); notes mark partial progress. Everything else is open. Items are ordered by section, not by priority. Module paths are relative to `PseudoRiemannian/`.
-
-Scope reminder: the current focusing results (`Matter/EnergyConditions/Singularity.lean`, `SingularityWitnesses.lean`) are chart-level congruence breakdown (focusing, then a caustic or exit from the chart). They are the local half of Hawking–Penrose-type arguments, not singularity theorems and not geodesic incompleteness of a spacetime.
+Items marked `[x]` are implemented on this branch. Module paths are relative to `PseudoRiemannian/`. The [proof guide](docs/HORIZONS_ADM_PENROSE.md) explains the hypotheses of the latest results.
 
 ## Next paper (research-grade)
 
-### (a) A genuine trapped-surface predicate and the Penrose theorem
+### (a) Trapped surfaces and the Penrose theorem
 
-Today `IsTrappedNullPair` takes an arbitrary set `S`, two null fields with `g(k₊, k₋) < 0` and `θ± < 0`. It has no time orientation, no surface and no normality condition.
-
-- [ ] Define an embedded codimension-2 spacelike surface `S` (for example as a level set of two functions, or as an embedding) with nondegenerate, positive-definite induced metric.
-- [ ] Define future-directed null normal fields along `S`, using a time function or a time orientation of the `OrthonormalCoframe` (`Matter/EnergyConditions/CausalStructure.lean` already has `OrthonormalCoframe.IsFutureDirected`).
-- [ ] Define the expansions `θ±` as traces of the null second fundamental forms of `S`.
-- [ ] Prove the Schwarzschild interior has a genuine trapped 2-sphere (`t`, `r` constant, `r < 2M`), replacing the open-region witness.
-- [ ] Construct the normal null geodesic congruence from `S`. This is the hard step: it needs smooth dependence of ODE flows on initial data. Mathlib has `IsIntegralCurve` and Picard–Lindelöf, but smooth (C¹ and C²) dependence of the flow on initial conditions is the gap. First step: prove the C¹ version for a C² vector field on an open set of `Fin n → ℝ`, then feed it to `Matter/EnergyConditions/Caustic.lean`.
-- [ ] Global part of the Penrose theorem: global hyperbolicity, Cauchy surfaces, compactness of `∂I⁺(S)`, maximal causal curves. None of this exists; it needs the manifold layer in (b).
+- [x] Define an embedded spacelike two-surface in a split spacetime with orthonormal tangent frames at the centres of its patches.
+- [x] Define two transverse future null normals with local affine extensions. Identify the traces of the two null second fundamental forms with the optical expansions.
+- [x] Construct a compact trapped sphere in the Schwarzschild interior, including both poles. In polar coordinates, prove the affine null ray equations and the obstruction to a continuous endpoint with finite curvature.
+- [x] Prove the focusing bound, noncompactness of the frontier in a timelike splitting, and the compactness contradiction under explicit boundary and flow hypotheses.
+- [ ] Obtain the splitting from global hyperbolicity with a noncompact connected Cauchy surface. Construct the normal data and their continuous geodesic flow on general spacetimes without supplying a common phase-space lift.
+- [ ] Prove existence of orthogonal null generators of the frontier and the absence of earlier focal points. Deduce the needed optical regularity or the second-variation inequality from causal maximality.
+- [ ] Instantiate the general theorem in a concrete spacetime, including the global causal data. The explicit Schwarzschild calculation is a separate result.
 
 ### (b) A manifold layer
 
@@ -43,14 +40,14 @@ Currently "atlas" results are finite families of charts with declared transition
   - Still open: in both models the bound equals the parameter time to leave the chart, so an example where focusing gives information beyond chart exit is missing.
 - [ ] Measure the Cartan-frame route against a direct coordinate route for Kerr (curvature components and timings). Partly done as an experiment (`docs/BENCHMARK.md`, `bench/`): the algebraic core of 3 of the 10 Ricci components; with the script used, `R_11` needs a raised heartbeat limit. No complete coordinate-route proof.
 - [x] Compare the Levi-Civita connection with Mathlib locally on positive-definite charts, including differentiable vector fields. See [the proof guide](docs/MATHLIB_BRIDGE.md).
-- [ ] Eddington–Finkelstein chart covering the Schwarzschild horizon, and Kerr–Schild coordinates for Kerr, linked by `ChartTransition`. Ingoing Eddington–Finkelstein done (`Examples/AddYourOwnMetric.lean`, with a `ChartTransition` to Schwarzschild coordinates); Kerr–Schild not done.
+- [x] Ingoing Eddington–Finkelstein and Kerr–Schild coordinates, with chart transitions on the overlaps. Prove the Kerr vacuum and Kretschmann identities throughout the regular ingoing chart.
 
 ## Smaller gaps
 
 - [ ] Maxwell's equations for Reissner–Nordström.
 - [ ] Bianchi IX spatial Einstein equations (Mixmaster).
 - [ ] Kerr `Ψ₂` / Petrov type D via Weyl frame components.
-- [ ] ADM evolution equations.
+- [x] Full-shift ADM evolution and the pointwise 3+1 Einstein equivalence with matter and cosmological constant.
 - [ ] Myers identity for general lapse and shift.
 - [ ] Rename `atlasIntegral_divVector_eq_zero`, since it is a sum of per-chart box results (keep a deprecated alias).
 - [x] Add `PseudoRiemannian/Diagonal/**` to the bridge CI path filter (`.github/workflows/bridge-physlib.yml`).

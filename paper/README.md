@@ -1,5 +1,7 @@
 # Preprint: PseudoRiemannian in Lean 4
 
+**Manuscript snapshot.** The counts and scope in the manuscript correspond to [the revision merged in PR #51](https://github.com/drdedge/pseudo-riemannian-lean/tree/14d7882e22e386615bca45d15fdcd801678b5435). Use that commit to reproduce its audit. The later [Kerr–Schild, ADM and Penrose developments](../docs/HORIZONS_ADM_PENROSE.md) are documented separately.
+
 This directory contains the LaTeX source and BibTeX bibliography for the arXiv paper describing `PseudoRiemannian`:
 
 - [`pseudo-riemannian-lean.tex`](pseudo-riemannian-lean.tex) — arXiv-ready LaTeX manuscript (standard `article` class, `pdflatex` + `bibtex`, no external figure files needed).
