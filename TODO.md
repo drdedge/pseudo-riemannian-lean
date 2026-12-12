@@ -10,8 +10,10 @@ Items marked `[x]` are implemented on this branch. Module paths are relative to 
 - [x] Define two transverse future null normals with local affine extensions. Identify the traces of the two null second fundamental forms with the optical expansions.
 - [x] Construct a compact trapped sphere in the Schwarzschild interior, including both poles. In polar coordinates, prove the affine null ray equations and the obstruction to a continuous endpoint with finite curvature.
 - [x] Prove the focusing bound, noncompactness of the frontier in a timelike splitting, and the compactness contradiction under explicit boundary and flow hypotheses.
-- [ ] Obtain the splitting from global hyperbolicity with a noncompact connected Cauchy surface. Construct the normal data and their continuous geodesic flow on general spacetimes without supplying a common phase-space lift.
-- [ ] Prove existence of orthogonal null generators of the frontier and the absence of earlier focal points. Deduce the needed optical regularity or the second-variation inequality from causal maximality.
+- [x] Prove continuous dependence across chart changes, short-time extension and finite maximal lifetime. Derive frontier coverage under survival from compact diamonds and local null geodesic rigidity.
+- [x] Prove [Penrose incompleteness in the split null Fermi presentation](docs/PENROSE.md), including the variational time estimate without a sign hypothesis.
+- [ ] Construct a smooth splitting and adapted charts from abstract global hyperbolicity and a noncompact connected Cauchy surface. Relate the finite-chain diamonds to general causal-curve definitions.
+- [x] Under the same adapted-chart hypothesis, derive the one-corner vector index inequality, solve the projected Jacobi equation and prove the optical bound.
 - [ ] Instantiate the general theorem in a concrete spacetime, including the global causal data. The explicit Schwarzschild calculation is a separate result.
 
 ### (b) A manifold layer
