@@ -110,6 +110,8 @@ run_cmd do
   let optical := ``Surface.InitialNormals.penrose_optical_of_chronology
   let localDirect := ``Surface.InitialNormals.penrose_of_localPairs
   let localOptical := ``Surface.InitialNormals.penrose_optical_of_localPairs
+  let coverDirect := ``SpacetimeAtlas.outsideBound_direct
+  let coverOptical := ``SpacetimeAtlas.outsideBound_optical
   for (root, required, other) in
       [(``Milne.milne_penrose, direct, optical),
        (``Milne.milne_penrose_optical, optical, direct),
@@ -118,30 +120,53 @@ run_cmd do
        (``SpacetimeAtlas.CauchyData.penrose_direct, localDirect, localOptical),
        (``SpacetimeAtlas.CauchyData.penrose_optical, localOptical, localDirect),
        (``SpacetimeAtlas.CauchyData.penrose_intrinsic_direct, localDirect, localOptical),
-       (``SpacetimeAtlas.CauchyData.penrose_intrinsic_optical, localOptical, localDirect)] do
+       (``SpacetimeAtlas.CauchyData.penrose_intrinsic_optical, localOptical, localDirect),
+       (``SpacetimeAtlas.penrose_curves_direct, coverDirect, coverOptical),
+       (``SpacetimeAtlas.penrose_curves_optical, coverOptical, coverDirect)] do
     let (_, seen, missing) := dependencyClosure env #[root]
     unless missing.isEmpty && seen.contains required do
       throwError "Incomplete comparison dependency check for {root}"
     let directCore := ``Surface.InitialNormals.generator_bound_of_fermi
     let opticalCore := ``time_le_of_screenIndex
-    let isDirect := required == direct || required == localDirect
+    let isDirect := required == direct || required == localDirect || required == coverDirect
     let core := if isDirect then directCore else opticalCore
     let otherCore := if isDirect then opticalCore else directCore
     unless seen.contains core do
       throwError "Missing comparison estimate {core} for {root}"
     let intrinsic := root == ``SpacetimeAtlas.CauchyData.penrose_intrinsic_direct ||
       root == ``SpacetimeAtlas.CauchyData.penrose_intrinsic_optical
+    let localCover := required == coverDirect || required == coverOptical
+    if localCover then
+      for dep in [``SpacetimeAtlas.CauchyData.of_curve_section,
+          ``SpacetimeAtlas.NullArc.exists_regular_tube,
+          ``SpacetimeAtlas.SplicedTube.regularChart,
+          ``SpacetimeAtlas.RegularChart.exists_chartMetric,
+          ``SpacetimeAtlas.exists_observer_coframe,
+          ``SpacetimeAtlas.RegularChart.exists_chartTime,
+          ``SpacetimeAtlas.RegularChart.adjoin, ``SpacetimeAtlas.RegularChart.timelikeLines,
+          ``SpacetimeAtlas.RegularChart.adjoin_adapted,
+          ``SpacetimeAtlas.Inclusion.convergence,
+          ``Surface.InitialNormals.finite_lifetime_of_localPairs] do
+        unless seen.contains dep do
+          throwError "Missing temporary chart construction {dep} for {root}"
+      for dep in [``SpacetimeAtlas.EventSurface.TubeCondition,
+          ``SpacetimeAtlas.RegularArcCharts, ``SpacetimeAtlas.RealizesRegularTubes,
+          ``SpacetimeAtlas.RealizedTube, ``Surface.InitialNormals.NormalCharts] do
+        if seen.contains dep then
+          throwError "Unexpected original-atlas assumption {dep} in {root}"
     if intrinsic then
+      unless seen.contains ``SpacetimeAtlas.EventSurface.NormalGerms.normalCharts_of_tubes do
+        throwError "Missing intrinsic normal charts for {root}"
+    if intrinsic || localCover then
       for dep in [``SpacetimeAtlas.exists_observer,
           ``SpacetimeAtlas.EventSurface.exists_ordered,
           ``SpacetimeAtlas.EventSurface.NormalGerms.Ordered.localPairs,
           ``SpacetimeAtlas.EventSurface.NormalGerms.traceIn_change,
           ``SpacetimeAtlas.EventSurface.NormalGerms.Ordered.eventually_match,
-          ``SpacetimeAtlas.EventSurface.NormalGerms.expansion_eq,
-          ``SpacetimeAtlas.EventSurface.NormalGerms.normalCharts_of_tubes] do
+          ``SpacetimeAtlas.EventSurface.NormalGerms.expansion_eq] do
         unless seen.contains dep do
           throwError "Missing intrinsic construction {dep} for {root}"
-    if intrinsic || root == ``SpacetimeAtlas.CauchyData.penrose_direct ||
+    if intrinsic || localCover || root == ``SpacetimeAtlas.CauchyData.penrose_direct ||
         root == ``SpacetimeAtlas.CauchyData.penrose_optical then
       unless seen.contains ``SpacetimeAtlas.exists_complete_timelike_flow_of_cover &&
           seen.contains ``SpacetimeAtlas.exists_complete_timelike_flow do

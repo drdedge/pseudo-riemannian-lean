@@ -1,8 +1,8 @@
 # Penrose incompleteness from event-space data
 
-The entry points in [PenroseIntrinsicTheorem](../PseudoRiemannian/Matter/EnergyConditions/PenroseIntrinsicTheorem.lean)
-are `SpacetimeAtlas.CauchyData.penrose_intrinsic_direct` and
-`penrose_intrinsic_optical` in `PseudoRiemannian.Penrose`. Each gives a
+The entry points in [PenroseLocalTheorem](../PseudoRiemannian/Matter/EnergyConditions/PenroseLocalTheorem.lean)
+are `SpacetimeAtlas.penrose_curves_direct` and `penrose_curves_optical`
+in `PseudoRiemannian.Penrose`. Each gives a
 point $s$ on the supplied surface and a nonzero future null normal $v$.
 The affine null geodesic starting there with that velocity has a finite
 positive lifetime $T\leq -2/\theta_s(v)$, where $\theta_s(v)<0$ is the
@@ -40,15 +40,15 @@ by forgetting the initial velocity.
   every future null normal $v$. The vectors $e_i$ are the tangent vectors
   of the patch. The user supplies no normal fields, labelling or trace
   continuity proof.
-* `TubeCondition` tests injective achronal affine null segments starting
-  normally and ending outside the surface's chronological future. The
-  construction may use multiple background charts along a segment.
-  [The comparison](../PseudoRiemannian/Matter/EnergyConditions/PenroseIntrinsicFermi.lean)
-  still requires the final tube coordinates to occur in one atlas chart.
-  The chart and tube may depend on the segment.
-  The older `RegularArcCharts` condition, requiring a C⁴ chart and closure
-  under regular reparametrizations for every achronal null segment,
-  implies this input by `tubeCondition_of_regular`.
+* `MetricCover` supplies a chart with a C⁴ metric at every event. This
+  family can differ from the smooth charts used to construct the flow.
+  All charts obey the C² metric and C³ transition laws of `MetricAtlas`.
+  The proof adds a chart for each comparison as needed.
+
+For packaged causal data use `CauchyData.penrose_local_direct` and
+`penrose_local_optical`. The [earlier intrinsic theorems](../PseudoRiemannian/Matter/EnergyConditions/PenroseIntrinsicTheorem.lean)
+take `TubeCondition` in place of `MetricCover`. They are useful when tube
+coordinates are already available for the normal segments of interest.
 
 The [earlier entry points](../PseudoRiemannian/Matter/EnergyConditions/PenroseNextTheorem.lean)
 `penrose_direct` and `penrose_optical` remain available for explicit
@@ -143,23 +143,47 @@ and [frame changes](../PseudoRiemannian/Matter/EnergyConditions/PenroseIntrinsic
 propagates agreement from a single switch to its entire overlap. The
 assembled tube is C³ with nonsingular derivative along its axis.
 
-The outstanding step is realizing the inverse tube coordinates in an
-atlas. As a sufficient condition, `tubeCondition_of_cover` takes a C⁴
-metric cover of the event space and `RealizesRegularTubes`. That closure
-property requires a chart, possibly different for each tube, realizing the inverse near the whole axis
-of **every** regular spliced tube along each injective achronal null arc.
-The surface-specific `TubeCondition` only needs one tube per competing
-normal segment, but tests all positive scalings of its initial velocity.
-This is a genuine restriction on the chart family. The same chart cannot
-send two different positive multiples of one velocity at the same event
-to the unit coordinate velocity. A [separate transfer argument](../PseudoRiemannian/Matter/EnergyConditions/PenroseIntrinsicFermiExtension.lean)
-allows a temporary atlas extension for each competing segment in the direct
-and optical bounds. It transports null convergence using covariance and
-requires compatible time data on the extension. Its one-extra-chart route
-still assumes a C⁴ background chart on the full segment. It does not construct the
-extension or automatically insert the assembled chart into the original atlas.
+## How a temporary chart enters the proof
 
-**Normal geometry.** [The fibre calculation](../PseudoRiemannian/Matter/EnergyConditions/PenroseNextBundle.lean)
+For each injective compact affine null segment the proof constructs its
+own extension with one extra coordinate chart. The chart family in the
+hypotheses need not already contain any Fermi coordinates.
+
+1. [Restrict the tube](../PseudoRiemannian/Matter/EnergyConditions/PenroseLocalRegular.lean)
+   to the open set where the coordinate map is C³ and its derivative is
+   nonsingular. This preserves both endpoint germs. The inverse function
+   theorem supplies the inverse transitions.
+2. [Pull back the metric](../PseudoRiemannian/Matter/EnergyConditions/PenroseLocalMetric.lean)
+   in any old chart with local coordinate map $F$. The matrices
+   $DF^{\mathsf T}g\,DF$ agree on overlaps and define a C² metric.
+   [Adjoin the chart](../PseudoRiemannian/Matter/EnergyConditions/PenroseLocalAtlas.lean)
+   with index `none`, keeping each old chart at `some i`.
+3. [Align the temporal dual](../PseudoRiemannian/Matter/EnergyConditions/PenroseLocalFrame.lean)
+   with the normalized future timelike observer $w$. A pointwise isometry
+   maps the temporal dual to $w$. The [new time row](../PseudoRiemannian/Matter/EnergyConditions/PenroseLocalTime.lean)
+   on a vector $v$ is $-g(DF\,v,w)$. Both arguments transform by the
+   same isometry on an overlap. This gives continuity independently of
+   the choice of spatial coframe. [Future timelike curves](../PseudoRiemannian/Matter/EnergyConditions/PenroseLocalLines.lean)
+   remain future timelike in the enlarged atlas.
+4. [Transfer the comparison](../PseudoRiemannian/Matter/EnergyConditions/PenroseIntrinsicFermiExtension.lean)
+   to this atlas. Null convergence follows by tensor covariance. A
+   timelike chain in the enlarged atlas restricts to one in the original,
+   so exclusion from the chronological future is preserved. The direct
+   and optical estimates each yield an affine bound in the original atlas.
+   [Compactness and the maximal ray](../PseudoRiemannian/Matter/EnergyConditions/PenroseLocalComparison.lean)
+   are handled there. The extension needs no independent Cauchy or diamond data.
+
+Together with `MetricCover`, the earlier `RealizesRegularTubes` condition
+implies `TubeCondition` for the fixed-atlas argument. The local-cover
+proofs do not require either chart realization assumption.
+The latter still require a noncompact Cauchy set, the smooth and metric
+covers, the stated causal and curvature assumptions and the trapped
+surface. Constructing a smooth orthogonal splitting from abstract global
+hyperbolicity remains open.
+
+## Normal geometry
+
+ [The fibre calculation](../PseudoRiemannian/Matter/EnergyConditions/PenroseNextBundle.lean)
 constructs two and only two future null normals normalized by a future
 timelike observer. [Patchwise Gram–Schmidt](../PseudoRiemannian/Matter/EnergyConditions/PenroseNextBundleLocal.lean)
 constructs both C¹ representatives for a C¹ observer, and the [local trace](../PseudoRiemannian/Matter/EnergyConditions/PenroseNextBundleExpansion.lean)
@@ -198,3 +222,6 @@ and reject dependencies on the other comparison or on the explicit lifetime.
 They also check the causal replacement proof for circular use of the earlier
 closed-graph and compact-diamond results, and the multi-chart proof for the
 subdivision, frame alignment and local jet construction.
+The two local-cover checks require the actual chart extension, coframe,
+null convergence transfer and multi-chart construction. They reject a
+dependency on the fixed-atlas chart hypotheses.

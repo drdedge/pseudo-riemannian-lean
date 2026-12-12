@@ -1856,3 +1856,48 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NullArc.exists_regular_tube
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.SplicedTube.realized
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.tubeCondition_of_cover
+
+-- Local metric covers and temporary comparison charts
+
+-- PenroseLocalComparison
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.ArcExtensions.temporary
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.CauchyData.using_arc_extensions
+
+-- PenroseLocalFrame
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_observer_coframe
+
+-- PenroseLocalLines
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.futureTimelikeAt_iff
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.continuousTime
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.timelikeLines
+
+-- PenroseLocalLinesChart
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.inner_forward
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.new_chart_regular
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.velocity_forward
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.future_in_chart
+
+-- PenroseLocalMetric
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.change_jacobian
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.exists_chartMetric
+
+-- PenroseLocalRegular
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.SplicedTube.regularChart
+
+-- PenroseLocalTheorem
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.adjoin_spliced
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.adjoin_adapted
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.MetricCover.arcExtensions
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.CauchyData.penrose_local_direct
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.CauchyData.penrose_local_optical
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.penrose_curves_direct
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.penrose_curves_optical
+
+-- PenroseLocalTime
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.timeRow_eq
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.exists_chartTime
+
+-- PenroseLocalTimeRow
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.timeRow_pos
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.continuousAt_timeRow
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.chartTime_of_rows
