@@ -14,7 +14,10 @@ Items marked `[x]` are implemented on this branch. Module paths are relative to 
 - [x] Prove [Penrose incompleteness in the split null Fermi presentation](docs/PENROSE.md), including the variational time estimate without a sign hypothesis.
 - [x] Construct a topological Cauchy section from a complete timelike flow and explicit causal assumptions. Transport the metric atlas and prove nonextension on the original event space.
 - [x] Construct adapted null coordinates for segments lying in one ordinary C⁴ metric chart in an atlas closed under C³ reparametrization.
-- [ ] Derive a complete timelike flow and smooth splitting from abstract global hyperbolicity. Remove the single ambient chart requirement and extend the causal comparison to general causal curves.
+- [x] Construct a complete timelike flow, multi-chart Fermi tubes and temporary comparison charts. Remove global normal labelling.
+- [x] Prove [the classical four-dimensional theorem](docs/PENROSE_EQUIVALENCE.md) by both comparisons. Derive the old causal assumptions from timelike Cauchy crossing, construct the metric and surface charts, and compare both the hypotheses and bounded conclusions.
+- [x] Identify locally Lipschitz causal reachability with its finite piecewise C¹ counterpart from a C³ metric cover.
+- [ ] Determine whether the metric and surface regularity can be lowered. Treat the construction of a smooth Cauchy temporal function and smooth orthogonal splitting from abstract global hyperbolicity as an independent problem.
 - [x] Under the same adapted-chart hypothesis, derive the one-corner vector index inequality, solve the projected Jacobi equation and prove the optical bound.
 - [x] Instantiate both proofs in the [contracting Milne quotient](docs/PENROSE_GEOMETRY.md), including compact diamonds and an independent exact lifetime. The explicit Schwarzschild calculation is a separate result.
 

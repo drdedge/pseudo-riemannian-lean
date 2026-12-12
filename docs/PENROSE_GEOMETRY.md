@@ -1,5 +1,9 @@
 # Constructing the Penrose hypotheses
 
+For the theorem from a tangent-bundle metric, timelike Cauchy crossing,
+null convergence and a trapped embedding, see the [equivalence proof](PENROSE_EQUIVALENCE.md).
+The split and atlas presentations below describe intermediate results.
+
 The [two comparison arguments](PENROSE.md) give a finite maximal affine lifetime. This extension builds the required geometry in three settings. The Milne example supplies all inputs to both proofs. The general results on splitting and adapted coordinates still have hypotheses.
 
 The [event-space extension](PENROSE_INTRINSIC.md) constructs the timelike flow and allows the two normal directions to exchange labels between patches.

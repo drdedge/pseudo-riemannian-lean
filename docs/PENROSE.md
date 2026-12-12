@@ -1,5 +1,9 @@
 # Penrose incompleteness in a split spacetime
 
+For the theorem from a tangent-bundle metric, timelike Cauchy crossing,
+null convergence and a trapped embedding, see the [equivalence proof](PENROSE_EQUIVALENCE.md).
+The split and atlas presentations below describe intermediate results.
+
 For the concrete Milne example and the hypotheses now derived from more basic data, see [Constructing the Penrose hypotheses](PENROSE_GEOMETRY.md).
 
 The [direct proof](../PseudoRiemannian/Matter/EnergyConditions/PenroseTheorem.lean) and the [optical proof](../PseudoRiemannian/Matter/EnergyConditions/PenroseOptical.lean) have the same hypotheses and conclusion. All three entry points below are in `PseudoRiemannian.Penrose.Surface.InitialNormals`.

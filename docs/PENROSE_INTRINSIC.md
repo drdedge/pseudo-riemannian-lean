@@ -1,6 +1,10 @@
 # Penrose incompleteness from event-space data
 
-The entry points in [PenroseLocalTheorem](../PseudoRiemannian/Matter/EnergyConditions/PenroseLocalTheorem.lean)
+For the theorem from a tangent-bundle metric, timelike Cauchy crossing,
+null convergence and a trapped embedding, see the [equivalence proof](PENROSE_EQUIVALENCE.md).
+The split and atlas presentations below describe intermediate results.
+
+The earlier event-space entry points in [PenroseLocalTheorem](../PseudoRiemannian/Matter/EnergyConditions/PenroseLocalTheorem.lean)
 are `SpacetimeAtlas.penrose_curves_direct` and `penrose_curves_optical`
 in `PseudoRiemannian.Penrose`. Each gives a
 point $s$ on the supplied surface and a nonzero future null normal $v$.
@@ -14,7 +18,7 @@ every closed interval $[0,t]$ with $t<T$ and rules out any null arc through
 $T$ agreeing with it on $[0,T)$. The older `IncompleteAt` conclusion follows
 by forgetting the initial velocity.
 
-## Inputs to the two proofs
+## Inputs to the event-space API
 
 * The event space is Hausdorff, second countable and preconnected. Its
   four-dimensional spacetime atlas contains a

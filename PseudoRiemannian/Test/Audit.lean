@@ -1901,3 +1901,276 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.timeRow_pos
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.continuousAt_timeRow
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.RegularChart.chartTime_of_rows
+
+-- Classical Penrose bridges
+
+-- ClassicalCauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.PiecewiseTimelike.before
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timelikeCauchy_of_cauchySection
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_piecewiseTimelike_interpolation
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.piecewiseTimelike_orbit
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_piecewiseTimelike_with_orbit_tails
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.achronal_of_timelikeCauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.flowSection_of_timelikeCauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.cauchySection_of_timelikeCauchy_of_clockData
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timelikeCauchy_iff_cauchySection
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.CauchyData.of_timelike_cauchy
+
+-- ClassicalCauchyGeometry
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_normalVariation
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.hasNormalVariations_of_c3
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.localTimelikeClosure_of_metricCover
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.closed_curve_graph_of_timelikeCauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.curve_diamonds_of_timelikeCauchy
+
+-- ClassicalCausal
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.LipschitzCausalArc.locallyLipschitzOn_chart
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.lipschitzCausalArc_of_futureCausalAt
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.lipschitzReaches_refl
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.LipschitzCausalArc.translate
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.LipschitzCausalArc.append
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.LipschitzReaches.trans
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.lipschitzReaches_of_curveReaches
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.lipschitzReaches_of_reaches
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.reaches_antisymm_of_lipschitzReaches
+
+-- ClassicalConclusion
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_conclusion_iff
+
+-- ClassicalConfinement
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.compact_diamond_of_enclosure
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.closed_lipschitzReaches_of_diamonds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.compact_confinement
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.compact_graph_of_local_timelike_closure
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.chain_diamonds_of_lipschitz_diamonds
+
+-- ClassicalCrossing
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timelikeCauchy_iff_section_of_flow
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timelikeCauchy_iff_section
+
+-- ClassicalDiamonds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.chain_diamonds_of_closed_cauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.curve_diamonds_of_closed_cauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.curve_diamonds_iff_closed_cauchy
+
+-- ClassicalEmbedding
+#print axioms PseudoRiemannian.Penrose.C4Metric.embeddedSurface_embed
+#print axioms PseudoRiemannian.Penrose.C4Metric.embeddedVector_inner
+#print axioms PseudoRiemannian.Penrose.C4Metric.embeddedVector_future
+#print axioms PseudoRiemannian.Penrose.C4Metric.embeddedSurface_normal_iff
+#print axioms PseudoRiemannian.Penrose.C4Metric.embeddedSurface_futureNormal_iff
+
+-- ClassicalEndpoint
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_normalVariation_of_flow
+
+-- ClassicalEscape
+#print axioms PseudoRiemannian.Penrose.escape_sequence
+
+-- ClassicalExit
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.badPair_exit_left
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.badPair_exit_right
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.badPair_step_left
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.badPair_step_right
+
+-- ClassicalExpansion
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.expansionIn_smul
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.trapped_iff_two_null_expansions
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.NormalGerms.expansion_eq_expansionIn
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.NormalGerms.trapped_iff_expansion_neg
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.meanCurvatureVector_normal
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.expansionIn_eq_neg_inner_meanCurvatureVector
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.trapped_iff_meanCurvatureVector_pastTimelike
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.patchExpansion_eq
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.trapped_iff_patchExpansion_neg
+
+-- ClassicalFirstExit
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.no_first_exit_ae
+
+-- ClassicalGaussLemma
+#print axioms PseudoRiemannian.Penrose.Variation.gauss_boundary
+#print axioms PseudoRiemannian.Penrose.terminalVelocity_regular
+#print axioms PseudoRiemannian.Penrose.gaussLemma
+
+-- ClassicalIntervalEnergy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.energy_locallyLipschitz
+
+-- ClassicalLipschitz
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.reaches_of_lipschitz
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.lipschitzReaches_iff_curveReaches_of_c3
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.lipschitzReaches_iff_curveReaches
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.lipschitz_global_hyperbolicity_of_timelikeCauchy
+
+-- ClassicalLipschitzSubdivision
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.reaches_of_lipschitz_of_local
+
+-- ClassicalMeanCurvature
+#print axioms PseudoRiemannian.Penrose.C4Metric.embeddedMeanCurvature_normal
+#print axioms PseudoRiemannian.Penrose.C4Metric.embeddedSurface_expansion_eq
+#print axioms PseudoRiemannian.Penrose.C4Metric.embeddedSurface_trapped_iff
+
+-- ClassicalMeanInvariance
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.patchAcceleration_eq_patchDerivative
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.meanCurvatureVector_changeChart
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.meanCurvatureVector_congr
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.toEventSurface_meanCurvatureVector_congr
+#print axioms PseudoRiemannian.Penrose.C4Metric.embeddedMeanCurvature_changeTimeOrientation
+
+-- ClassicalNormalNeighbourhood
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timeRow_cont
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timeRow_ne
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.energy_cont
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.radial_step
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.radial_reaches
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.localTimelikeClosure_of_normal
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.geodesic_velocity_ne_zero
+
+-- ClassicalNormalVariation
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.regular_left
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.regular_time
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.velocity_regular
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.diagonal_velocity
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.correction_regular
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.correction_integral
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.correction_derivative
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.linearization
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.HasNormalVariations.hasNormalNeighbourhoods
+
+-- ClassicalPathIFT
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_local_path_family
+
+-- ClassicalPathIntegral
+#print axioms PseudoRiemannian.Penrose.norm_pathIntegral_le
+#print axioms PseudoRiemannian.Penrose.pathIntegral_apply
+#print axioms PseudoRiemannian.Penrose.pathIntegral_zero
+#print axioms PseudoRiemannian.Penrose.hasDerivWithinAt_pathIntegral
+
+-- ClassicalPathOperator
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.pathOperator_apply
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.eventually_path_mem
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.pathOperator_smooth
+
+-- ClassicalPathRescale
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.eventually_hasDerivAt_pathEnd
+
+-- ClassicalRadialLimit
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.radial_reaches_of_push
+
+-- ClassicalRadialLipschitz
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.radial_lipschitz
+
+-- ClassicalRegularity
+#print axioms PseudoRiemannian.Penrose.C4Metric.coordinateLiftEquiv_apply
+#print axioms PseudoRiemannian.Penrose.C4Metric.coordinateLift_chart_mfderiv
+#print axioms PseudoRiemannian.Penrose.C4Metric.chart_domain
+#print axioms PseudoRiemannian.Penrose.C4Metric.chart_inner
+#print axioms PseudoRiemannian.Penrose.C4Metric.chart_smooth
+#print axioms PseudoRiemannian.Penrose.C4Metric.transition_mulVec
+#print axioms PseudoRiemannian.Penrose.C4Metric.coordinateLift_transition
+#print axioms PseudoRiemannian.Penrose.C4Metric.metricAtlas_overlap
+#print axioms PseudoRiemannian.Penrose.C4Metric.metricAtlas_change
+#print axioms PseudoRiemannian.Penrose.C4Metric.metricCover
+#print axioms PseudoRiemannian.Penrose.C4Metric.chart_lorentzian
+
+-- ClassicalRicci
+#print axioms PseudoRiemannian.Penrose.C4Metric.ricciAt_coordinateLift
+#print axioms PseudoRiemannian.Penrose.C4Metric.NullRicciConvergence.chart_nec
+#print axioms PseudoRiemannian.Penrose.C4Metric.nullRicciConvergence_iff_nec
+
+-- ClassicalScaledSpray
+#print axioms PseudoRiemannian.Penrose.scaledEndpoint_regular
+#print axioms PseudoRiemannian.Penrose.spray_rescale_geodesic
+
+-- ClassicalSmoothFlow
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_flow_at_equilibrium
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.chartSpray_c2
+
+-- ClassicalSpacetime
+#print axioms PseudoRiemannian.Penrose.C4Metric.toSpacetimeAtlas_coord
+#print axioms PseudoRiemannian.Penrose.C4Metric.toSpacetimeAtlas_chart
+#print axioms PseudoRiemannian.Penrose.C4Metric.toSpacetimeAtlas_smoothCover
+#print axioms PseudoRiemannian.Penrose.C4Metric.toSpacetimeAtlas_metricCover
+#print axioms PseudoRiemannian.Penrose.C4Metric.toSpacetimeAtlas_consistentTimeOrientation
+#print axioms PseudoRiemannian.Penrose.C4Metric.toSpacetimeAtlas_continuousTimeCoframe
+#print axioms PseudoRiemannian.Penrose.C4Metric.toSpacetimeAtlas_future_iff
+
+-- ClassicalSurface
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.point_mem
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.param_centre
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.patchGramDet_pos
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.frameChange_orthonormal
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.frameChange_centre
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.toEventSurface_param
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.toEventSurface_patch_symm
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.toEventSurface_fderiv
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.toEventSurface_tangent
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.toEventSurface_normal_iff
+
+-- ClassicalTangentCauchy
+#print axioms PseudoRiemannian.Penrose.C4Metric.futureTimelikeAt_iff
+#print axioms PseudoRiemannian.Penrose.C4Metric.piecewiseTimelike_iff
+#print axioms PseudoRiemannian.Penrose.C4Metric.timelikeCauchy_iff
+
+-- ClassicalTangentConclusion
+#print axioms PseudoRiemannian.Penrose.C4Metric.nullArc_iff_futureNullGeodesicAt
+#print axioms PseudoRiemannian.Penrose.C4Metric.boundedNullIncompleteness_iff_tangent
+
+-- PenroseClassical
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timelikeCauchy_iff_curve_hypotheses
+#print axioms PseudoRiemannian.Penrose.C4Metric.timelikeCauchy_iff_curve_hypotheses
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_hypotheses_iff
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_direct
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_optical
+
+-- PenroseClassicalAtlas
+#print axioms PseudoRiemannian.MetricField.pointwiseLorentzian_of_coframe
+#print axioms PseudoRiemannian.MetricField.PointwiseLorentzian.exists_observer_coframe
+#print axioms PseudoRiemannian.MetricField.future_iff_observer_inner_neg
+#print axioms PseudoRiemannian.MetricField.continuousOn_observerRow
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.consistentTimeOrientation_of_reference
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.consistentTimeOrientation_iff_reference
+#print axioms PseudoRiemannian.MetricAtlas.withTimeOrientation_row
+#print axioms PseudoRiemannian.MetricAtlas.withTimeOrientation_future_iff
+#print axioms PseudoRiemannian.MetricAtlas.withTimeOrientation_continuous
+#print axioms PseudoRiemannian.MetricAtlas.withTimeOrientation_consistent
+#print axioms PseudoRiemannian.Penrose.continuousOn_tangentSectionCoordinates
+#print axioms PseudoRiemannian.Penrose.lift_tangentSectionCoordinates
+
+-- PenroseClassicalCausality
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.cross_samples
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.join_samples
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.sampled_no_limit
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.mem_closure_future
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.reaches_antisymm_of_timelikeCauchy
+
+-- PenroseClassicalComparison
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.closed_curve_graph_of_diamonds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timelikeCauchy_iff_section_of_diamonds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.closed_pullback_of_closed_curves
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.penrose_closed_direct
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.penrose_closed_optical
+
+-- PenroseClassicalGlobal
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.no_badPair_of_cauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.closed_curve_graph_iff_local
+
+-- PenroseClassicalLimit
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.reaches_in_closure_before
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.crossing_before_sample
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.crossing_after_sample
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.before_of_sandwich
+
+-- PenroseClassicalOrbit
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.orbit_endless_unconditional
+
+-- PenroseClassicalSequence
+#print axioms PseudoRiemannian.Penrose.indistinguishable_sequence
+
+-- PenroseClassicalTheorem
+#print axioms PseudoRiemannian.Penrose.C4Metric.lift_incomplete
+#print axioms PseudoRiemannian.Penrose.C4Metric.canonical_inputs
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_closed_direct
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_diamonds_direct
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_local_direct
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_closed_optical
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_diamonds_optical
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_local_optical

@@ -1063,3 +1063,41 @@ example :
 end V040Additions
 
 end PseudoRiemannian.Test
+
+/- Check both routes at the advertised type. In particular no auxiliary
+existence proof or additional causal or geometric input may be supplied. -/
+namespace PseudoRiemannian.Test.ClassicalPenrose
+
+open PseudoRiemannian.Penrose
+open PseudoRiemannian.Penrose.C4Metric
+
+open Set
+open scoped Manifold ContDiff
+
+local notation "V" => (Fin 4 → ℝ)
+local notation "B" => (Fin 2 → ℝ)
+local notation "Iₘ" => 𝓘(ℝ, V)
+local notation "Iₛ" => 𝓘(ℝ, B)
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace V M] [IsManifold Iₘ ∞ M]
+  {S : Type*} [TopologicalSpace S] [ChartedSpace B S] [IsManifold Iₛ 3 S]
+  (g : C4Metric M) (hg : LorentzSignature g.form) (W : g.TimeOrientation)
+  (embed : S → M) (he : Topology.IsEmbedding embed) (hr : ContMDiff Iₛ Iₘ 3 embed)
+  (hpos : g.Spacelike embed)
+
+variable [T2Space M] [SecondCountableTopology M] [PreconnectedSpace M]
+  [Nonempty S] [CompactSpace S] {C : Set M} [NoncompactSpace C]
+  (hC : g.TimelikeCauchy W C)
+  (hn : g.NullRicciConvergence)
+  (htrap : ∀ s, let H := g.embeddedMeanCurvature hg W embed he hr hpos s
+                g.form (embed s) H H < 0 ∧ 0 < g.form (embed s) H (W.field (embed s)))
+
+include hC hn htrap
+
+example : g.TangentNullIncompleteness hg W embed he hr hpos :=
+  g.penrose_direct hg W embed he hr hpos hC hn htrap
+
+example : g.TangentNullIncompleteness hg W embed he hr hpos :=
+  g.penrose_optical hg W embed he hr hpos hC hn htrap
+
+end PseudoRiemannian.Test.ClassicalPenrose
