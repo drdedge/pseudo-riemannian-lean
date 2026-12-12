@@ -111,6 +111,9 @@ import PseudoRiemannian.Matter.EnergyConditions.PenroseNextTransportArc
 import PseudoRiemannian.Matter.EnergyConditions.PenroseNextTransportTest
 import PseudoRiemannian.Matter.EnergyConditions.PenroseNextTubeAssembly
 import PseudoRiemannian.Matter.EnergyConditions.PenroseNextTubeExample
+import PseudoRiemannian.Matter.EnergyConditions.PenroseIntrinsicCurveSection
+import PseudoRiemannian.Matter.EnergyConditions.PenroseIntrinsicFermiExtension
+import PseudoRiemannian.Matter.EnergyConditions.PenroseIntrinsicTubeCover
 
 /-!
 # PseudoRiemannian
