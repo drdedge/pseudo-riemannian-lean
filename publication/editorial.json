@@ -1,0 +1,308 @@
+{
+  "summary": "General relativity describes gravity through the curvature of spacetime. Even a familiar example can take pages of algebra to check. This library lets Lean check the steps, including where each formula applies. For example, it verifies the vacuum equation for the Kerr metric, which describes the spacetime around a rotating black hole.",
+  "question": "How can a proof assistant check concrete calculations in general relativity while keeping track of coordinate domains, differentiability and sign conventions?",
+  "contributions": "The library connects two ways of computing curvature, one using coordinates and the other using moving frames. This lets a shorter frame calculation establish statements about the coordinate tensors of Kerr. It also formalises hypersurface constraints, boundary terms and local focusing bounds. The contribution is a formalisation of established geometry and physics.",
+  "limitations": "These selected calculations apply on specified coordinate domains and overlaps. The local focusing bounds alone do not establish global singularity theorems. A proof checks consequences of definitions, so their physical interpretation still requires review.",
+  "results": {
+    "PseudoRiemannian.main_partialDeriv_comm": {
+      "id": "partialderiv-comm",
+      "name": "Mixed partial derivatives",
+      "domain": "Calculus and curvature identities",
+      "assumptions": "A C² function from an open subset of ℝⁿ into a real normed space and a point of that subset.",
+      "explanation": "Taking the two coordinate derivatives in either order gives the same value.",
+      "limitations": "Only at points of the open set.",
+      "proofDeclaration": "PseudoRiemannian.partialDeriv_comm",
+      "statementSha256": "01f049d866d2e92b4e594adee6028ad29ed8155f542728e709723915c3fcff7c"
+    },
+    "PseudoRiemannian.main_contracted_bianchi": {
+      "id": "contracted-bianchi",
+      "name": "Contracted Bianchi identity",
+      "domain": "Calculus and curvature identities",
+      "assumptions": "A C³ metric, a point in its domain and any coordinate index.",
+      "explanation": "The divergence of the Einstein tensor vanishes.",
+      "limitations": "An identity on one coordinate domain.",
+      "proofDeclaration": "PseudoRiemannian.MetricField.contracted_bianchi",
+      "statementSha256": "a7a4b790d26fb4d69a6e1726fd2d06260c056f360a48e996c7591f80c4065a65"
+    },
+    "PseudoRiemannian.main_connForm_unique": {
+      "id": "connform-unique",
+      "name": "Uniqueness of the Cartan connection form",
+      "domain": "Calculus and curvature identities",
+      "assumptions": "A C¹ orthonormal coframe and a compatible, metric-antisymmetric candidate satisfying the first structure equation at the point.",
+      "explanation": "The compatibility and structure equations determine the connection coefficients uniquely.",
+      "limitations": "Pointwise equality in the specified coframe.",
+      "proofDeclaration": "PseudoRiemannian.OrthonormalCoframe.connForm_unique",
+      "statementSha256": "d924ac4f1ef58b687909875913acf7b08a60c64c53f440f8f79f4f7efcb0b62f"
+    },
+    "PseudoRiemannian.main_curvForm_eq_riemann": {
+      "id": "curvform-eq-riemann",
+      "name": "Frame and coordinate curvature",
+      "domain": "Calculus and curvature identities",
+      "assumptions": "A C² orthonormal coframe and a point in the metric domain.",
+      "explanation": "Computing curvature in a moving frame gives the coordinate Riemann tensor expressed in that frame.",
+      "limitations": "The frame must exist on the stated domain.",
+      "proofDeclaration": "PseudoRiemannian.OrthonormalCoframe.curvForm_eq_riemann",
+      "statementSha256": "5f13ecc2796e51908cd119a87599ca34b53f87e25f0934a68b077c07e74cc359"
+    },
+    "PseudoRiemannian.main_einstein_field_eq_iff": {
+      "id": "einstein-field-eq-iff",
+      "name": "Einstein equations on an overlap",
+      "domain": "Coordinate invariance",
+      "assumptions": "A chart transition, a C² target metric, a point in the overlap and stress tensors related there by pullback.",
+      "explanation": "The Einstein equations hold in one chart exactly when they hold in the other.",
+      "limitations": "Only on declared overlaps.",
+      "proofDeclaration": "PseudoRiemannian.ChartTransition.einstein_field_eq_iff",
+      "statementSha256": "7fce23f3dcb719775c54ed02368075113d4035e5042a75d99d883f85b7739912"
+    },
+    "PseudoRiemannian.main_kretschmann_wellDefined": {
+      "id": "kretschmann-welldefined",
+      "name": "Kretschmann scalar on an atlas",
+      "domain": "Coordinate invariance",
+      "assumptions": "Two charts of a metric atlas and a point in their declared overlap.",
+      "explanation": "Changing coordinates leaves this scalar measure of curvature unchanged.",
+      "limitations": "No global atlas construction follows.",
+      "proofDeclaration": "PseudoRiemannian.MetricAtlas.kretschmann_wellDefined",
+      "statementSha256": "ca8e9e74115456048ec5aa73f9df8fe9dedc23d1bfae281feb18df7c5ace1c0b"
+    },
+    "PseudoRiemannian.main_integral_volDensity_eq": {
+      "id": "integral-voldensity-eq",
+      "name": "Volume integral under change of coordinates",
+      "domain": "Coordinate invariance",
+      "assumptions": "A chart transition injective on a measurable subset of the overlap, with integrands agreeing under the transition there.",
+      "explanation": "The volume-weighted integral is the same in the two charts.",
+      "limitations": "The statement uses Lean’s integral conventions and does not establish integrability.",
+      "proofDeclaration": "PseudoRiemannian.ChartTransition.integral_volDensity_eq",
+      "statementSha256": "6bbd96654058efe6ea1f4c9e288493f0812270be2160bd74e2db2ef8423c4e2e"
+    },
+    "PseudoRiemannian.main_schwarzschild_vacuum": {
+      "id": "schwarzschild-vacuum",
+      "name": "Schwarzschild vacuum equation",
+      "domain": "Exact solutions (each on its stated chart domain)",
+      "assumptions": "Real M, r > 0, r ≠ 2M and sin θ ≠ 0.",
+      "explanation": "Every component of the Einstein tensor vanishes on the Schwarzschild chart.",
+      "limitations": "The horizon lies outside this chart.",
+      "proofDeclaration": "PseudoRiemannian.schwarzschild_einstein_zero",
+      "statementSha256": "f3cf038e80f95a1f0528f85b24b36bb0b0ba624dd98ea31cdb7c836f25145380"
+    },
+    "PseudoRiemannian.main_schwarzschild_kretschmann": {
+      "id": "schwarzschild-kretschmann",
+      "name": "Schwarzschild Kretschmann scalar",
+      "domain": "Exact solutions (each on its stated chart domain)",
+      "assumptions": "Real M, r > 0, r ≠ 2M and sin θ ≠ 0.",
+      "explanation": "The squared contraction of spacetime curvature equals 48M²/r⁶.",
+      "limitations": "The formula is proved on this chart only.",
+      "proofDeclaration": "PseudoRiemannian.schwarzschild_kretschmann",
+      "statementSha256": "f03fee964866bac960394a7e541d4c047ffda9790da272868f72db73d8743da8"
+    },
+    "PseudoRiemannian.main_kerr_vacuum": {
+      "id": "kerr-vacuum",
+      "name": "Kerr vacuum equation",
+      "domain": "Exact solutions (each on its stated chart domain)",
+      "assumptions": "Real M and a, with Σ > 0, Δ > 0 and sin θ ≠ 0 in Boyer–Lindquist coordinates.",
+      "explanation": "The Einstein tensor vanishes throughout this rotating spacetime chart.",
+      "limitations": "The chart excludes Δ ≤ 0.",
+      "proofDeclaration": "PseudoRiemannian.kerr_einstein_zero",
+      "statementSha256": "0ad661a1d0227545b64ebf123dfafd66708d84af5ea81573e03b1174e0870400"
+    },
+    "PseudoRiemannian.main_kerr_kretschmann": {
+      "id": "kerr-kretschmann",
+      "name": "Kerr Kretschmann scalar",
+      "domain": "Exact solutions (each on its stated chart domain)",
+      "assumptions": "Real M and a, with Σ > 0, Δ > 0 and sin θ ≠ 0 in Boyer–Lindquist coordinates.",
+      "explanation": "The proof gives a closed formula for a scalar curvature invariant in terms of mass, rotation, radius and polar angle.",
+      "limitations": "The chart excludes Δ ≤ 0.",
+      "proofDeclaration": "PseudoRiemannian.kerr_kretschmann",
+      "statementSha256": "7eb0c163145856dd3c7243076cd0f80453bf16a44f9b555fbca103d5643a5e40"
+    },
+    "PseudoRiemannian.main_reissnerNordstrom_einstein": {
+      "id": "reissnernordstrom-einstein",
+      "name": "Reissner–Nordström tensor identity",
+      "domain": "Exact solutions (each on its stated chart domain)",
+      "assumptions": "Real mass and charge, r > 0, rnF M Q r ≠ 0 and sin θ ≠ 0.",
+      "explanation": "The Einstein and Ricci tensors agree on this charged spacetime chart.",
+      "limitations": "This equality does not verify Maxwell’s equations.",
+      "proofDeclaration": "PseudoRiemannian.rn_einstein",
+      "statementSha256": "8946ca730c9c9756d139b1525dbea0c1d08539c0d7ff242bd65e6ee0427f718f"
+    },
+    "PseudoRiemannian.main_deSitter_einstein": {
+      "id": "desitter-einstein",
+      "name": "Flat-slicing de Sitter equation",
+      "domain": "Exact solutions (each on its stated chart domain)",
+      "assumptions": "Real H and any point of the flat-slicing chart ℝ⁴.",
+      "explanation": "The cosmological term with Λ = 3H² cancels the Einstein tensor.",
+      "limitations": "Only the flat slicing is treated.",
+      "proofDeclaration": "PseudoRiemannian.deSitter_einstein",
+      "statementSha256": "4bf47c5f46d8fd329204f2563cdb1f8fc23eb2e024c90b648ef5abdd4901440a"
+    },
+    "PseudoRiemannian.main_kasner_vacuum": {
+      "id": "kasner-vacuum",
+      "name": "Kasner vacuum equation",
+      "domain": "Exact solutions (each on its stated chart domain)",
+      "assumptions": "Three real exponents with sum and sum of squares both 1, and t > 0.",
+      "explanation": "An anisotropically evolving metric solves the vacuum Einstein equations.",
+      "limitations": "The time origin is excluded.",
+      "proofDeclaration": "PseudoRiemannian.kasner_einstein_zero",
+      "statementSha256": "c63ac3c223b9e1f32632f906c22a2975dc015a83c331b356675c809a5820f6bb"
+    },
+    "PseudoRiemannian.main_planeWave_riemann_nonzero": {
+      "id": "planewave-riemann-nonzero",
+      "name": "Nonzero curvature of a plane wave",
+      "domain": "Exact solutions (each on its stated chart domain)",
+      "assumptions": "A C² real profile A with A(p₀) ≠ 0 at the point.",
+      "explanation": "One component of the Riemann tensor is nonzero, so the wave is genuinely curved there.",
+      "limitations": "A pointwise test for this family.",
+      "proofDeclaration": "PseudoRiemannian.planeWave_riemann_nonzero",
+      "statementSha256": "03fefcfc154342353c1b1fe7ac502871e06398870b6b800343ec5ea244d6e393"
+    },
+    "PseudoRiemannian.main_flrw_friedmann": {
+      "id": "flrw-friedmann",
+      "name": "Friedmann equations for FLRW",
+      "domain": "Exact solutions (each on its stated chart domain)",
+      "assumptions": "A globally C² scale factor, a point of the FLRW domain and a diagonal source with density ρ and isotropic pressure p as specified.",
+      "explanation": "For this cosmological model the Einstein equations reduce to two scalar equations and conversely.",
+      "limitations": "A pointwise equivalence, with no assertion that a solution exists.",
+      "proofDeclaration": "PseudoRiemannian.flrw_friedmann_kappa_iff",
+      "statementSha256": "9cccc0dc1cd0a002bc430b5fc3df1cf14b9a35b1ecef5541515aa829aaeb3cd9"
+    },
+    "PseudoRiemannian.main_gauss_equation": {
+      "id": "gauss-equation",
+      "name": "Gauss equation",
+      "domain": "Hypersurfaces",
+      "assumptions": "A Gaussian normal metric of class C² at the stated regularity on its domain, a point there and tangential indices.",
+      "explanation": "Tangential curvature combines the curvature within the slice with terms describing how the slice bends.",
+      "limitations": "Requires Gaussian normal coordinates.",
+      "proofDeclaration": "PseudoRiemannian.GaussianNormalMetric.gauss_equation",
+      "statementSha256": "3982c1a3776adb03c9c2205d352ac455282847b41d4990f534e6161aac338f58"
+    },
+    "PseudoRiemannian.main_codazzi_equation": {
+      "id": "codazzi-equation",
+      "name": "Codazzi equation",
+      "domain": "Hypersurfaces",
+      "assumptions": "A Gaussian normal metric of class C² on its domain, a point there and tangential indices.",
+      "explanation": "A curvature component involving the normal is given by derivatives of the bending of the slice.",
+      "limitations": "Requires Gaussian normal coordinates.",
+      "proofDeclaration": "PseudoRiemannian.GaussianNormalMetric.codazzi_equation",
+      "statementSha256": "2213ce742d96674b2f8227bf12c2c8c384a660bc38691bad3005b98fb2f49490"
+    },
+    "PseudoRiemannian.main_adm_hamiltonian_constraint": {
+      "id": "adm-hamiltonian-constraint",
+      "name": "ADM Hamiltonian constraint",
+      "domain": "Hypersurfaces",
+      "assumptions": "An ADM metric with C² metric field and a point in its domain.",
+      "explanation": "The normal-normal projection of the Einstein tensor can be computed from the geometry of the slice.",
+      "limitations": "An identity for the given metric, with no evolution theorem.",
+      "proofDeclaration": "PseudoRiemannian.ADMMetric.hamiltonian_constraint",
+      "statementSha256": "d74244c030a4d8db50fa291dfdc4698773b6f114858ee5ad82b6680fcc9bb6c3"
+    },
+    "PseudoRiemannian.main_adm_momentum_constraint": {
+      "id": "adm-momentum-constraint",
+      "name": "ADM momentum constraint",
+      "domain": "Hypersurfaces",
+      "assumptions": "An ADM metric with C² metric field, a point in its domain and a spatial index.",
+      "explanation": "The mixed projection of the Einstein tensor is determined by spatial derivatives of the extrinsic and mean curvature.",
+      "limitations": "An identity for the given metric, with no evolution theorem.",
+      "proofDeclaration": "PseudoRiemannian.ADMMetric.momentum_constraint",
+      "statementSha256": "1b90dfa5f362215c20b09b84518ba01100d9ee5a7b33068f50806b199e3496fc"
+    },
+    "PseudoRiemannian.main_atlasIntegral_divVector_eq_zero": {
+      "id": "atlasintegral-divvector-eq-zero",
+      "name": "Integrated divergence on coordinate boxes",
+      "domain": "Integration",
+      "assumptions": "A finite atlas, closed coordinate boxes in each domain and C¹ chart fields whose normal components vanish on each face.",
+      "explanation": "The sum of the volume integrals of divergence is zero.",
+      "limitations": "This sum treats the boxes separately and need not integrate over a global manifold.",
+      "proofDeclaration": "PseudoRiemannian.atlasIntegral_divVector_eq_zero",
+      "statementSha256": "9982d4157c8110e42e20c9f54da2ccd48faf2c9f786ec34f52468054685935fb"
+    },
+    "PseudoRiemannian.main_pfaffianDensity_eq_det_mul_gaussBonnet": {
+      "id": "pfaffiandensity-eq-det-mul-gaussbonnet",
+      "name": "Pfaffian and Gauss–Bonnet densities",
+      "domain": "Integration",
+      "assumptions": "A C² orthonormal coframe in four dimensions and a point in the metric domain.",
+      "explanation": "The curvature Pfaffian equals the Gauss–Bonnet density times the signed coframe determinant.",
+      "limitations": "A local density identity.",
+      "proofDeclaration": "PseudoRiemannian.OrthonormalCoframe.pfaffianDensity_eq_det_mul_gaussBonnet",
+      "statementSha256": "25fa64b5a56aa13ad5e039f1476ed88ed0f2214ede84273a0629f3f4638e066f"
+    },
+    "PseudoRiemannian.main_chernGaussBonnet_box": {
+      "id": "cherngaussbonnet-box",
+      "name": "Chern–Gauss–Bonnet on a box",
+      "domain": "Integration",
+      "assumptions": "A four-dimensional C³ orthonormal coframe and an ordered closed coordinate box inside the domain.",
+      "explanation": "An integral of curvature over the box can be evaluated on its faces using the Chern transgression current.",
+      "limitations": "No global Euler characteristic formula follows.",
+      "proofDeclaration": "PseudoRiemannian.OrthonormalCoframe.integral_chernGaussBonnet_box",
+      "statementSha256": "c9873abb7d6905a82dc3067e139b1172860b000f1886778b6765f5e9cf671ed1"
+    },
+    "PseudoRiemannian.main_raychaudhuri_focusing_of_sec": {
+      "id": "raychaudhuri-focusing-of-sec",
+      "name": "Raychaudhuri focusing inequality",
+      "domain": "Focusing (chart-level, congruence-level)",
+      "assumptions": "Dimension at least three, a C² metric and C² geodesic unit timelike field, with zero vorticity, nonnegative squared shear, Einstein equations and strong energy condition at the point.",
+      "explanation": "The expansion rate along the flow has a nonpositive upper bound fixed by its current expansion.",
+      "limitations": "Pointwise, assuming the sign of squared shear.",
+      "proofDeclaration": "PseudoRiemannian.MetricField.raychaudhuri_focusing_of_sec",
+      "statementSha256": "462dd318e0dcc0fe94a66aad18130cbb32f1927d3df90dad3076b75ba5197644"
+    },
+    "PseudoRiemannian.main_timelike_congruence_breakdown_of_sec_4d": {
+      "id": "timelike-congruence-breakdown-of-sec-4d",
+      "name": "Timelike congruence breakdown",
+      "domain": "Focusing (chart-level, congruence-level)",
+      "assumptions": "A 4D Lorentzian coframe, C² metric and C² geodesic unit timelike field, negative initial expansion and the stated zero vorticity, field equations and strong energy condition along γ for every t ≥ 0.",
+      "explanation": "The specified flow cannot stay in the chart along an integral curve through the full time bound 3/|θ₀|.",
+      "limitations": "The result concerns this congruence on one chart. It gives no global singularity theorem.",
+      "proofDeclaration": "PseudoRiemannian.MetricField.timelike_congruence_breakdown_of_sec_4d",
+      "statementSha256": "36e923c2ff16983cde0cc4a1b842b52702b77d99f1bbb2feec7747ab37318e3d"
+    },
+    "PseudoRiemannian.main_null_pair_congruence_breakdown_of_nec_4d": {
+      "id": "null-pair-congruence-breakdown-of-nec-4d",
+      "name": "Null pair breakdown",
+      "domain": "Focusing (chart-level, congruence-level)",
+      "assumptions": "A 4D Lorentzian coframe, C² metric, trapped null pair with both curves starting in the given set, Einstein equations and null energy condition along both curves for all t ≥ 0.",
+      "explanation": "Both null flows face finite bounds of 2/|θ±| on their in-chart affine durations.",
+      "limitations": "The trapped-pair definition does not require a closed trapped surface.",
+      "proofDeclaration": "PseudoRiemannian.MetricField.null_pair_congruence_breakdown_of_nec_4d",
+      "statementSha256": "e06aa7a5da5f498b1e06242d88c024283e12f8912d012e40f53d3d9b4984324a"
+    },
+    "PseudoRiemannian.main_flrw_caustic_bound_of_sec": {
+      "id": "flrw-caustic-bound-of-sec",
+      "name": "Contracting FLRW interval bound",
+      "domain": "Focusing (chart-level, congruence-level)",
+      "assumptions": "A globally C² scale factor positive on the interval with negative initial derivative, both Friedmann equations at Λ = 0 and ρ + 3p ≥ 0 there, and an initial chart point at t₀.",
+      "explanation": "The model cannot maintain all these assumptions for a duration as long as 3/|θ₀|.",
+      "limitations": "The argument does not prove that a caustic is reached.",
+      "proofDeclaration": "PseudoRiemannian.flrw_caustic_bound_of_sec",
+      "statementSha256": "4aa364838204497c68094cc7c501cf54f868363fa2782e821e1ae38b2d67e056"
+    },
+    "PseudoRiemannian.main_schwarzschild_interior_trapped_null_pair": {
+      "id": "schwarzschild-interior-trapped-null-pair",
+      "name": "Trapped Schwarzschild radial null pair",
+      "domain": "Focusing (chart-level, congruence-level)",
+      "assumptions": "Real M, with the interior defined by 0 < r < 2M and sin θ ≠ 0.",
+      "explanation": "The two radial null fields have expansion −2/r there and neither flow is future complete in this chart from an interior point.",
+      "limitations": "The interior is empty for M ≤ 0. No global causal conclusion follows.",
+      "proofDeclaration": "PseudoRiemannian.schwarzschild_interior_trapped_null_pair",
+      "statementSha256": "b47b783cb26b1fc236718c83cf3377ade0b835420cf23aef3bcfded9d5d8e322"
+    },
+    "PseudoRiemannian.main_schwarzschild_interior_null_pair_breakdown": {
+      "id": "schwarzschild-interior-null-pair-breakdown",
+      "name": "Schwarzschild interior duration bound",
+      "domain": "Focusing (chart-level, congruence-level)",
+      "assumptions": "Both curves start in the Schwarzschild interior, where 0 < r < 2M and sin θ ≠ 0.",
+      "explanation": "Each radial null flow lasts in the chart for less affine time than its initial radius.",
+      "limitations": "The bound coincides with chart exit and adds no further focusing information.",
+      "proofDeclaration": "PseudoRiemannian.schwarzschild_interior_null_pair_breakdown",
+      "statementSha256": "f0711686715be054d28c5ec5904ce84ab0addc47c27cab85c8494d7d56634172"
+    },
+    "PseudoRiemannian.main_coastingFLRW_timelike_congruence_breakdown": {
+      "id": "coastingflrw-timelike-congruence-breakdown",
+      "name": "Coasting FLRW duration bound",
+      "domain": "Focusing (chart-level, congruence-level)",
+      "assumptions": "Nonzero coupling κ and an initial chart point at negative time for the flat model a(t) = −t.",
+      "explanation": "The comoving flow can stay in the chart only for intervals shorter than the magnitude of its starting time.",
+      "limitations": "The limiting duration is the time to chart exit.",
+      "proofDeclaration": "PseudoRiemannian.coastingFLRW_timelike_congruence_breakdown",
+      "statementSha256": "f7203b076e7a29ef974fa0bf627451259322024e14329fe608e754405d24a1d7"
+    }
+  }
+}

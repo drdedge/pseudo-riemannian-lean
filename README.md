@@ -191,3 +191,7 @@ If you use `PseudoRiemannian` in research or formalization work, please cite (ma
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE) — the same license as Lean 4, Mathlib, and Physlib, enabling direct reuse and upstreaming.
+
+## Website publication
+
+See [publication preparation and automatic release assets](publication/README.md) for the release checklist and read-only rehearsal.
