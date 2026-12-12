@@ -128,6 +128,57 @@ run_cmd do
       if seen.contains dep then throwError "Unexpected reliance on {dep} for {root}"
     logInfo m!"Cauchy dependencies OK for {root}"
 
+  let (_, lip, lipMissing) :=
+    dependencyClosure env #[``SpacetimeAtlas.lipschitzReaches_iff_curveReaches_of_c3]
+  unless lipMissing.isEmpty do throwError "Unresolved Lipschitz dependencies"
+  for dep in [``SpacetimeAtlas.lipschitzReaches_of_curveReaches,
+      ``SpacetimeAtlas.reaches_of_lipschitz_of_local, ``SpacetimeAtlas.radial_reaches_of_push,
+      ``SpacetimeAtlas.radial_lipschitz, ``SpacetimeAtlas.no_first_exit_ae,
+      ``SpacetimeAtlas.NormalVariation.energy_locallyLipschitz,
+      ``SpacetimeAtlas.exists_normalVariation] do
+    unless lip.contains dep do throwError "Missing Lipschitz bridge {dep}"
+  for dep in [``SpacetimeAtlas.TimelikeCauchy, ``CauchySection, ``SpacetimeAtlas.CauchyData,
+      ``SpacetimeAtlas.closed_of_diamonds, ``ClockData, ``SpacetimeAtlas.MetricCover] do
+    if lip.contains dep then throwError "Unexpected global dependency {dep} for causal replacement"
+  logInfo "Lipschitz causal equivalence dependencies OK"
+
+  let normal := ``SpacetimeAtlas.localTimelikeClosure_of_metricCover
+  let globalGraph := ``SpacetimeAtlas.closed_curve_graph_of_timelikeCauchy
+  let intrinsicInputs := [``C4Metric.timelikeCauchy_iff, ``C4Metric.futureTimelikeAt_iff,
+    ``C4Metric.piecewiseTimelike_iff, ``C4Metric.canonical_inputs,
+    ``C4Metric.toSpacetimeAtlas_metricCover, ``C4Metric.toSpacetimeAtlas_smoothCover,
+    ``C4Metric.toSpacetimeAtlas_consistentTimeOrientation,
+    ``C4Metric.toSpacetimeAtlas_continuousTimeCoframe, ``C4Metric.ricciAt_coordinateLift,
+    ``C4Metric.nullRicciConvergence_iff_nec, ``C4Metric.embeddedSurface_trapped_iff,
+    ``SpacetimeAtlas.EmbeddedSpacelikeSurface.ofManifold,
+    ``SpacetimeAtlas.EmbeddedSpacelikeSurface.frameChange_orthonormal,
+    ``SpacetimeAtlas.EventSurface.trapped_iff_meanCurvatureVector_pastTimelike,
+    locality, causality, globalGraph, normal]
+  -- Local geometry must remain independent of any causal compactness,
+  -- Cauchy or incompleteness statement.
+  let (_, patch, absentPatch) := dependencyClosure env #[normal]
+  unless absentPatch.isEmpty do throwError "Unresolved local geometry dependencies"
+  for dep in [``SpacetimeAtlas.hasNormalVariations_of_c3,
+      ``SpacetimeAtlas.exists_normalVariation, ``SpacetimeAtlas.chartSpray_c2,
+      ``SpacetimeAtlas.exists_flow_at_equilibrium, ``SpacetimeAtlas.exists_local_path_family,
+      ``SpacetimeAtlas.pathOperator_smooth, ``hasDerivWithinAt_pathIntegral,
+      ``SpacetimeAtlas.eventually_hasDerivAt_pathEnd, ``scaledEndpoint_regular,
+      ``spray_rescale_geodesic, ``SpacetimeAtlas.exists_normalVariation_of_flow,
+      ``SpacetimeAtlas.NormalVariation.linearization, ``SpacetimeAtlas.geodesic_velocity_ne_zero,
+      ``gaussLemma, ``SpacetimeAtlas.localTimelikeClosure_of_normal] do
+    unless patch.contains dep do throwError "Missing local geometry construction {dep}"
+  for dep in [``SpacetimeAtlas.TimelikeCauchy, ``CauchySection, ``ClockData,
+      ``SpacetimeAtlas.CauchyData, ``SpacetimeAtlas.IncompleteFrom] do
+    if patch.contains dep then throwError "Unexpected global dependency {dep} in local proof"
+  let (_, equivalence, absentEquiv) := dependencyClosure env #[``C4Metric.penrose_hypotheses_iff]
+  unless absentEquiv.isEmpty do throwError "Unresolved equivalence dependencies"
+  for dep in [crossing, ``SpacetimeAtlas.curve_diamonds_of_timelikeCauchy,
+      ``SpacetimeAtlas.chain_diamonds_of_closed_cauchy] ++ intrinsicInputs do
+    unless equivalence.contains dep do throwError "Missing equivalence dependency {dep}"
+  for dep in [``SpacetimeAtlas.IncompleteFrom, ``SpacetimeAtlas.CauchyData,
+      ``SpacetimeAtlas.closed_of_diamonds, ``ClockData] do
+    if equivalence.contains dep then throwError "Unexpected equivalence dependency {dep}"
+  logInfo "Intrinsic input equivalence and local geometry dependencies OK"
 
   let direct := ``Surface.InitialNormals.penrose_of_chronology
   let optical := ``Surface.InitialNormals.penrose_optical_of_chronology
@@ -144,6 +195,10 @@ run_cmd do
        (``SpacetimeAtlas.CauchyData.penrose_optical, localOptical, localDirect),
        (``SpacetimeAtlas.CauchyData.penrose_intrinsic_direct, localDirect, localOptical),
        (``SpacetimeAtlas.CauchyData.penrose_intrinsic_optical, localOptical, localDirect),
+       (``C4Metric.penrose_direct, coverDirect, coverOptical),
+       (``C4Metric.penrose_optical, coverOptical, coverDirect),
+       (``C4Metric.penrose_local_direct, coverDirect, coverOptical),
+       (``C4Metric.penrose_local_optical, coverOptical, coverDirect),
        (``SpacetimeAtlas.penrose_closed_direct, coverDirect, coverOptical),
        (``SpacetimeAtlas.penrose_closed_optical, coverOptical, coverDirect),
        (``SpacetimeAtlas.penrose_curves_direct, coverDirect, coverOptical),
@@ -192,6 +247,27 @@ run_cmd do
           ``SpacetimeAtlas.RealizedTube, ``Surface.InitialNormals.NormalCharts] do
         if seen.contains dep then
           throwError "Unexpected original-atlas assumption {dep} in {root}"
+    if root == ``C4Metric.penrose_direct || root == ``C4Metric.penrose_optical then
+      for dep in [``C4Metric.boundedNullIncompleteness_iff_tangent,
+          ``C4Metric.nullArc_iff_futureNullGeodesicAt, ``C4Metric.lift_incomplete,
+          ``C4Metric.embeddedSurface_futureNormal_iff,
+          ``C4Metric.embeddedSurface_expansion_eq] ++ intrinsicInputs do
+        unless seen.contains dep do throwError "Missing intrinsic bridge {dep} for {root}"
+      for dep in [``SpacetimeAtlas.curve_diamonds_of_timelikeCauchy,
+          ``SpacetimeAtlas.closed_curve_graph_of_diamonds,
+          ``SpacetimeAtlas.penrose_curves_direct, ``SpacetimeAtlas.penrose_curves_optical] do
+        if seen.contains dep then throwError "Unexpected diamond route {dep} for {root}"
+      let some info := env.find? root | throwError "Missing theorem {root}"
+      let signature := info.type.getUsedConstants
+      for dep in [``C4Metric.TimelikeCauchy, ``C4Metric.NullRicciConvergence,
+          ``C4Metric.Spacelike, ``C4Metric.embeddedMeanCurvature, ``C4Metric.TangentNullIncompleteness] do
+        unless signature.contains dep do throwError "Missing signature component {dep} in {root}"
+      for dep in [``IsCompact, ``IsClosed, ``CauchySection, ``SpacetimeAtlas.CurveReaches,
+          ``SpacetimeAtlas.LocalTimelikeClosure, ``SpacetimeAtlas.HasNormalVariations,
+          ``SpacetimeAtlas.HasNormalNeighbourhoods, ``SpacetimeAtlas.MetricCover,
+          ``SpacetimeAtlas.SmoothCover, ``SpacetimeAtlas.EventSurface,
+          ``SpacetimeAtlas.ContinuousTimeCoframe, ``SpacetimeAtlas.ConsistentTimeOrientation] do
+        if signature.contains dep then throwError "Unexpected input {dep} in {root}"
     if intrinsic then
       unless seen.contains ``SpacetimeAtlas.EventSurface.NormalGerms.normalCharts_of_tubes do
         throwError "Missing intrinsic normal charts for {root}"

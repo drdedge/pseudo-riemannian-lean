@@ -80,10 +80,10 @@ private theorem no_first_exit {a b : ℝ} (hab : a ≤ b) {E T : ℝ → ℝ}
 
 variable {i : ι} {D : Set V}
 
-private noncomputable def timeRow (i : ι) (x v : V) : ℝ :=
+noncomputable def timeRow (i : ι) (x v : V) : ℝ :=
   ∑ μ, (A.coframe i).coframe x 0 μ * v μ
 
-private theorem timeRow_cont (hc : A.ContinuousTimeCoframe) {Z : Type*} [TopologicalSpace Z]
+theorem timeRow_cont (hc : A.ContinuousTimeCoframe) {Z : Type*} [TopologicalSpace Z]
     {S : Set Z} {u v : Z → V} (hu : ContinuousOn u S) (hv : ContinuousOn v S)
     (hm : MapsTo u S (A.atlas.chart i).domain) :
     ContinuousOn (fun z => A.timeRow i (u z) (v z)) S := by
@@ -91,7 +91,7 @@ private theorem timeRow_cont (hc : A.ContinuousTimeCoframe) {Z : Type*} [Topolog
   exact continuousOn_finsetSum _ fun μ _ =>
     ((hc i μ).comp hu hm).mul ((continuous_apply μ).comp_continuousOn hv)
 
-private theorem timeRow_ne {x v : V} (hx : x ∈ (A.atlas.chart i).domain)
+theorem timeRow_ne {x v : V} (hx : x ∈ (A.atlas.chart i).domain)
     (hv : (A.atlas.chart i).IsCausal x v) (hne : v ≠ 0) : A.timeRow i x v ≠ 0 := by
   rcases ((A.atlas.chart i).isCausal_iff_timelike_or_null _ _).mp hv with h | h
   · intro he
@@ -101,7 +101,7 @@ private theorem timeRow_ne {x v : V} (hx : x ∈ (A.atlas.chart i).domain)
     exact h.not_ge (Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
   exact SplitAtlas.null_time_ne_zero (A.coframe i) hx h hne
 
-private theorem energy_cont {Z : Type*} [TopologicalSpace Z] {S : Set Z} {u v : Z → V}
+theorem energy_cont {Z : Type*} [TopologicalSpace Z] {S : Set Z} {u v : Z → V}
     (hu : ContinuousOn u S) (hv : ContinuousOn v S)
     (hm : MapsTo u S (A.atlas.chart i).domain) :
     ContinuousOn (fun z => (A.atlas.chart i).inner (u z) (v z) (v z)) S := by
@@ -112,7 +112,7 @@ private theorem energy_cont {Z : Type*} [TopologicalSpace Z] {S : Set Z} {u v : 
 
 variable (P : NormalPatch (A.atlas.chart i) D)
 
-private def RadialFuture (x y : V) : Prop :=
+def RadialFuture (x y : V) : Prop :=
   (A.atlas.chart i).IsTimelike y (P.R x y) ∧ (A.coframe i).IsFutureDirected y (P.R x y)
 
 private theorem radial_initial (hc : A.ContinuousTimeCoframe)
@@ -138,7 +138,7 @@ private theorem radial_initial (hc : A.ContinuousTimeCoframe)
   exact ⟨t,⟨ht.1.le,ht.2.le⟩,he ▸ hn'.smul (sub_ne_zero.mpr ht.1.ne'),
     he ▸ hf'.smul (sub_pos.mpr ht.1)⟩
 
-private theorem radial_step (hc : A.ContinuousTimeCoframe)
+theorem radial_step (hc : A.ContinuousTimeCoframe)
     {x : V} (hx : x ∈ D) {c : ℝ → V} {a b : ℝ} (hab : a < b) (hm : MapsTo c (Icc a b) D)
     (hd : ∀ t ∈ Icc a b, DifferentiableAt ℝ c t ∧
       (A.atlas.chart i).IsTimelike (c t) (deriv c t) ∧
@@ -168,7 +168,7 @@ private theorem radial_step (hc : A.ContinuousTimeCoframe)
   exact ⟨hG.differentiableAt, hG.deriv.trans_le (mul_nonpos_of_nonneg_of_nonpos
     zero_le_two ((A.coframe i).futureCausal_inner_nonpos (hdom ht) h.isCausal hn'.isCausal hf hf'))⟩
 
-private theorem radial_reaches (ho : A.ConsistentTimeOrientation) (hc : A.ContinuousTimeCoframe)
+theorem radial_reaches (ho : A.ConsistentTimeOrientation) (hc : A.ContinuousTimeCoframe)
     {x y : V} (hx : x ∈ D) (hy : y ∈ D)
     (hn : (A.atlas.chart i).IsCausal y (P.R x y)) (hf : 0 ≤ A.timeRow i y (P.R x y)) :
     A.Reaches ((A.coord i).symm x) ((A.coord i).symm y) := by

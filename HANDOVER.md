@@ -22,13 +22,28 @@ using the CI parser. The full audit must include the new modules. Require
 independent mathematical review, source hygiene, successful kernel replay
 and green CI on the reviewed head before any merge.
 
-## Research order
+## Recovery after PR 59
 
-1. Establish the precise implications from conventional metric, timelike crossing,
-   spacelike embedding, expansion and curvature data. Preserve both estimates.
-2. Separate global causal compactness from local geodesic replacement. To remove
-   compact diamonds from the Cauchy-only statement, prove the required limit
-   result, or bypass it in the frontier proof. An inclusion of relations does
-   not imply compactness of the smaller diamonds.
-3. Keep smooth orthogonal splitting, Hawking and Hawking–Penrose separate until
-   the classical Penrose scope has been settled.
+Check the PR head and main before resuming. Prefer the GitHub tree if
+local commits were synchronized via the Git data API. Commit IDs can
+differ with identical trees. The original checkout and its caches have
+been preserved. Use a single writer for the shared Lake build directory.
+
+1. Start with `PenroseClassical.lean` for the two theorem applications and
+   `penrose_hypotheses_iff`. Read `ClassicalConclusion.lean` for
+   `penrose_conclusion_iff`. The signature examples are at the end of
+   `Test/Instantiation.lean`. The underlying atlas API remains usable.
+2. For causal generality, trace `ClassicalCauchyGeometry` through
+   `ClassicalSmoothFlow`, `ClassicalEndpoint`, `ClassicalNormalVariation`
+   and `PenroseClassicalGlobal`. The separate `ClassicalLipschitz` result
+   needs neither a Cauchy set nor global hyperbolicity for replacement.
+3. Add each new module to the umbrella and public theorem reports to
+   `Test/Audit.lean`. Keep the named audit count in CI and README in
+   sync. Maintain the route and assumption checks in `Test/FullAudit.lean`.
+4. For further generality, investigate the Fermi jet regularity cost,
+   independent characterizations of the second fundamental form and
+   a nonvacuity example using the full tangent-bundle interface. The
+   existing Milne example instantiates the split comparisons only.
+5. Treat smooth orthogonal splitting, a global Hawking theorem, and
+   Hawking–Penrose as independent extensions. The current Penrose
+   argument needs only a topological splitting constructed internally.
