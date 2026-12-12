@@ -72,6 +72,9 @@ jobs:
           if jq -e '.assets[] | select(.name=="pseudo-riemannian-lean.pdf")' <<< "$release" >/dev/null; then
             gh release download "$tag" --pattern pseudo-riemannian-lean.pdf --dir "$RUNNER_TEMP"
           else
+            unset GH_TOKEN
+            SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+            export SOURCE_DATE_EPOCH FORCE_SOURCE_DATE=1
             sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended lmodern
             cp -r paper "$RUNNER_TEMP/typeset"
             (
