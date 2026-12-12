@@ -43,7 +43,10 @@ private theorem lift_curve_deriv {γ : ℝ → M} {t : ℝ} (hγ : ContMDiffAt �
   rw [hv, mfderiv_comp t hd (hγ.mdifferentiableAt (by norm_num))]
   exact coordinateLift_chart_mfderiv e he hs _
 
-private theorem geodesicAt_change_chart {γ : ℝ → M} {t : ℝ} (hγ : ContinuousAt γ t)
+/-- Transfer the affine geodesic equation at one parameter to any other
+smooth chart containing the event. Only the germ in the first chart
+needs a separate regularity proof. -/
+theorem geodesicAt_change_chart {γ : ℝ → M} {t : ℝ} (hγ : ContinuousAt γ t)
     (e : OpenPartialHomeomorph M V) (he : e ∈ IsManifold.maximalAtlas Iₘ ∞ M)
     (hs : γ t ∈ e.source) (hc : ContDiffAt ℝ 2 (e ∘ γ) t)
     (hgeo : (g.chart e he).IsGeodesicAt (e ∘ γ) t)
