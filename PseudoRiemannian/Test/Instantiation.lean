@@ -1100,4 +1100,14 @@ example : g.TangentNullIncompleteness hg W embed he hr hpos :=
 example : g.TangentNullIncompleteness hg W embed he hr hpos :=
   g.penrose_optical hg W embed he hr hpos hC hn htrap
 
+omit htrap in
+example (hθ : g.NegativeNormalizedExpansions hg W embed he hr hpos) :
+    ¬ g.FutureNullComplete W :=
+  g.penrose_not_complete_direct W hg embed he hr hpos hC hn hθ
+
+omit htrap in
+example (hθ : g.NegativeNormalizedExpansions hg W embed he hr hpos) :
+    ¬ g.FutureNullComplete W :=
+  g.penrose_not_complete_optical W hg embed he hr hpos hC hn hθ
+
 end PseudoRiemannian.Test.ClassicalPenrose

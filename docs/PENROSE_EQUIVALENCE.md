@@ -15,6 +15,28 @@ Then some future null normal u starts an affine geodesic with initial
 velocity u and expansion θ = −g(H,u) < 0. Its lifetime T satisfies
 0 < T ≤ −2/θ and it has no affine future null continuation through T.
 
+## Failure of completeness for initial data
+
+[ClassicalCompleteness](../PseudoRiemannian/Matter/EnergyConditions/ClassicalCompleteness.lean)
+defines `C4Metric.FutureNullComplete` without mentioning a surface, a
+particular maximal curve or a chosen affine lifetime. At every event p
+and for every tangent u with g(u,u) = 0 and g(u,W) < 0, it asks for an
+affinely parametrized future null geodesic with those initial data,
+defined for every nonnegative parameter.
+
+Both `penrose_not_complete_direct` and `penrose_not_complete_optical`
+prove its negation from the hypotheses above, using the equivalent sign
+test on observer-normalized null normals. The proof rules out the
+possibility that a second geodesic with the same initial data could
+continue where the first one stopped. On a shared chart, equality of
+position and tangent is equivalent to equality of the two spray states.
+ODE uniqueness propagates this equality in either direction on short
+closed intervals. At unequal states continuity preserves inequality
+locally. Connectedness then gives agreement on the common interval
+[0,T). Consequently even existence through T with the original initial
+data contradicts nonextension. This uniqueness argument needs neither a
+Cauchy set nor a trapped surface.
+
 ## Exactly what is equivalent
 
 Fix the metric, time orientation and spacelike embedding. Noncompactness
@@ -167,7 +189,7 @@ and transforms by the ambient chart derivative at a common parameter germ.
 The trace and expansion results cover the patch changes used in the proof.
 No comparison with an independent abstract connection library is asserted.
 
-The two applications in [Instantiation](../PseudoRiemannian/Test/Instantiation.lean)
+The applications in [Instantiation](../PseudoRiemannian/Test/Instantiation.lean)
 test the exact input list. The dependency audit checks the named constructions
 in each proof and rejects reliance on the other estimate, an independently
 computed lifetime, or the old diamond hypothesis. It also checks the local
@@ -239,5 +261,7 @@ One finite bound works for all future timelike curves from P to Q with
 C¹ germs throughout their closed parameter intervals, including the
 endpoints. No unit speed, prescribed compact image, noncompactness,
 energy or trapping assumption enters this estimate. The bound is
-qualitative. The proof does not yet treat arbitrary corners or
-Lipschitz causal competitors, or give a sharp focusing bound.
+qualitative. [HawkingPiecewise](../PseudoRiemannian/Matter/EnergyConditions/HawkingPiecewise.lean)
+extends the estimate to finitely many timelike C¹ pieces. The bound is
+independent of the number of corners. It does not cover general Lipschitz
+causal competitors or give a sharp focusing bound.

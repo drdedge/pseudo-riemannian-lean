@@ -23,3 +23,13 @@ pdflatex pseudo-riemannian-lean.tex
 
 - Primary: `cs.LO` (Logic in Computer Science)
 - Cross-lists: `gr-qc` (General Relativity and Quantum Cosmology), `math.DG` (Differential Geometry)
+
+## Penrose formalization
+
+The linked manuscript predates the classical theorem. For the later
+development use the [statement, assumption ledger and proof map](../docs/PENROSE_EQUIVALENCE.md)
+and the [verification commands](../HANDOVER.md). The two local comparison
+estimates share causal and global arguments. The [Milne example](../docs/PENROSE_GEOMETRY.md)
+uses the split comparisons. The intrinsic entry points have signature
+tests under abstract mathematical hypotheses. These are different forms
+of evidence and should be reported separately.
