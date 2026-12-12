@@ -83,6 +83,29 @@ def closureAxioms (env : Environment) (roots : Array Name) : NameSet × Nat × A
 open PseudoRiemannian.Penrose in
 run_cmd do
   let env := (← getEnv).setExporting false
+  let (_, curved, unresolved) := dependencyClosure env #[``SpacetimeAtlas.CauchyData.of_curve_section]
+  unless unresolved.isEmpty do
+    throwError "Incomplete causal comparison dependency check"
+  for dep in [``SpacetimeAtlas.achronal_of_cauchy, ``SpacetimeAtlas.curveReaches_iff_of_orientation,
+      ``SpacetimeAtlas.causal_arc_first_variation, ``SpacetimeAtlas.causal_arc_momentum,
+      ``SpacetimeAtlas.arc_momentum_velocity, ``exists_affine_parameter,
+      ``geodesic_of_weighted_velocity, ``SpacetimeAtlas.reaches_of_chart_null] do
+    unless curved.contains dep do
+      throwError "Missing causal replacement step {dep}"
+  for dep in [``SpacetimeAtlas.reaches_of_curveReaches_of_closed,
+      ``SpacetimeAtlas.curveReaches_iff_of_compact_chain_diamonds] do
+    if curved.contains dep then
+      throwError "Causal replacement unexpectedly uses {dep}"
+  logInfo "Causal replacement dependencies OK"
+  let (_, tube, absent) := dependencyClosure env #[``SpacetimeAtlas.NullArc.exists_regular_tube]
+  unless absent.isEmpty do
+    throwError "Incomplete multi-chart dependency check"
+  for dep in [``SpacetimeAtlas.double_subdivision, ``FermiJet.exists_on_interval,
+      ``SpacetimeAtlas.exists_splicedTube_of_jets, ``SpacetimeAtlas.exists_splicedTube_of_switches,
+      ``SpacetimeAtlas.exists_spliced_eventTube] do
+    unless tube.contains dep do
+      throwError "Missing multi-chart construction {dep}"
+  logInfo "Multi-chart tube dependencies OK"
   let direct := ``Surface.InitialNormals.penrose_of_chronology
   let optical := ``Surface.InitialNormals.penrose_optical_of_chronology
   let localDirect := ``Surface.InitialNormals.penrose_of_localPairs
@@ -93,7 +116,9 @@ run_cmd do
        (``Milne.milne_local_direct, localDirect, localOptical),
        (``Milne.milne_local_optical, localOptical, localDirect),
        (``SpacetimeAtlas.CauchyData.penrose_direct, localDirect, localOptical),
-       (``SpacetimeAtlas.CauchyData.penrose_optical, localOptical, localDirect)] do
+       (``SpacetimeAtlas.CauchyData.penrose_optical, localOptical, localDirect),
+       (``SpacetimeAtlas.CauchyData.penrose_intrinsic_direct, localDirect, localOptical),
+       (``SpacetimeAtlas.CauchyData.penrose_intrinsic_optical, localOptical, localDirect)] do
     let (_, seen, missing) := dependencyClosure env #[root]
     unless missing.isEmpty && seen.contains required do
       throwError "Incomplete comparison dependency check for {root}"
@@ -104,7 +129,19 @@ run_cmd do
     let otherCore := if isDirect then opticalCore else directCore
     unless seen.contains core do
       throwError "Missing comparison estimate {core} for {root}"
-    if root == ``SpacetimeAtlas.CauchyData.penrose_direct ||
+    let intrinsic := root == ``SpacetimeAtlas.CauchyData.penrose_intrinsic_direct ||
+      root == ``SpacetimeAtlas.CauchyData.penrose_intrinsic_optical
+    if intrinsic then
+      for dep in [``SpacetimeAtlas.exists_observer,
+          ``SpacetimeAtlas.EventSurface.exists_ordered,
+          ``SpacetimeAtlas.EventSurface.NormalGerms.Ordered.localPairs,
+          ``SpacetimeAtlas.EventSurface.NormalGerms.traceIn_change,
+          ``SpacetimeAtlas.EventSurface.NormalGerms.Ordered.eventually_match,
+          ``SpacetimeAtlas.EventSurface.NormalGerms.expansion_eq,
+          ``SpacetimeAtlas.EventSurface.NormalGerms.normalCharts_of_tubes] do
+        unless seen.contains dep do
+          throwError "Missing intrinsic construction {dep} for {root}"
+    if intrinsic || root == ``SpacetimeAtlas.CauchyData.penrose_direct ||
         root == ``SpacetimeAtlas.CauchyData.penrose_optical then
       unless seen.contains ``SpacetimeAtlas.exists_complete_timelike_flow_of_cover &&
           seen.contains ``SpacetimeAtlas.exists_complete_timelike_flow do
