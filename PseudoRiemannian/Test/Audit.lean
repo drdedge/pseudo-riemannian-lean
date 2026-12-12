@@ -1457,3 +1457,224 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.linear_equiv_of_jacobian
 #print axioms PseudoRiemannian.Penrose.exists_nonsingular_neighbourhood
 #print axioms PseudoRiemannian.Penrose.exists_smooth_tube
+
+-- Intrinsic Penrose foundations
+
+-- PenroseSpacetimeLifetime
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.IncompleteFrom.incompleteAt
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.incomplete_from_lifetime
+
+-- PenroseNextBundle
+#print axioms PseudoRiemannian.Penrose.NormalizedNull.eq_of_smul
+#print axioms PseudoRiemannian.Penrose.NormalizedNull.ofVector_eq_of_smul
+#print axioms PseudoRiemannian.Penrose.NormalizedNull.eq_or_eq
+#print axioms PseudoRiemannian.Penrose.NormalizedNull.exists_normal_basis
+#print axioms PseudoRiemannian.Penrose.NormalizedNull.exists_pair
+#print axioms PseudoRiemannian.Penrose.NormalizedNull.swap_pair
+#print axioms PseudoRiemannian.Penrose.NormalizedNull.compare_pairs
+#print axioms PseudoRiemannian.Penrose.Surface.normalFibre_exists_pair
+
+-- PenroseNextBundleCovariance
+#print axioms PseudoRiemannian.Penrose.patchDerivative_changeChart
+#print axioms PseudoRiemannian.Penrose.patchExpansion_changeChart
+#print axioms PseudoRiemannian.Penrose.eventually_matching_sheet
+
+-- PenroseNextBundleExpansion
+#print axioms PseudoRiemannian.Penrose.continuousAt_patchExpansion
+#print axioms PseudoRiemannian.Penrose.patchExpansion_eq_trace
+
+-- PenroseNextBundleLocal
+#print axioms PseudoRiemannian.Penrose.NormalizedNull.locally_orthonormal_screen
+#print axioms PseudoRiemannian.Penrose.NormalizedNull.locally_normalized_pair
+#print axioms PseudoRiemannian.Penrose.Surface.patch_normal_fields
+
+-- PenroseNextCauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.CauchyData.sectionOfFlow
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.CauchyData.comparisonInputs
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.CauchyData.incomplete_direct
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.CauchyData.incomplete_optical
+
+-- PenroseNextCausal
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.change_velocity
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.futureTimelikeAt_of_chart
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.future_cone_nhds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timelike_chord_nhds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timelike_chord
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.isOpen_future
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.notMem_future_of_mem_frontier
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.isOpen_past
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.isOpen_past_set
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.future_of_closure_step
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.frontier_achronal
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NullArc.futureCausalAt
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.local_push_causal
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.push_right_causal_arc
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.push_left_causal_arc
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.push_right
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.push_left
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.mem_closure_chronological_past
+
+-- PenroseNextCausalCurve
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.curveReaches_of_reaches
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.relation_of_curveReaches
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.curveReaches_iff_of_replacement
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.compact_diamonds_of_replacement
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.reaches_antisymm_of_curveReaches
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.push_right_curveReaches
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.push_left_curveReaches
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.mem_closure_past_of_curveReaches
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.reaches_of_curveReaches_of_closed
+
+-- PenroseNextCausalFlow
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.future_open
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.orbit_endless
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.flowSection_of_cauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.flowGeometry_of_cauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.flowGeometry_of_curveReaches
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.flowGeometry_of_closed_curveReaches
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.curveReaches_iff_of_compact_chain_diamonds
+
+-- PenroseNextComplete
+#print axioms PseudoRiemannian.Penrose.LocalSolution.exists_uniform_radius
+#print axioms PseudoRiemannian.Penrose.LocalSolution.glue
+#print axioms PseudoRiemannian.Penrose.LocalSolution.extend_right
+#print axioms PseudoRiemannian.Penrose.LocalSolution.extend_left
+#print axioms PseudoRiemannian.Penrose.LocalSolution.extend_open_right
+#print axioms PseudoRiemannian.Penrose.LocalSolution.extend_open_left
+
+-- PenroseNextCompleteAtlas
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_complete_timelike_flow
+
+-- PenroseNextCompleteExhaustion
+#print axioms PseudoRiemannian.Penrose.exists_smooth_exhaustion
+#print axioms PseudoRiemannian.Penrose.rateScale_pos
+#print axioms PseudoRiemannian.Penrose.abs_rateScale_mul_le_one
+#print axioms PseudoRiemannian.Penrose.contDiff_rateScale
+
+-- PenroseNextCompleteFlow
+#print axioms PseudoRiemannian.Penrose.LocalSolution.global_unique
+#print axioms PseudoRiemannian.Penrose.LocalSolution.exists_flow_of_exhaustion
+
+-- PenroseNextCompleteGlobal
+#print axioms PseudoRiemannian.Penrose.LocalSolution.exhaustion_bound
+#print axioms PseudoRiemannian.Penrose.LocalSolution.exists_global_of_exhaustion
+
+-- PenroseNextCompleteLipschitz
+#print axioms PseudoRiemannian.Penrose.local_manifold_flow_of_lipschitz
+
+-- PenroseNextCompleteManifold
+#print axioms PseudoRiemannian.Penrose.local_manifold_flow_of_picard
+#print axioms PseudoRiemannian.Penrose.local_manifold_flow
+
+-- PenroseNextCompleteScaled
+#print axioms PseudoRiemannian.Penrose.exists_complete_rescaling
+
+-- PenroseNextCompleteTimelike
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.TimelikeField.exists_flow_of_tangentSection
+
+-- PenroseNextField
+#print axioms PseudoRiemannian.OrthonormalCoframe.futureTimelike_finset_sum
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.localTimelike_future
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.localTimelike_contDiffOn
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.coord_mem_domain
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.tangentChange_inner
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.tangentChange_future
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.localConstant_future
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.tangentChange_sum_future
+
+-- PenroseNextFieldExample
+#print axioms PseudoRiemannian.Penrose.Reflection.coord_apply
+#print axioms PseudoRiemannian.Penrose.Reflection.mem_source
+#print axioms PseudoRiemannian.Penrose.Reflection.tangentChange_reflection
+#print axioms PseudoRiemannian.Penrose.Reflection.reflectionConsistent
+
+-- PenroseNextFieldGlobal
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_timelikeField
+
+-- PenroseNextFieldTangent
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.tangentChange_eq_mfderiv
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.TimelikeField.mfderiv_toTangentSection
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.TimelikeField.contMDiff_toTangentSection
+
+-- PenroseNextLabelSpace
+#print axioms PseudoRiemannian.Penrose.NullData.Label.val_injective
+#print axioms PseudoRiemannian.Penrose.NullData.LocalPairs.exists_compact_label_topology
+#print axioms PseudoRiemannian.Penrose.NullData.t2Space_of_continuousInitial
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.exists_compact_hausdorff_label_topology
+
+-- PenroseNextLocalLabels
+#print axioms PseudoRiemannian.Penrose.NullData.reindex_continuous
+#print axioms PseudoRiemannian.Penrose.NullData.compact_endpoints
+#print axioms PseudoRiemannian.Penrose.NullData.localPairs_of_continuous
+#print axioms PseudoRiemannian.Penrose.NullData.LocalPairs.permute
+#print axioms PseudoRiemannian.Penrose.NullData.compact_paired_endpoints
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.localPairs_reorder
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.finite_lifetime_of_localPairs
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.penrose_of_localPairs
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.penrose_optical_of_localPairs
+
+-- PenroseNextMilne
+#print axioms PseudoRiemannian.Penrose.Milne.reordered_expansion
+#print axioms PseudoRiemannian.Penrose.Milne.reordered_charts
+#print axioms PseudoRiemannian.Penrose.Milne.reordered_pairs
+#print axioms PseudoRiemannian.Penrose.Milne.milne_local_direct
+#print axioms PseudoRiemannian.Penrose.Milne.milne_local_optical
+
+-- PenroseNextSurface
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.regularArcCharts_pullback
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.pull_regular
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.pull_tangent
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.NormalGerms.pull_expansion
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.NormalGerms.pull_pairs
+
+-- PenroseNextTheorem
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.CauchyData.splitting_of_section
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.CauchyData.curve_iff
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.CauchyData.exists_splitting
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.CauchyData.penrose_direct
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.CauchyData.penrose_optical
+
+-- PenroseNextTransport
+#print axioms PseudoRiemannian.Penrose.covariant_change
+#print axioms PseudoRiemannian.Penrose.parallel_change
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.tangentJacobian_comp
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.tangentJacobian_det_ne_zero
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.tangentJacobian_self
+#print axioms PseudoRiemannian.Penrose.parallelCoeff_continuousOn
+#print axioms PseudoRiemannian.Penrose.velocity_parallel
+#print axioms PseudoRiemannian.Penrose.parallel_inner_hasDerivAt
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.tangentJacobian_velocity
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.tangentJacobian_inner
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.parallel_change_at
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.parallel_overlap_unique
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.parallel_switch_independent
+
+-- PenroseNextTransportArc
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_chart_subdivision
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_chart_parallel_frame
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_subdivision_parallel_frame
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_compact_arc_parallel_frame
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.subdivisions_frames_eq
+
+-- PenroseNextTransportTest
+#print axioms PseudoRiemannian.Penrose.TransportRegression.two_chart_switches
+
+-- PenroseNextTube
+#print axioms PseudoRiemannian.Penrose.FermiJet.tube_axis_nonsingular_covariant
+#print axioms PseudoRiemannian.Penrose.TubeSameJet.of_covariantHessian
+#print axioms PseudoRiemannian.Penrose.tubeSplice_regular
+#print axioms PseudoRiemannian.Penrose.tubeSplice_eq_left
+#print axioms PseudoRiemannian.Penrose.tubeSplice_eq_right
+#print axioms PseudoRiemannian.Penrose.TubeSameJet.splice
+#print axioms PseudoRiemannian.Penrose.tubeTimeCutoff_regular
+#print axioms PseudoRiemannian.Penrose.tubeTimeCutoff_zero
+#print axioms PseudoRiemannian.Penrose.tubeTimeCutoff_one
+#print axioms PseudoRiemannian.Penrose.exists_timeSplice_tube
+#print axioms PseudoRiemannian.Penrose.FermiJet.tube_sameJet_transition
+#print axioms PseudoRiemannian.Penrose.FermiJet.exists_transition_splice
+#print axioms PseudoRiemannian.Penrose.exists_glued_eventTube
+#print axioms PseudoRiemannian.Penrose.FermiJet.exists_event_transition_splice
+
+-- PenroseNextTubeAssembly
+#print axioms PseudoRiemannian.Penrose.exists_oneSeam_eventTube
+#print axioms PseudoRiemannian.Penrose.FermiJet.splice_pullback_christoffel_zero
