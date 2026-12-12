@@ -10,7 +10,7 @@ open Set Filter Topology
 
 variable {M : Type*} [TopologicalSpace M] {ι : Type*} (A : SpacetimeAtlas M ι)
 
-private theorem cross_samples {C : Set M} (hC : A.TimelikeCauchy C)
+theorem cross_samples {C : Set M} (hC : A.TimelikeCauchy C)
     (x : ℤ → M) (hx : ∀ n, A.Before (x n) (x (n+1)))
     (hl : ∀ z, ¬ Tendsto (fun n : ℕ => x (-(n : ℤ))) atTop (𝓝 z))
     (hr : ∀ z, ¬ Tendsto (fun n : ℕ => x (n : ℤ)) atTop (𝓝 z)) :
@@ -39,7 +39,7 @@ private theorem cross_samples {C : Set M} (hC : A.TimelikeCauchy C)
     exact PiecewiseTimelike.before A hf _ _ (by simpa using hn)
 
 /-- Join two ordered sequences at their common starting point. -/
-private theorem join_samples {a b : ℕ → M} (he : a 0 = b 0)
+theorem join_samples {a b : ℕ → M} (he : a 0 = b 0)
     (ha : ∀ n, A.Before (a (n+1)) (a n)) (hb : ∀ n, A.Before (b n) (b (n+1))) :
     ∃ x : ℤ → M, (∀ n, A.Before (x n) (x (n+1))) ∧
       (∀ n : ℕ, x (-(n : ℤ)) = a n) ∧ (∀ n : ℕ, x n = b n) := by
@@ -67,7 +67,7 @@ variable [T2Space M] (φ : Flow ℝ M)
   {C : Set M} (hC : A.TimelikeCauchy C)
 
 include hφ hC in
-private theorem sampled_no_limit {s : ℝ} (hs : s ≠ 0) (p z : M) :
+theorem sampled_no_limit {s : ℝ} (hs : s ≠ 0) (p z : M) :
     ¬ Tendsto (fun n : ℕ => φ (n * s) p) atTop (𝓝 z) := by
   intro h
   have hshift := h.comp (tendsto_add_atTop_nat 1)
@@ -89,7 +89,7 @@ private theorem sampled_no_limit {s : ℝ} (hs : s ≠ 0) (p z : M) :
 
 omit [T2Space M] in
 include hφ in
-private theorem mem_closure_future (p : M) : p ∈ closure {q | A.Before p q} := by
+theorem mem_closure_future (p : M) : p ∈ closure {q | A.Before p q} := by
   have hc : Continuous (fun t => φ t p) := φ.continuous continuous_id continuous_const
   have ht : Tendsto (fun t => φ t p) (𝓝[>] (0 : ℝ)) (𝓝 p) := by
     simpa only [φ.map_zero_apply] using

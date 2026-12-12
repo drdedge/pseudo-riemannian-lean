@@ -41,18 +41,20 @@ variable [T2Space M] {C : Set M} (G : A.CauchyData C)
   [NoncompactSpace C] [PreconnectedSpace M] [Nonempty S] [CompactSpace S]
   {L : A.EventSurface S}
 
-include G in
-private theorem finish_estimate {φ : Flow ℝ M}
+/-- Only the closed causal graph is needed for the generator and lifetime step. -/
+theorem finish_estimate_of_closed {φ : Flow ℝ M}
     (hφ : ∀ p r, A.FutureTimelikeAt (fun t => φ t p) r)
-    (D : FlowSection φ A.Before C) (N : L.NormalGerms)
+    (D : FlowSection φ A.Before C) (hc : (A.pullback D.split).ContinuousTimeCoframe)
+    (hclosed : IsClosed {z : (ℝ × C) × (ℝ × C) | (A.pullback D.split).Reaches z.1 z.2})
+    (ha : ∀ p q, (A.pullback D.split).Reaches p q → (A.pullback D.split).Reaches q p → p = q)
+    (N : L.NormalGerms)
     (θ : S × Bool → ℝ) (hθ : θ = N.expansion) (hpairs : N.LocalPairs)
     (hneg : ∀ a, θ a < 0)
     (hb : (N.pull D.split).OutsideBound (fun a => -2 / θ a)) :
     L.BoundedIncompleteness := by
   let _ : PreconnectedSpace C := D.preconnected
   have ht := A.timelike_lines D hφ
-  obtain ⟨hc,_,hd,ha⟩ := G.comparisonInputs D.split
-  have H := (A.pullback D.split).causalLaws_of_diamonds ht hc hd
+  have H := (A.pullback D.split).causalLaws_of_closed ht hc hclosed
   have hch := SplitAtlas.chronology_of_antisymm ht hc ha
   have hproper := SplitAtlas.proper_of_chronology ht hc hch
     (isCompact_range (L.pull D.split).embedding.continuous) (range_nonempty (L.pull D.split).embed)
@@ -82,11 +84,12 @@ theorem using_arc_extensions (hs : A.SmoothCover)
   obtain ⟨φ,hφ⟩ := A.exists_complete_timelike_flow_of_cover hs G.oriented G.continuousTime
   let D := G.sectionOfFlow hφ
   have ht := A.timelike_lines D hφ
-  obtain ⟨hc,hn,_,ha⟩ := G.comparisonInputs D.split
+  obtain ⟨hc,hn,hd,ha⟩ := G.comparisonInputs D.split
   have htemp := (hext W D.split ht).temporary ht hc ha (N.pull D.split)
   obtain ⟨θ,hθ⟩ : ∃ θ, θ = N.expansion := ⟨_,rfl⟩
   have hneg := h.expansion_neg D.split N θ hθ
-  exact G.finish_estimate hφ D N θ hθ hN.localPairs hneg
+  exact finish_estimate_of_closed hφ D hc
+    ((A.pullback D.split).closed_reaches_of_diamonds ht hc hd) ha N θ hθ hN.localPairs hneg
     (estimate D.split N htemp (L.pull_regular D.split) hn θ
       (hθ.trans (N.pull_expansion D.split).symm) hneg)
 

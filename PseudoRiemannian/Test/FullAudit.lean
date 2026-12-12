@@ -106,6 +106,29 @@ run_cmd do
     unless tube.contains dep do
       throwError "Missing multi-chart construction {dep}"
   logInfo "Multi-chart tube dependencies OK"
+  -- Prove crossing, causality and global endpoint control independently of
+  -- compact diamonds, closed-graph shortcuts and either Penrose theorem.
+  let crossing := ``SpacetimeAtlas.timelikeCauchy_iff_section
+  let causality := ``SpacetimeAtlas.reaches_antisymm_of_timelikeCauchy
+  let locality := ``SpacetimeAtlas.closed_curve_graph_iff_local
+  for (root, required) in
+      [(crossing, [``SpacetimeAtlas.cross_samples, ``SpacetimeAtlas.flowSection_of_timelikeCauchy]),
+       (causality, [``indistinguishable_sequence, ``SpacetimeAtlas.sampled_no_limit]),
+       (locality, [``escape_sequence, ``SpacetimeAtlas.badPair_exit_left,
+         ``SpacetimeAtlas.badPair_exit_right, ``SpacetimeAtlas.before_of_sandwich])] do
+    let (_, seen, missing) := dependencyClosure env #[root]
+    unless missing.isEmpty do throwError "Unresolved dependencies of {root}"
+    for dep in [``SpacetimeAtlas.orbit_endless_unconditional,
+        ``SpacetimeAtlas.exists_piecewiseTimelike_interpolation,
+        ``SpacetimeAtlas.achronal_of_timelikeCauchy] ++ required do
+      unless seen.contains dep do throwError "Missing construction {dep} for {root}"
+    for dep in [``SpacetimeAtlas.CauchyData, ``SpacetimeAtlas.closed_of_diamonds,
+        ``ClockData, ``SpacetimeAtlas.orbit_endless,
+        ``SpacetimeAtlas.penrose_curves_direct, ``SpacetimeAtlas.penrose_curves_optical] do
+      if seen.contains dep then throwError "Unexpected reliance on {dep} for {root}"
+    logInfo m!"Cauchy dependencies OK for {root}"
+
+
   let direct := ``Surface.InitialNormals.penrose_of_chronology
   let optical := ``Surface.InitialNormals.penrose_optical_of_chronology
   let localDirect := ``Surface.InitialNormals.penrose_of_localPairs
@@ -121,6 +144,8 @@ run_cmd do
        (``SpacetimeAtlas.CauchyData.penrose_optical, localOptical, localDirect),
        (``SpacetimeAtlas.CauchyData.penrose_intrinsic_direct, localDirect, localOptical),
        (``SpacetimeAtlas.CauchyData.penrose_intrinsic_optical, localOptical, localDirect),
+       (``SpacetimeAtlas.penrose_closed_direct, coverDirect, coverOptical),
+       (``SpacetimeAtlas.penrose_closed_optical, coverOptical, coverDirect),
        (``SpacetimeAtlas.penrose_curves_direct, coverDirect, coverOptical),
        (``SpacetimeAtlas.penrose_curves_optical, coverOptical, coverDirect)] do
     let (_, seen, missing) := dependencyClosure env #[root]
@@ -137,7 +162,20 @@ run_cmd do
       root == ``SpacetimeAtlas.CauchyData.penrose_intrinsic_optical
     let localCover := required == coverDirect || required == coverOptical
     if localCover then
-      for dep in [``SpacetimeAtlas.CauchyData.of_curve_section,
+      let curves := root == ``SpacetimeAtlas.penrose_curves_direct ||
+        root == ``SpacetimeAtlas.penrose_curves_optical
+      if curves then
+        unless seen.contains ``SpacetimeAtlas.CauchyData.of_curve_section do
+          throwError "Missing curve section for {root}"
+      else
+        for dep in [causality, ``SpacetimeAtlas.flowSection_of_timelikeCauchy,
+            ``SpacetimeAtlas.curveReaches_iff_of_orientation,
+            ``SpacetimeAtlas.CauchyData.finish_estimate_of_closed] do
+          unless seen.contains dep do throwError "Missing Cauchy reduction {dep} for {root}"
+        for dep in [``SpacetimeAtlas.CauchyData, ``ClockData, ``SpacetimeAtlas.closed_of_diamonds,
+            ``SplitAtlas.closed_reaches_of_diamonds] do
+          if seen.contains dep then throwError "Unexpected global input {dep} for {root}"
+      for dep in [
           ``SpacetimeAtlas.NullArc.exists_regular_tube,
           ``SpacetimeAtlas.SplicedTube.regularChart,
           ``SpacetimeAtlas.RegularChart.exists_chartMetric,
