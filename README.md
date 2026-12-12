@@ -23,6 +23,8 @@ The direct and optical estimates give **two proofs of focusing over a shared glo
 
 [**Kruskal spacetime**](PseudoRiemannian/Examples/KruskalWitness.lean) realizes all the hypotheses together. With $2m=1$, the slice $T=0$ is noncompact and Cauchy, the metric is Ricci flat and the sphere $T=1/2,\ X=0$ is trapped. For the scale $g(u,\partial_T)=-1$, both expansions equal $-1/(2r_0)$, where $r_0$ is the sphere's areal radius. The [quantitative applications](PseudoRiemannian/Examples/KruskalBound.lean) give a null normal with a nonextendible affine geodesic and endpoint $0<\lambda\le 4r_0$. See the [model checks](docs/PENROSE_EQUIVALENCE.md#kruskal-spacetime) for the normalization and proof dependencies.
 
+[**Contracting dust FLRW**](PseudoRiemannian/Examples/FLRWWitness.lean) realizes the same hypotheses with **strict** null convergence on nonzero null vectors. The model uses $a(t)=(-t)^{2/3}$ on $t<0$. On the radius-two sphere at $t=-1$, the normalized expansions are $-1/3$ outward and $-7/3$ inward. An [independent geodesic calculation](PseudoRiemannian/Examples/FLRWLifetime.lean) gives the exact affine lifetime $3/5$ in both directions for $g(k,\partial_t)=-1$ initially. See the [dust identity](PseudoRiemannian/Examples/FLRWDust.lean) and [direction-dependent bounds](docs/PENROSE_EQUIVALENCE.md#contracting-dust-flrw).
+
 Smooth orthogonal splitting from global hyperbolicity and the global Hawking and Hawking–Penrose theorems remain open.
 
 ### Other extensions since v0.5.0
@@ -33,7 +35,7 @@ Smooth orthogonal splitting from global hyperbolicity and the global Hawking and
 - [Ingoing Kerr–Schild coordinates](PseudoRiemannian/Solutions/KerrSchildVacuum.lean) extend the vacuum and Kretschmann identities across the horizons, including the region between the roots of Δ.
 - [Full-shift ADM evolution](PseudoRiemannian/Hypersurface/ADMEvolutionEinstein.lean) establishes both directions of the pointwise equivalence with Einstein's equations for a symmetric source in 3+1 dimensions.
 
-The current selected audit covers 1696 declarations. The two independent symbolic checks cover 113 identities and test cases in `verify_sympy.py` and 32 in `verify_adm.py`. See the [proof guide](docs/HORIZONS_ADM_PENROSE.md) for hypotheses, limitations and verification commands. To check this revision, use the current checkout without switching to the baseline tag.
+The current selected audit covers 1780 declarations. The two independent symbolic checks cover 113 identities and test cases in `verify_sympy.py` and 32 in `verify_adm.py`. See the [proof guide](docs/HORIZONS_ADM_PENROSE.md) for hypotheses, limitations and verification commands. To check this revision, use the current checkout without switching to the baseline tag.
 
 ---
 

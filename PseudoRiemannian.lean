@@ -182,6 +182,7 @@ import PseudoRiemannian.Examples.PenroseMinkowski
 import PseudoRiemannian.Examples.PenroseSphere
 import PseudoRiemannian.Examples.PenroseSphereExpansion
 import PseudoRiemannian.Examples.KruskalWitness
+import PseudoRiemannian.Examples.FLRWWitness
 
 /-!
 # PseudoRiemannian

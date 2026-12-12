@@ -24,6 +24,7 @@ boundary, C⁴ metric and C³ embedding.
 | PR [#60](https://github.com/drdedge/pseudo-riemannian-lean/pull/60) | Added observer-normalized input and output, equal-image invariance of H, strong causality, uniform subdivision, a local proper-time comparison and a uniform bound on future timelike C¹ lengths between compact sets. Merged at [e903cd5](https://github.com/drdedge/pseudo-riemannian-lean/commit/e903cd57523a33e130053b013822977a598b9eca). The [post-merge build](https://github.com/drdedge/pseudo-riemannian-lean/actions/runs/48977960685) passed. The audit checked 10,097 constants in 385 modules, including 1,551 named reports. |
 | PR [#61](https://github.com/drdedge/pseudo-riemannian-lean/pull/61) | Merged at [95eed20](https://github.com/drdedge/pseudo-riemannian-lean/commit/95eed202f91427ba5df25307a175887a4288e34f). The [post-merge build](https://github.com/drdedge/pseudo-riemannian-lean/actions/runs/48994287960) passed with 1,598 named reports, 10,255 constants in 390 modules and 70,956 dependencies visited. The separate kernel replay covered 382 modules and skipped 9 import-only files. |
 | PR [#62](https://github.com/drdedge/pseudo-riemannian-lean/pull/62) | Merged at [6ac6cf3](https://github.com/drdedge/pseudo-riemannian-lean/commit/6ac6cf3371030697a6e199f5dc55b72f10d843bc). The [post-merge build](https://github.com/drdedge/pseudo-riemannian-lean/actions/runs/49012096077) passed. The local audit checked 1,640 named declarations and 10,426 constants in 396 modules. |
+| PR [#63](https://github.com/drdedge/pseudo-riemannian-lean/pull/63) | Merged at [c53ae11](https://github.com/drdedge/pseudo-riemannian-lean/commit/c53ae11f46a3a1f2d2f9a8458baef4c6bf5ad684). The [PR checks](https://github.com/drdedge/pseudo-riemannian-lean/actions/runs/49014921933) passed with 395 modules replayed. The local audit checked 1,696 named declarations and 10,963 constants in 403 modules. |
 
 ## Referee revisions
 
@@ -50,12 +51,26 @@ reports 1,716 shared declarations out of 1,850 direct and 1,954 optical.
 The [compatibility guide](docs/PENROSE_LEGACY.md) lists earlier assumptions
 excluded by the dependency audit.
 
+[Contracting dust FLRW](PseudoRiemannian/Examples/FLRWWitness.lean)
+realizes the same assumptions with positive Ricci contraction on every
+nonzero null vector. The [dust calculation](PseudoRiemannian/Examples/FLRWDust.lean)
+gives the trace-reversed quadratic identity for all tangents. The normalized
+outward and inward expansions are $-1/3$ and $-7/3$ respectively. The
+[comparison applications](PseudoRiemannian/Examples/FLRWBound.lean) give
+one incomplete ray with affine endpoint at most 6. The bound improves to
+$6/7$ if the selected ray points inward. Independently,
+[`sphere_solution_iff`](PseudoRiemannian/Examples/FLRWLifetime.lean)
+proves existence through $L\geq 0$ exactly when $L<3/5$ for either
+normalized initial direction at every sphere point. The [explicit rays](PseudoRiemannian/Examples/FLRWExact.lean)
+have [divergent comoving Ricci contraction](PseudoRiemannian/Examples/FLRWLimit.lean)
+as cosmic time approaches zero. The proof excludes continuation within this spacetime.
+
 ## Initial values and extensions
 
 Both [initial value corollaries](PseudoRiemannian/Matter/EnergyConditions/ClassicalCompleteness.lean)
 prove `¬ g.FutureNullComplete W`. The same initial null normal cannot
 start a different solution that reaches the finite endpoint. The named
-audit includes 1,696 declarations.
+audit includes 1,780 declarations.
 
 | Direction | Proved | Still required |
 | --- | --- | --- |

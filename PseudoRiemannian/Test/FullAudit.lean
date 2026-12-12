@@ -139,8 +139,98 @@ run_cmd do
         throwError "Missing normalized Kruskal expansion for {root}"
     logInfo m!"Kruskal comparison dependencies OK for {root}"
 
--- Each application must use its designated comparison proof
--- without importing the independently computed affine lifetime.
+-- FLRW supplies strict null convergence as a separate result. The two
+-- applications only need weak convergence. The dust equation and the
+-- normalized signs must follow from local geometry alone.
+open PseudoRiemannian.Penrose PseudoRiemannian.Penrose.FLRWWitness in
+run_cmd do
+  let env := (← getEnv).setExporting false
+  let independent := [``C4Metric.FutureNullComplete, ``C4Metric.TangentNullIncompleteness,
+    ``C4Metric.NormalizedNullIncompleteness, ``C4Metric.penrose_direct,
+    ``C4Metric.penrose_optical, ``C4Metric.penrose_not_complete_direct,
+    ``C4Metric.penrose_not_complete_optical]
+  let explicitSolution := [``cosmicTime_law, ``affine_parameter_lt, ``sphereRay,
+    ``sphere_solution_iff, ``sphere_lifetime_eq, ``flrw_not_futureNullComplete_time]
+  for (root, required) in
+      [(``flrw_hypotheses, [``flrw_lorentz, ``fG_smooth, ``W0_continuous,
+          ``flrw_timelikeCauchy, ``C0_noncompact, ``conv_aux, ``curve_mono, ``good_T, ``good_A,
+          ``flrw_nullRicci, ``embed_isEmbedding, ``embed_contMDiff, ``embed_spacelike,
+          ``flrw_trapped, ``TrappedAux.KE_trapped, ``TrappedAux.KE_expansion,
+          ``C4Metric.normalizedExpansions_iff_trapped]),
+       (``flrw_nullRicci, [``ricciAt_null, ``key_pos, ``FG_ricci, ``Ric_eq]),
+       (``flrw_nullRicci_pos, [``ricciAt_null, ``key_pos, ``FG_ricci, ``Ric_eq]),
+       (``flrw_ricci_null_explicit, [``flrw_ricci_dust, ``ricciAt_eq, ``FG_ricci, ``Ric_eq]),
+       (``exists_two_normalized_normals, [``sphereNormal_spec, ``sphereNormal_ne,
+          ``sphereNormal_expansion, ``embed_tangent_iff, ``TrappedAux.KE_expansion]),
+       (``flrw_normalized_radial_expansion, [``sphereNormal_expansion, ``TrappedAux.KE_expansion,
+          ``TrappedAux.KE_term, ``TrappedAux.line_hasDerivAt,
+          ``SpacetimeAtlas.EventSurface.patchExpansion_eq_neg_inner_meanCurvatureVector,
+          ``C4Metric.embeddedSurface_expansion_eq])] do
+    let (_, used, unresolved) := dependencyClosure env #[root]
+    unless unresolved.isEmpty do throwError "Unresolved FLRW inputs for {root}"
+    for dep in required do
+      unless used.contains dep do throwError "Missing FLRW geometry {dep} for {root}"
+    for dep in independent ++ explicitSolution do
+      if used.contains dep then throwError "FLRW input {root} depends on {dep}"
+    if root != ``flrw_hypotheses then
+      for dep in [``flrw_timelikeCauchy, ``flrw_trapped] do
+        if used.contains dep then throwError "Unexpected global dependency {dep} for {root}"
+    logInfo m!"FLRW geometry dependencies OK for {root}"
+
+  for (root, required, excluded) in
+      [(``flrw_not_futureNullComplete, ``C4Metric.penrose_not_complete_direct,
+        ``C4Metric.penrose_optical),
+       (``flrw_not_futureNullComplete_optical, ``C4Metric.penrose_not_complete_optical,
+        ``C4Metric.penrose_direct),
+       (``flrw_affine_bound_direct, ``C4Metric.penrose_normalized_direct,
+        ``C4Metric.penrose_optical),
+       (``flrw_affine_bound_optical, ``C4Metric.penrose_normalized_optical,
+        ``C4Metric.penrose_direct)] do
+    let (_, used, unresolved) := dependencyClosure env #[root]
+    unless unresolved.isEmpty do throwError "Unresolved FLRW dependencies for {root}"
+    for dep in [required, ``convex_dom, ``flrw_timelikeCauchy, ``C0_noncompact,
+        ``flrw_nullRicci, ``flrw_trapped] do
+      unless used.contains dep do throwError "Missing FLRW input {dep} for {root}"
+    if used.contains excluded then throwError "Unexpected comparison {excluded} for {root}"
+    if root == ``flrw_affine_bound_direct || root == ``flrw_affine_bound_optical then
+      unless used.contains ``flrw_normalized_radial_expansion do
+        throwError "Missing FLRW direction and expansion for {root}"
+    for dep in explicitSolution do
+      if used.contains dep then throwError "FLRW comparison {root} relies on {dep}"
+    logInfo m!"FLRW comparison dependencies OK for {root}"
+
+  -- Conversely, solve the geodesic equation without global or trapping inputs.
+  for (root, required) in
+      [(``flrw_not_futureNullComplete_time, [``affine_parameter_lt, ``cosmicTime_law]),
+       (``sphere_solution_iff, [``sphere_segment_lt, ``cosmicTime_law, ``sphereRay_geodesic,
+          ``C4Metric.geodesicAt_change_chart, ``sphereRay_zero, ``sphereRay_velocity]),
+       (``sphere_lifetime_eq, [``sphere_segment_lt, ``cosmicTime_law, ``sphereRay_geodesic,
+          ``C4Metric.no_solution_through_of_nonextension]),
+       (``sphereRay_no_continuation, [``sphereRay_no_endpoint, ``sphereRay_time_tendsto]),
+       (``sphereRay_comoving_ricci_tendsto, [``sphereRay_time_tendsto, ``flrw_comoving_ricci,
+          ``flrw_ricci_dust])] do
+    let (_, used, unresolved) := dependencyClosure env #[root]
+    unless unresolved.isEmpty do throwError "Unresolved FLRW solution dependencies for {root}"
+    for dep in required do
+      unless used.contains dep do throwError "Missing FLRW solution step {dep} for {root}"
+    for dep in independent ++ [``flrw_timelikeCauchy, ``flrw_nullRicci, ``flrw_nullRicci_pos,
+        ``flrw_trapped, ``flrw_hypotheses, ``sphereNormal_expansion,
+        ``TrappedAux.KE_expansion, ``TrappedAux.KE_trapped] do
+      if used.contains dep && !(root == ``flrw_not_futureNullComplete_time &&
+          dep == ``C4Metric.FutureNullComplete) then
+        throwError "FLRW geodesic calculation {root} relies on {dep}"
+    logInfo m!"FLRW geodesic dependencies OK for {root}"
+
+  for (root, required, excluded) in
+      [(``flrw_exact_direct, ``flrw_affine_bound_direct, ``C4Metric.penrose_optical),
+       (``flrw_exact_optical, ``flrw_affine_bound_optical, ``C4Metric.penrose_direct)] do
+    let (_, used, unresolved) := dependencyClosure env #[root]
+    unless unresolved.isEmpty do throwError "Unresolved comparison witness for {root}"
+    for dep in [required, ``sphere_lifetime_eq, ``flrw_exact_of_bounded] do
+      unless used.contains dep do throwError "Missing FLRW endpoint step {dep} for {root}"
+    if used.contains excluded then throwError "Unexpected comparison {excluded} for {root}"
+    logInfo m!"FLRW exact endpoint dependencies OK for {root}"
+
 open PseudoRiemannian.Penrose in
 run_cmd do
   let env := (← getEnv).setExporting false

@@ -24,6 +24,8 @@ hypotheses the classical proof discharges. Paths below are relative to
 - [x] Identify locally Lipschitz causal reachability with its finite piecewise C¹ counterpart from a C³ metric cover.
 - [x] Prove the observer-normalized bound and failure of future null completeness for initial data.
 - [x] Prove future null completeness, existence of a noncompact Cauchy slice and null convergence in [Minkowski space](PseudoRiemannian/Examples/PenroseMinkowski.lean). Deduce the absence of closed trapped surfaces by both comparisons.
+- [x] Verify [contracting dust FLRW](docs/PENROSE_EQUIVALENCE.md#contracting-dust-flrw) on negative cosmic time, including strict null convergence, both trapped directions and the Penrose comparisons.
+- [x] Prove the normalized [exact lifetime](PseudoRiemannian/Examples/FLRWLifetime.lean) of both FLRW sphere normals and the [comoving Ricci limit](PseudoRiemannian/Examples/FLRWLimit.lean).
 - [x] Instantiate both full `C4Metric` comparisons on [Kruskal spacetime](docs/PENROSE_GEOMETRY.md#kruskal-spacetime-in-the-classical-formulation), with a noncompact Cauchy slice, null convergence and a closed trapped sphere.
 - [ ] Investigate lowering the C⁴ metric and C³ surface regularity to C². Generalizing beyond four spacetime dimensions is also open.
 
@@ -56,7 +58,7 @@ arbitrary type with pairwise transitions.
 ## Coordinate examples and benchmarks
 
 - [x] Instantiate both focusing theorems on concrete spacetimes (`Matter/EnergyConditions/FocusingInstances.lean`), via domain-guarded `_onDomain` wrappers whose hypotheses are all discharged:
-  - contracting FLRW with comoving `u = ∂_t` and an SEC perfect fluid; concretely the coasting solution `a(t) = -t` (dust `a ∝ (t_c - t)^{2/3}` is not `C^2` at the crunch, so it cannot be fed to `flrw`);
+  - contracting FLRW with comoving `u = ∂_t` and an SEC perfect fluid; concretely the coasting solution `a(t) = -t` (dust `a ∝ (t_c - t)^{2/3}` is not `C^2` at the crunch, so the global scale-factor API `flrw` does not apply. The separate `Examples/FLRWWitness` works on the open contracting region);
   - Schwarzschild interior with `Λ = 0`, `T = 0` and an `OrthonormalCoframe` with `e⁰ ∝ dr` on the interior domain, with explicit radial null integral curves as a non-vacuity witness.
   - Still open: in both models the bound equals the parameter time to leave the chart, so an example where focusing gives information beyond chart exit is missing.
 - [ ] Measure the Cartan-frame route against a direct coordinate route for Kerr (curvature components and timings). Partly done as an experiment (`docs/BENCHMARK.md`, `bench/`): the algebraic core of 3 of the 10 Ricci components; with the script used, `R_11` needs a raised heartbeat limit. No complete coordinate-route proof.

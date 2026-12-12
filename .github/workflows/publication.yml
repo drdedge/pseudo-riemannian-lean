@@ -43,12 +43,17 @@ jobs:
           RELEASE_ID: ${{ github.event.release.id }}
         run: |
           set -euo pipefail
-          release=$(gh api "repos/$GH_REPO/releases/${RELEASE_ID:-latest}")
           if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            release=$(gh api "repos/$GH_REPO/releases/$RELEASE_ID")
             jq -e '.immutable != true' <<< "$release" >/dev/null || {
               echo '::error::Immutable release. Attach the generated files before publishing.'
               exit 1
             }
+          else
+            # The GitHub latest pointer may name a research build.
+            release=$(gh api --paginate --slurp "repos/$GH_REPO/releases?per_page=100" |
+              python -B publication/stable_release.py)
+            echo "Rehearsing $(jq -r .tag_name <<< "$release")"
           fi
           jq -e '.draft == false and .prerelease == false' <<< "$release" >/dev/null
           tag=$(jq -r .tag_name <<< "$release")
