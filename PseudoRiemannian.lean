@@ -88,8 +88,6 @@ import PseudoRiemannian.Analysis.EndpointLimits
 -- Reviewer's index of headline results (restated statements). Kept in the umbrella: it only adds
 -- `main_*` restatements in the `PseudoRiemannian` namespace and imports nothing outside the
 -- library, so downstream users can cite these names and the API docs cover them.
--- The tutorial example `PseudoRiemannian.Examples.AddYourOwnMetric` (namespace `IngoingEF`) is
--- deliberately not imported here; CI builds and audits it via `PseudoRiemannian.Test.Audit`.
 import PseudoRiemannian.MainResults
 
 import PseudoRiemannian.Hypersurface.ADMEvolutionEinstein
@@ -177,9 +175,16 @@ import PseudoRiemannian.Matter.EnergyConditions.PenroseClassicalOrbit
 import PseudoRiemannian.Matter.EnergyConditions.PenroseClassicalSequence
 import PseudoRiemannian.Matter.EnergyConditions.PenroseClassicalTheorem
 
+-- Focused theorem entry point and worked examples included in the default build.
+import PseudoRiemannian.Penrose
+import PseudoRiemannian.Examples.AddYourOwnMetric
+import PseudoRiemannian.Examples.PenroseMinkowski
+import PseudoRiemannian.Examples.PenroseSphere
+
 /-!
 # PseudoRiemannian
 
-A sorry-free Lean 4 library for pseudo-Riemannian (in particular Lorentzian) geometry in a
-coordinate chart, aimed at general relativity.
+A Lean 4 library for pseudo-Riemannian geometry and general relativity,
+covering both coordinate calculations and the manifold formulation of
+Penrose's singularity theorem.
 -/

@@ -1,6 +1,7 @@
 import PseudoRiemannian
 import PseudoRiemannian.Test.Instantiation
 import PseudoRiemannian.Test.Audit
+import PseudoRiemannian.Test.PenroseRoutes
 
 /-!
 # Full-environment axiom audit
@@ -227,6 +228,37 @@ run_cmd do
       if used.contains dep then throwError "Unexpected comparison dependency {dep} for {root}"
     logInfo m!"Geometric bridge dependencies OK for {root}"
 
+  -- Establish the flat example independently of the singularity theorem.
+  for root in [``Minkowski.minkowski_futureNullComplete, ``Minkowski.minkowski_nullRicci,
+      ``Minkowski.minkowski_exists_futureNull, ``Minkowski.minkowski_timelikeCauchy_slice0,
+      ``Minkowski.slice0_noncompact, ``Minkowski.minkowski_timeAxis,
+      ``Minkowski.roundEmbedding_spacelike, ``Minkowski.round_normal] do
+    let (_, used, unresolved) := dependencyClosure env #[root]
+    unless unresolved.isEmpty do throwError "Unresolved Minkowski dependencies for {root}"
+    for dep in [``C4Metric.penrose_direct, ``C4Metric.penrose_optical,
+        ``C4Metric.TangentNullIncompleteness] do
+      if used.contains dep then throwError "Unexpected singularity dependency {dep} in {root}"
+    if root == ``Minkowski.minkowski_futureNullComplete then
+      for dep in [``Minkowski.line_geodesic, ``C4Metric.geodesicAt_change_chart] do
+        unless used.contains dep do throwError "Missing affine line transport {dep}"
+
+  for (root, required, excluded) in
+      [(``Minkowski.minkowski_no_trapped_surface_direct,
+        ``C4Metric.penrose_not_complete_direct, ``C4Metric.penrose_not_complete_optical),
+       (``Minkowski.round_not_trapped_direct,
+        ``Minkowski.minkowski_no_trapped_surface_direct, ``C4Metric.penrose_not_complete_optical),
+       (``Minkowski.round_not_trapped_optical,
+        ``Minkowski.minkowski_no_trapped_surface_optical, ``C4Metric.penrose_not_complete_direct),
+       (``Minkowski.minkowski_no_trapped_surface_optical,
+        ``C4Metric.penrose_not_complete_optical, ``C4Metric.penrose_not_complete_direct)] do
+    let (_, used, unresolved) := dependencyClosure env #[root]
+    unless unresolved.isEmpty do throwError "Unresolved Minkowski dependencies for {root}"
+    for dep in [required, ``Minkowski.minkowski_futureNullComplete, ``Minkowski.minkowski_nullRicci,
+        ``Minkowski.minkowski_timelikeCauchy_slice0, ``Minkowski.slice0_noncompact] do
+      unless used.contains dep do throwError "Missing model dependency {dep} in {root}"
+    if used.contains excluded then throwError "Unexpected comparison {excluded} in {root}"
+    logInfo m!"Minkowski dependencies OK for {root}"
+
   let direct := ``Surface.InitialNormals.penrose_of_chronology
   let optical := ``Surface.InitialNormals.penrose_optical_of_chronology
   let localDirect := ``Surface.InitialNormals.penrose_of_localPairs
@@ -295,9 +327,11 @@ run_cmd do
           throwError "Missing temporary chart construction {dep} for {root}"
       for dep in [``SpacetimeAtlas.EventSurface.TubeCondition,
           ``SpacetimeAtlas.RegularArcCharts, ``SpacetimeAtlas.RealizesRegularTubes,
-          ``SpacetimeAtlas.RealizedTube, ``Surface.InitialNormals.NormalCharts] do
+          ``SpacetimeAtlas.RealizedTube, ``Surface.InitialNormals.NormalCharts,
+          ``SplitAtlas.RegularArcCharts, ``Surface.InitialNormals.GeneratesBoundaryByIndex,
+          ``SplitAtlas.RegularOpticsAt, ``SprayLift, ``null_geodesic_incompleteness] do
         if seen.contains dep then
-          throwError "Unexpected original-atlas assumption {dep} in {root}"
+          throwError "Unexpected legacy dependency {dep} in {root}"
     if root == ``C4Metric.penrose_not_complete_direct ||
         root == ``C4Metric.penrose_not_complete_optical then
       let estimate := if isDirect then ``C4Metric.penrose_direct else ``C4Metric.penrose_optical

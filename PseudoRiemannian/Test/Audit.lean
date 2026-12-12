@@ -1,8 +1,5 @@
 import PseudoRiemannian
 import PseudoRiemannian.Test.Instantiation
--- The tutorial example is not part of the root umbrella; importing it here makes CI build it,
--- audit its theorems below, and include it in `Test/FullAudit.lean` and the kernel replay.
-import PseudoRiemannian.Examples.AddYourOwnMetric
 
 /-!
 # Axiom Audit & Integration Tests
@@ -2288,3 +2285,44 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.C4Metric.exists_isMIntegralCurveAt_temporalTimeField
 #print axioms PseudoRiemannian.Penrose.C4Metric.hasDerivAt_temporal_timeField
 #print axioms PseudoRiemannian.Penrose.C4Metric.temporal_eq_add_of_isMIntegralCurve
+
+-- Transport of geodesics and the flat spacetime example.
+#print axioms PseudoRiemannian.Penrose.C4Metric.geodesicAt_change_chart
+#print axioms PseudoRiemannian.Penrose.Minkowski.mink
+#print axioms PseudoRiemannian.Penrose.Minkowski.mink_apply
+#print axioms PseudoRiemannian.Penrose.Minkowski.mink_coordinates
+#print axioms PseudoRiemannian.Penrose.Minkowski.minkForm
+#print axioms PseudoRiemannian.Penrose.Minkowski.minkForm_lorentz
+#print axioms PseudoRiemannian.Penrose.Minkowski.minkForm_smooth
+#print axioms PseudoRiemannian.Penrose.Minkowski.metric
+#print axioms PseudoRiemannian.Penrose.Minkowski.metric_form
+#print axioms PseudoRiemannian.Penrose.Minkowski.minkowski_lorentz
+#print axioms PseudoRiemannian.Penrose.Minkowski.e0
+#print axioms PseudoRiemannian.Penrose.Minkowski.W0
+#print axioms PseudoRiemannian.Penrose.Minkowski.refl_mem
+#print axioms PseudoRiemannian.Penrose.Minkowski.chart_refl
+#print axioms PseudoRiemannian.Penrose.Minkowski.minkowski_ricciAt
+#print axioms PseudoRiemannian.Penrose.Minkowski.minkowski_nullRicci
+#print axioms PseudoRiemannian.Penrose.Minkowski.line
+#print axioms PseudoRiemannian.Penrose.Minkowski.line_mfderiv
+#print axioms PseudoRiemannian.Penrose.Minkowski.line_geodesic
+#print axioms PseudoRiemannian.Penrose.Minkowski.minkowski_futureNullComplete
+#print axioms PseudoRiemannian.Penrose.Minkowski.minkowski_exists_futureNull
+#print axioms PseudoRiemannian.Penrose.Minkowski.slice0
+#print axioms PseudoRiemannian.Penrose.Minkowski.slice_noncompact
+#print axioms PseudoRiemannian.Penrose.Minkowski.slice0_noncompact
+#print axioms PseudoRiemannian.Penrose.Minkowski.minkowski_timelikeCauchy_slice
+#print axioms PseudoRiemannian.Penrose.Minkowski.minkowski_timelikeCauchy_slice0
+#print axioms PseudoRiemannian.Penrose.Minkowski.minkowski_no_trapped_surface_direct
+#print axioms PseudoRiemannian.Penrose.Minkowski.minkowski_no_trapped_surface_optical
+#print axioms PseudoRiemannian.Penrose.Minkowski.minkowski_timeAxis
+#print axioms PseudoRiemannian.Penrose.Minkowski.SphereTwo
+#print axioms PseudoRiemannian.Penrose.Minkowski.roundEmbedding
+#print axioms PseudoRiemannian.Penrose.Minkowski.roundEmbedding_contMDiff
+#print axioms PseudoRiemannian.Penrose.Minkowski.roundEmbedding_isEmbedding
+#print axioms PseudoRiemannian.Penrose.Minkowski.roundEmbedding_time
+#print axioms PseudoRiemannian.Penrose.Minkowski.roundEmbedding_range
+#print axioms PseudoRiemannian.Penrose.Minkowski.roundEmbedding_spacelike
+#print axioms PseudoRiemannian.Penrose.Minkowski.round_normal
+#print axioms PseudoRiemannian.Penrose.Minkowski.round_not_trapped_direct
+#print axioms PseudoRiemannian.Penrose.Minkowski.round_not_trapped_optical
