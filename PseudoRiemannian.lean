@@ -114,6 +114,7 @@ import PseudoRiemannian.Matter.EnergyConditions.PenroseNextTubeExample
 import PseudoRiemannian.Matter.EnergyConditions.PenroseIntrinsicCurveSection
 import PseudoRiemannian.Matter.EnergyConditions.PenroseIntrinsicFermiExtension
 import PseudoRiemannian.Matter.EnergyConditions.PenroseIntrinsicTubeCover
+import PseudoRiemannian.Matter.EnergyConditions.PenroseLocalTheorem
 
 /-!
 # PseudoRiemannian
