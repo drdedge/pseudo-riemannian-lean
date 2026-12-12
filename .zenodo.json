@@ -1,0 +1,27 @@
+{
+  "upload_type": "software",
+  "title": "PseudoRiemannian: General Relativity in Lean 4, from Chart-Level Curvature to Penrose's Singularity Theorem with Kruskal and FLRW Witnesses",
+  "version": "v0.6.0",
+  "creators": [
+    {
+      "name": "Edgeley, David S.",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0005-9120-0802"
+    }
+  ],
+  "license": "apache-2.0",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "lean4",
+    "mathlib",
+    "differential-geometry",
+    "pseudo-riemannian-geometry",
+    "general-relativity",
+    "formal-verification",
+    "penrose-singularity-theorem",
+    "lorentzian-geometry",
+    "kruskal-szekeres"
+  ],
+  "description": "<p>PseudoRiemannian is a Lean 4 library, built on Mathlib, for pseudo-Riemannian geometry and general relativity. On open coordinate domains it treats metrics of any signature: Christoffel symbols, the Riemann, Ricci and Einstein tensors, Cartan structure equations for orthonormal coframes, chart transitions, full-shift ADM constraints and evolution, boundary-term variations and a four-dimensional Euler-density transgression. It verifies exact solutions including Kerr, for which it proves Ricci-flatness in Boyer&ndash;Lindquist and ingoing Kerr&ndash;Schild coordinates.</p><p>Release v0.6.0 contains a formal proof of Penrose's singularity theorem on a connected, Hausdorff, second-countable smooth four-manifold without boundary, with a time-oriented C<sup>4</sup> Lorentzian metric, null Ricci convergence, a noncompact Cauchy set and a nonempty compact C<sup>3</sup> spacelike trapped surface. Two focusing estimates share the global argument. Minkowski space tests the hypotheses in a future null complete spacetime. A Kruskal spacetime (vacuum) and a contracting dust FLRW spacetime (strict null convergence) realize every hypothesis; in the FLRW model the exact affine lifetime 3/5 is computed independently of the theorem. The reviewer's index <code>PseudoRiemannian/MainResults.lean</code> restates the headline theorems. CI checks a selected axiom audit, an axiom check of every constant, a <code>leanchecker</code> kernel replay and independent SymPy cross-checks.</p><p>AI-assistance disclosure: this software and its accompanying manuscript were developed with substantial assistance from large language models, including Gemini (Google), ChatGPT and Codex (OpenAI) and Claude (Anthropic), which drafted Lean proofs, documentation, scripts and manuscript text and produced reviews under the author's direction. The author is responsible for the definitions, statements and interpretation of the results; the Lean kernel checks the proofs relative to those definitions.</p>"
+}

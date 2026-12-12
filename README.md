@@ -35,7 +35,7 @@ Smooth orthogonal splitting from global hyperbolicity and the global Hawking and
 - [Ingoing Kerr–Schild coordinates](PseudoRiemannian/Solutions/KerrSchildVacuum.lean) extend the vacuum and Kretschmann identities across the horizons, including the region between the roots of Δ.
 - [Full-shift ADM evolution](PseudoRiemannian/Hypersurface/ADMEvolutionEinstein.lean) establishes both directions of the pointwise equivalence with Einstein's equations for a symmetric source in 3+1 dimensions.
 
-The current selected audit covers 1780 declarations. The two independent symbolic checks cover 113 identities and test cases in `verify_sympy.py` and 32 in `verify_adm.py`. See the [proof guide](docs/HORIZONS_ADM_PENROSE.md) for hypotheses, limitations and verification commands. To check this revision, use the current checkout without switching to the baseline tag.
+The `v0.6.0` selected audit covers 1,791 declarations. The two independent symbolic checks cover 113 identities and test cases in `verify_sympy.py` and 32 in `verify_adm.py`. See the [proof guide](docs/HORIZONS_ADM_PENROSE.md) for hypotheses, limitations and verification commands. The [build commands](#build--verify-locally) below check out this release.
 
 ---
 
@@ -60,7 +60,7 @@ Add to your project's `lakefile.toml` (with `lean-toolchain` set to `leanprover/
 [[require]]
 name = "PseudoRiemannian"
 git = "https://github.com/drdedge/pseudo-riemannian-lean.git"
-rev = "v0.5.0"
+rev = "v0.6.0"
 ```
 
 Then import and use:
@@ -79,12 +79,12 @@ example (M : ℝ) {x : Fin 4 → ℝ} (hx : x ∈ schwarzschildDomain M) (μ ν 
 
 ### Build & verify locally
 
-These Bash commands reproduce the `v0.5.0` baseline with Git, elan and Python 3.12. For the latest default branch, omit `git switch --detach v0.5.0`.
+These Bash commands reproduce the `v0.6.0` release with Git, elan and Python 3.12. For the latest default branch, omit `git switch --detach v0.6.0`.
 
 ```bash
 git clone https://github.com/drdedge/pseudo-riemannian-lean.git
 cd pseudo-riemannian-lean
-git switch --detach v0.5.0
+git switch --detach v0.6.0
 python3 -m venv .lake/python
 source .lake/python/bin/activate
 python3 -m pip install sympy==1.14.0 mpmath==1.3.0
@@ -197,11 +197,11 @@ If you use `PseudoRiemannian` in research or formalization work, please cite (ma
 ```bibtex
 @software{pseudoriemannian_lean_2026,
   author  = {Edgeley, David S.},
-  title   = {PseudoRiemannian: Chart-Level Pseudo-Riemannian Geometry and General Relativity in Lean 4},
+  title   = {PseudoRiemannian: General Relativity in Lean 4, from Chart-Level Curvature to Penrose's Singularity Theorem with Kruskal and FLRW Witnesses},
   year    = {2026},
   url     = {https://github.com/drdedge/pseudo-riemannian-lean},
   orcid   = {https://orcid.org/0009-0005-9120-0802},
-  version = {0.5.0}
+  version = {0.6.0}
 }
 ```
 
