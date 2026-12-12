@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    # Also verify the Penrose follow-up when stacked on the horizon and ADM work.
-    branches: [main, research/horizon-evolution-and-focusing]
+    branches: [main]
 
 jobs:
   build-and-audit:
