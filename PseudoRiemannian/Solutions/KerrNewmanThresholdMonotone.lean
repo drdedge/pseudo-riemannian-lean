@@ -1078,7 +1078,8 @@ theorem knCriticalSpin_charge_zero_sub_le (β : ℝ) {M : ℝ} (hM : 0 < M) :
 
 /-- **The charge derivative of the critical spin vanishes at `Q = 0`.** For `0 < M` and every
 `β`, `Q ↦ knCriticalSpin β M Q` has (two-sided) derivative `0` at `Q = 0`; in fact
-`χ_c(Q) - χ_c(0) = O(Q²)`. Nothing is stated about differentiability at `Q ≠ 0`. -/
+`χ_c(Q) - χ_c(0) = O(Q²)`. Differentiability at `Q ≠ 0` is in
+`KerrNewmanCriticalSpinRegularity.lean`. -/
 theorem hasDerivAt_knCriticalSpin_zero (β : ℝ) {M : ℝ} (hM : 0 < M) :
     HasDerivAt (knCriticalSpin β M) 0 0 := by
   obtain ⟨C, -, δ, hδ, hlow⟩ := knCriticalSpin_charge_zero_sub_le β hM

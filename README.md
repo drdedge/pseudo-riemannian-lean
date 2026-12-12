@@ -1,5 +1,9 @@
 # PseudoRiemannian
 
+**Research snapshot 74a325d** · [Verification report and reproduction commands](verification-report/VERIFICATION.md)
+
+This snapshot adds the analytic dependence of the critical Kerr–Newman spin on signed charge, the mixed Maxwell threshold, and angular determinant and crossing lemmas for stealth Schwarzschild–de Sitter. The coupling estimates and the covariant field-equation reduction are analytical arguments in the companion preprints. See the report for the scope of the formal proofs. The original library overview follows.
+
 [![Lean 4 Build & Audit](https://github.com/drdedge/pseudo-riemannian-lean/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/drdedge/pseudo-riemannian-lean/actions/workflows/ci.yml)
 [![API Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://drdedge.github.io/pseudo-riemannian-lean/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)

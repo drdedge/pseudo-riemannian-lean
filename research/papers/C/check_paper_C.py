@@ -1,13 +1,15 @@
-"""Spot-check of every displayed formula in paper_C.tex.
+"""Check the baseline formulas and tables of Paper C. Charged additions are checked in P1.
 
-Run:  python research/papers/C/check_paper_C.py
-(SymPy and mpmath are in user site-packages; do not use `python -I`.)
+Run with python -I research/papers/C/check_paper_C.py
 
 Each check prints PASS/FAIL with the equation label it supports. Exact checks use SymPy;
 numerical ones use mpmath at 40 digits. Units M = 1 throughout. Orientation: the Lean one
 (lower epsilon_0123 = +1 in the Carter frame), i.e. G + beta P = 48 Re[(1 + i beta) Z^2] with
 Z = I + iJ = M (r + i y)^3 / Sigma^3, y = a cos(theta).
 """
+import site
+site.addsitedir(site.getusersitepackages())
+
 import sympy as sp
 import mpmath as mp
 

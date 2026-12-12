@@ -104,6 +104,7 @@ import PseudoRiemannian.MainResults
 import PseudoRiemannian.Matter.Horndeski.FabFourFLRW
 -- Programme F (research): Laguerre inequality for real-rooted quartics
 import PseudoRiemannian.Matter.Horndeski.LaguerreQuartic
+import PseudoRiemannian.Matter.Horndeski.StealthAngular
 
 -- Programme B: hidden symmetries (Killing tensors, Killing-Yano / principal tensor, Carter constant)
 import PseudoRiemannian.Symmetry.KillingTensor
@@ -144,6 +145,8 @@ import PseudoRiemannian.Solutions.KerrNewmanInvariants
 import PseudoRiemannian.Solutions.KerrNewmanThreshold
 import PseudoRiemannian.Solutions.KerrNewmanThresholdConverse
 import PseudoRiemannian.Solutions.KerrNewmanThresholdMonotone
+import PseudoRiemannian.Solutions.KerrNewmanCriticalSpinRegularity
+import PseudoRiemannian.Solutions.KerrNewmanMaxwellThreshold
 
 -- Programme G: Newman–Penrose scalars and Petrov types (research/gr-g-newman-penrose)
 import PseudoRiemannian.NP.Basic

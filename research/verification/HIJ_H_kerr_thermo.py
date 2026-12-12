@@ -82,7 +82,7 @@ check("Jacobian sanity: dM/dM = 1, dM/da|_M = 0, da/dM|_a = 0", zero(dM(M) - 1) 
 check("First law (M): T dS/dM + Omega_H dJ/dM = 1", zero(T * dM(S) + OmH * dM(J) - 1))
 check("First law (a): T dS/da + Omega_H dJ/da = 0", zero(T * da(S) + OmH * da(J)))
 # (M, a) -> (S, J) is a local diffeomorphism on the open sub-extremal region, so the 1-form identity
-# dM = T dS + Omega_H dJ can be read as T = dM/dS|_J (referee remark, REFEREE_fable_HJ.md item 1).
+# dM = T dS + Omega_H dJ can be read as T = dM/dS|_J.
 jacSJ = dM(S) * da(J) - da(S) * dM(J)
 check("Jacobian d(S,J)/d(M,a) = 2 pi M (r+ + M + (M^2+a^2)/sqrt(M^2-a^2)) > 0",
       zero(jacSJ - 2 * sp.pi * M * (rp + M + (M**2 + a**2) / D)),

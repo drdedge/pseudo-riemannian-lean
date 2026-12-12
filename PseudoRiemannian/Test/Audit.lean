@@ -1043,6 +1043,9 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.partialDeriv_r_th_of_ne
 #print axioms PseudoRiemannian.faraday_knPotential
 #print axioms PseudoRiemannian.knFieldX_sq_add_knFieldY_sq
+#print axioms PseudoRiemannian.frameMaxwellMixed_radial
+#print axioms PseudoRiemannian.knMaxwellMixed_eq_poly
+#print axioms PseudoRiemannian.knMaxwellMixed_exterior_pos_iff
 #print axioms PseudoRiemannian.knFaraday_eq
 #print axioms PseudoRiemannian.transpose_mul_antisymm6_mul_apply
 #print axioms PseudoRiemannian.faraday_knPotential_frame
@@ -1657,6 +1660,12 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Horndeski.laguerre_rootedQuartic
 #print axioms PseudoRiemannian.Horndeski.not_rootedQuartic_of_neg_local_max
 
+-- Timelike stealth SdS angular determinant and crossing line
+#print axioms PseudoRiemannian.Horndeski.stealthCut_mem
+#print axioms PseudoRiemannian.Horndeski.stealthAngularDet_neg_iff
+#print axioms PseudoRiemannian.Horndeski.stealthAngularDet_radius
+#print axioms PseudoRiemannian.Horndeski.stealth_crossing_not_rooted
+
 -- Programme E: KerrNewmanThresholdConverse, exact zero set (E-08)
 #print axioms PseudoRiemannian.knMixedPoly_eq_zero_iff_of_horizon_poles
 
@@ -1689,3 +1698,22 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.kn_exterior_neg_neg_spin
 #print axioms PseudoRiemannian.kn_exterior_neg_iff_criticalSpin_lt_abs
 #print axioms PseudoRiemannian.kn_gaussBonnet_add_pontryagin_exterior_neg_iff_criticalSpin_lt_abs
+
+-- Programme E: KerrNewmanCriticalSpinRegularity (E-08, chi_c analytic in the charge)
+#print axioms PseudoRiemannian.hasDerivAt_knPole_spin
+#print axioms PseudoRiemannian.hasDerivAt_knPole_charge
+#print axioms PseudoRiemannian.knPoleChargeDeriv_charge_zero
+#print axioms PseudoRiemannian.knPoleSpinDeriv_neg
+#print axioms PseudoRiemannian.knHorizonPoleH_abs_criticalSpin
+#print axioms PseudoRiemannian.knPoleSpinDeriv_criticalSpin_neg
+#print axioms PseudoRiemannian.continuousAt_knCriticalSpin
+#print axioms PseudoRiemannian.contDiffAt_omega_knCriticalSpin
+#print axioms PseudoRiemannian.analyticAt_knCriticalSpin
+#print axioms PseudoRiemannian.contDiffAt_knCriticalSpin
+#print axioms PseudoRiemannian.hasDerivAt_knCriticalSpin
+#print axioms PseudoRiemannian.deriv_knCriticalSpin
+#print axioms PseudoRiemannian.contDiffOn_knCriticalSpin
+#print axioms PseudoRiemannian.analyticOnNhd_knCriticalSpin
+#print axioms PseudoRiemannian.contDiffOn_one_knCriticalSpin
+#print axioms PseudoRiemannian.continuousOn_deriv_knCriticalSpin_Ioo
+#print axioms PseudoRiemannian.continuousOn_deriv_knCriticalSpin

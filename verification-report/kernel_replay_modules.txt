@@ -1,162 +1,176 @@
-﻿[1/162] ok     PseudoRiemannian.Analysis.Inextendibility
-[2/162] ok     PseudoRiemannian.Analysis.EndpointLimits
-[3/162] ok     PseudoRiemannian.Analysis.BangToCrunch
-[4/162] ok     PseudoRiemannian.Analysis.InextendibilityCurvatureOperator
-[5/162] ok     PseudoRiemannian.Basic.Atlas
-[6/162] ok     PseudoRiemannian.Analysis.InextendibilityExamples
-[7/162] ok     PseudoRiemannian.Basic.CovariantDeriv
-[8/162] ok     PseudoRiemannian.Basic.Christoffel
-[9/162] ok     PseudoRiemannian.Basic.Bianchi
-[10/162] ok     PseudoRiemannian.Basic.CurvatureDefs
-[11/162] ok     PseudoRiemannian.Basic.Diffeomorphism.Basic
-[12/162] ok     PseudoRiemannian.Basic.Diffeomorphism.Curvature
-[13/162] ok     PseudoRiemannian.Basic.MetricField
-[14/162] ok     PseudoRiemannian.Basic.Geodesic
-[15/162] ok     PseudoRiemannian.Basic.PartialDeriv
-[16/162] ok     PseudoRiemannian.Basic.Riemann
-[17/162] ok     PseudoRiemannian.Basic.RicciEinstein
-[18/162] ok     PseudoRiemannian.Basic.Sanity
-[19/162] ok     PseudoRiemannian.Diagonal.Basic
-[20/162] ok     PseudoRiemannian.Basic.WeylKretschmann
-[21/162] ok     PseudoRiemannian.Diagonal.Curvature
-[22/162] ok     PseudoRiemannian.DoubleCopy.KerrWeylDoubleCopy
-[23/162] ok     PseudoRiemannian.DoubleCopy.KerrSchildFlat
-[24/162] ok     PseudoRiemannian.DoubleCopy.KerrSchildSingleCopy
-[25/162] ok     PseudoRiemannian.Examples.AddYourOwnMetric
-[26/162] ok     PseudoRiemannian.Frame.BianchiClassA.Connection
-[27/162] ok     PseudoRiemannian.Frame.BianchiClassA.Curvature
-[28/162] ok     PseudoRiemannian.Frame.Coframe
-[29/162] ok     PseudoRiemannian.Frame.Equivalence
-[30/162] ok     PseudoRiemannian.Frame.Cartan
-[31/162] ok     PseudoRiemannian.Hypersurface.ChartTransport
-[32/162] ok     PseudoRiemannian.Hypersurface.ADM
-[33/162] ok     PseudoRiemannian.Hypersurface.ADMCurvature
-[34/162] ok     PseudoRiemannian.Hypersurface.Constraints
-[35/162] ok     PseudoRiemannian.Hypersurface.GaussCodazzi
-[36/162] ok     PseudoRiemannian.Hypersurface.CongruenceKinematics
-[37/162] ok     PseudoRiemannian.Hypersurface.GaussianNormal
-[38/162] ok     PseudoRiemannian.Hypersurface.Lapse
-[39/162] ok     PseudoRiemannian.Hypersurface.GeneralRaychaudhuri
-[40/162] ok     PseudoRiemannian.Hypersurface.LapseCosmology.BianchiI
-[41/162] ok     PseudoRiemannian.Hypersurface.LapseCosmology.Helpers
-[42/162] ok     PseudoRiemannian.Hypersurface.LapseCosmology.FLRW
-[43/162] ok     PseudoRiemannian.Hypersurface.LapseCurvature.GaussCodazzi
-[44/162] ok     PseudoRiemannian.Hypersurface.LapseCurvature.Constraints
-[45/162] ok     PseudoRiemannian.Hypersurface.LapseCosmology.KantowskiSachs
-[46/162] ok     PseudoRiemannian.Hypersurface.LevelSet.GaussWeingarten
-[47/162] ok     PseudoRiemannian.Hypersurface.LevelSet.GaussCodazzi
-[48/162] ok     PseudoRiemannian.Hypersurface.LevelSet.Basic
-[49/162] ok     PseudoRiemannian.Hypersurface.Raychaudhuri
-[50/162] ok     PseudoRiemannian.Integral.AtlasIntegral
-[51/162] ok     PseudoRiemannian.Integral.ADMVariation
-[52/162] ok     PseudoRiemannian.Integral.ChernGaussBonnet.BoxIdentity
-[53/162] ok     PseudoRiemannian.Integral.ChernGaussBonnet.AdaptedCoframe
-[54/162] ok     PseudoRiemannian.Integral.ChernGaussBonnet.LeviCivita3
-[55/162] ok     PseudoRiemannian.Integral.ChernGaussBonnet.LeviCivita4
-[56/162] ok     PseudoRiemannian.Integral.ChernGaussBonnet.MyersBoundary
-[57/162] ok     PseudoRiemannian.Integral.ChernGaussBonnet.MyersCosmology
-[58/162] ok     PseudoRiemannian.Integral.ChernGaussBonnet.PfaffianIdentity
-[59/162] ok     PseudoRiemannian.Integral.ChernGaussBonnet.MyersSplit
-[60/162] ok     PseudoRiemannian.Integral.ChernGaussBonnet.PfaffianAlgebra
-[61/162] ok     PseudoRiemannian.Integral.ChernGaussBonnet.TransgressionDiv
-[62/162] ok     PseudoRiemannian.Integral.EinsteinHilbert
-[63/162] ok     PseudoRiemannian.Integral.ChernGaussBonnet.TransgressionDef
-[64/162] ok     PseudoRiemannian.Integral.PalatiniVariation
-[65/162] ok     PseudoRiemannian.Integral.FirstVariation
-[66/162] ok     PseudoRiemannian.Integral.Minisuperspace
-[67/162] ok     PseudoRiemannian.MainResults
-[68/162] ok     PseudoRiemannian.Integral.VolumeDivergence
-[69/162] ok     PseudoRiemannian.Integral.ParamCalculus
-[70/162] ok     PseudoRiemannian.MathlibBridgeLocal
-[71/162] ok     PseudoRiemannian.MathlibBridge
-[72/162] ok     PseudoRiemannian.MathlibBridgeMetric
-[73/162] ok     PseudoRiemannian.Matter.DoubleDualRiemann.FLRW
-[74/162] ok     PseudoRiemannian.Matter.DoubleDualRiemann.General
-[75/162] ok     PseudoRiemannian.Matter.CosmologyMatter
-[76/162] ok     PseudoRiemannian.Matter.EnergyConditions.CausalStructure
-[77/162] ok     PseudoRiemannian.Matter.EnergyConditions.Caustic
-[78/162] ok     PseudoRiemannian.Matter.EnergyConditions.Basic
-[79/162] ok     PseudoRiemannian.Matter.EnergyConditions.NullFocusing
-[80/162] ok     PseudoRiemannian.Matter.EnergyConditions.FocusingInstances
-[81/162] ok     PseudoRiemannian.Matter.EnergyConditions.Focusing
-[82/162] ok     PseudoRiemannian.Matter.EnergyConditions.Singularity
-[83/162] ok     PseudoRiemannian.Matter.EnergyConditions.SingularityWitnesses
-[84/162] ok     PseudoRiemannian.Matter.Horndeski.FabFourFLRW
-[85/162] ok     PseudoRiemannian.Matter.Horndeski.LaguerreQuartic
-[86/162] ok     PseudoRiemannian.Matter.KantowskiSachsMatter
-[87/162] ok     PseudoRiemannian.Matter.ScalarTensorFLRW
-[88/162] ok     PseudoRiemannian.Matter.StressEnergy
-[89/162] ok     PseudoRiemannian.Maxwell.Basic
-[90/162] ok     PseudoRiemannian.Maxwell.Conservation
-[91/162] ok     PseudoRiemannian.NP.Basic
-[92/162] ok     PseudoRiemannian.Maxwell.Frame
-[93/162] ok     PseudoRiemannian.NP.FLRW
-[94/162] ok     PseudoRiemannian.NP.Kerr
-[95/162] ok     PseudoRiemannian.NP.Invariance
-[96/162] ok     PseudoRiemannian.NP.InvariantJ
-[97/162] ok     PseudoRiemannian.NP.KerrLinks
-[98/162] ok     PseudoRiemannian.NP.Metric
-[99/162] ok     PseudoRiemannian.NP.PPWave
-[100/162] ok     PseudoRiemannian.NP.WeylBridge
-[101/162] ok     PseudoRiemannian.Solutions.BianchiIX
-[102/162] ok     PseudoRiemannian.Solutions.BianchiKasner
-[103/162] ok     PseudoRiemannian.Solutions.CarterMetric
-[104/162] ok     PseudoRiemannian.Solutions.CarterMetricKerr
-[105/162] ok     PseudoRiemannian.Solutions.CarterMetricHiddenSymmetry
-[106/162] ok     PseudoRiemannian.Solutions.CarterMetricKerrAlgebra
-[107/162] ok     PseudoRiemannian.Solutions.CarterMetricKerrNewmanCharged
-[108/162] ok     PseudoRiemannian.Solutions.CarterMetricKerrNewmanPullback
-[109/162] ok     PseudoRiemannian.Solutions.CarterMetricKerrNewmanTower
-[110/162] ok     PseudoRiemannian.Solutions.CarterMetricKerrRadial
-[111/162] ok     PseudoRiemannian.Solutions.CarterMetricKerrPullback
-[112/162] ok     PseudoRiemannian.Solutions.CarterMetricKerrSeparation
-[113/162] ok     PseudoRiemannian.Solutions.CarterMetricKerrWitness
-[114/162] ok     PseudoRiemannian.Solutions.CarterMetricKerrTower
-[115/162] ok     PseudoRiemannian.Solutions.DeSitter
-[116/162] ok     PseudoRiemannian.Solutions.GaussBonnetSolutions
-[117/162] ok     PseudoRiemannian.Solutions.FLRW
-[118/162] ok     PseudoRiemannian.Solutions.Geodesics
-[119/162] ok     PseudoRiemannian.Solutions.KantowskiSachs
-[120/162] ok     PseudoRiemannian.Solutions.Kerr
-[121/162] ok     PseudoRiemannian.Solutions.KerrDual
-[122/162] ok     PseudoRiemannian.Solutions.KerrGeodesics
-[123/162] ok     PseudoRiemannian.Solutions.KerrGeodesicsEndpoint
-[124/162] ok     PseudoRiemannian.Solutions.KerrGeodesicsRing
-[125/162] ok     PseudoRiemannian.Solutions.KerrGradientInvariants
-[126/162] ok     PseudoRiemannian.Solutions.KerrInvariants
-[127/162] ok     PseudoRiemannian.Solutions.KerrMixedInvariant
-[128/162] ok     PseudoRiemannian.Solutions.KerrNewmanInvariants
-[129/162] ok     PseudoRiemannian.Solutions.KerrNewman
-[130/162] ok     PseudoRiemannian.Solutions.KerrNewmanLimits
-[131/162] ok     PseudoRiemannian.Solutions.KerrNewmanMaxwell
-[132/162] ok     PseudoRiemannian.Solutions.KerrNewmanMetric
-[133/162] ok     PseudoRiemannian.Solutions.KerrNewmanTetrad
-[134/162] ok     PseudoRiemannian.Solutions.KerrNewmanThreshold
-[135/162] ok     PseudoRiemannian.Solutions.KerrNewmanThresholdConverse
-[136/162] ok     PseudoRiemannian.Solutions.KerrNewmanThresholdMonotone
-[137/162] ok     PseudoRiemannian.Solutions.KerrSpecification
-[138/162] ok     PseudoRiemannian.Solutions.KerrTetrad
-[139/162] ok     PseudoRiemannian.Solutions.Minkowski
-[140/162] ok     PseudoRiemannian.Solutions.PPWave
-[141/162] ok     PseudoRiemannian.Solutions.ReissnerNordstrom
-[142/162] ok     PseudoRiemannian.Solutions.ReissnerNordstromMaxwell
-[143/162] ok     PseudoRiemannian.Solutions.Schwarzschild
-[144/162] ok     PseudoRiemannian.Solutions.SchwarzschildDeSitter
-[145/162] ok     PseudoRiemannian.Solutions.StaticSpherical
-[146/162] ok     PseudoRiemannian.Solutions.TimeFunctions
-[147/162] ok     PseudoRiemannian.Symmetry.KillingTensor
-[148/162] ok     PseudoRiemannian.Symmetry.KillingYano
-[149/162] ok     PseudoRiemannian.Symmetry.LorentzForce
-[150/162] ok     PseudoRiemannian.Symmetry.KillingYanoTheorems
-[151/162] ok     PseudoRiemannian.Symmetry.LowerCovDeriv
-[152/162] ok     PseudoRiemannian.Symmetry.Pullback
-[153/162] ok     PseudoRiemannian.Test.Audit
-[154/162] ok     PseudoRiemannian.Test.FullAudit
-[155/162] ok     PseudoRiemannian.Thermo.KerrHorizon
-[156/162] ok     PseudoRiemannian.Test.Instantiation
-[157/162] ok     PseudoRiemannian.Thermo.KerrHorizonCurvature
-[158/162] ok     PseudoRiemannian.Thermo.KerrWaldEntropy
-[159/162] ok     PseudoRiemannian.Thermo.KerrWaldCrossSection
-[160/162] ok     PseudoRiemannian.Waves.InvariantBlindness
-[161/162] ok     PseudoRiemannian.Waves.KretschmannBridge
-[162/162] ok     PseudoRiemannian.Waves.PlaneWaveGeodesics
+umbrella PseudoRiemannian: import-only, skipped
+umbrella PseudoRiemannian.Basic.Diffeomorphism: import-only, skipped
+umbrella PseudoRiemannian.Frame.BianchiClassA: import-only, skipped
+umbrella PseudoRiemannian.Hypersurface.LapseCosmology: import-only, skipped
+umbrella PseudoRiemannian.Hypersurface.LapseCurvature: import-only, skipped
+umbrella PseudoRiemannian.Hypersurface.LevelSet: import-only, skipped
+umbrella PseudoRiemannian.Integral.ChernGaussBonnet: import-only, skipped
+umbrella PseudoRiemannian.Matter.DoubleDualRiemann: import-only, skipped
+umbrella PseudoRiemannian.Matter.EnergyConditions: import-only, skipped
+165 leaf modules, 9 umbrella modules; replaying 165 with 3 parallel process(es).
+[1/165] ok     PseudoRiemannian.Analysis.Inextendibility (36 s)
+[2/165] ok     PseudoRiemannian.Analysis.BangToCrunch (36 s)
+[3/165] ok     PseudoRiemannian.Analysis.EndpointLimits (37 s)
+[4/165] ok     PseudoRiemannian.Analysis.InextendibilityCurvatureOperator (32 s)
+[5/165] ok     PseudoRiemannian.Analysis.InextendibilityExamples (32 s)
+[6/165] ok     PseudoRiemannian.Basic.Atlas (32 s)
+[7/165] ok     PseudoRiemannian.Basic.CovariantDeriv (21 s)
+[8/165] ok     PseudoRiemannian.Basic.Christoffel (22 s)
+[9/165] ok     PseudoRiemannian.Basic.Bianchi (22 s)
+[10/165] ok     PseudoRiemannian.Basic.CurvatureDefs (25 s)
+[11/165] ok     PseudoRiemannian.Basic.Diffeomorphism.Basic (26 s)
+[12/165] ok     PseudoRiemannian.Basic.Diffeomorphism.Curvature (26 s)
+[13/165] ok     PseudoRiemannian.Basic.PartialDeriv (25 s)
+[14/165] ok     PseudoRiemannian.Basic.MetricField (25 s)
+[15/165] ok     PseudoRiemannian.Basic.Geodesic (26 s)
+[16/165] ok     PseudoRiemannian.Basic.RicciEinstein (19 s)
+[17/165] ok     PseudoRiemannian.Basic.Riemann (19 s)
+[18/165] ok     PseudoRiemannian.Basic.Sanity (19 s)
+[19/165] ok     PseudoRiemannian.Basic.WeylKretschmann (21 s)
+[20/165] ok     PseudoRiemannian.Diagonal.Basic (20 s)
+[21/165] ok     PseudoRiemannian.Diagonal.Curvature (20 s)
+[22/165] ok     PseudoRiemannian.DoubleCopy.KerrWeylDoubleCopy (19 s)
+[23/165] ok     PseudoRiemannian.DoubleCopy.KerrSchildFlat (20 s)
+[24/165] ok     PseudoRiemannian.DoubleCopy.KerrSchildSingleCopy (20 s)
+[25/165] ok     PseudoRiemannian.Frame.BianchiClassA.Curvature (31 s)
+[26/165] ok     PseudoRiemannian.Examples.AddYourOwnMetric (32 s)
+[27/165] ok     PseudoRiemannian.Frame.BianchiClassA.Connection (32 s)
+[28/165] ok     PseudoRiemannian.Frame.Coframe (39 s)
+[29/165] ok     PseudoRiemannian.Frame.Equivalence (39 s)
+[30/165] ok     PseudoRiemannian.Frame.Cartan (39 s)
+[31/165] ok     PseudoRiemannian.Hypersurface.ChartTransport (33 s)
+[32/165] ok     PseudoRiemannian.Hypersurface.ADM (34 s)
+[33/165] ok     PseudoRiemannian.Hypersurface.ADMCurvature (35 s)
+[34/165] ok     PseudoRiemannian.Hypersurface.Constraints (34 s)
+[35/165] ok     PseudoRiemannian.Hypersurface.CongruenceKinematics (34 s)
+[36/165] ok     PseudoRiemannian.Hypersurface.GaussCodazzi (33 s)
+[37/165] ok     PseudoRiemannian.Hypersurface.GaussianNormal (34 s)
+[38/165] ok     PseudoRiemannian.Hypersurface.GeneralRaychaudhuri (34 s)
+[39/165] ok     PseudoRiemannian.Hypersurface.Lapse (34 s)
+[40/165] ok     PseudoRiemannian.Hypersurface.LapseCosmology.BianchiI (33 s)
+[41/165] ok     PseudoRiemannian.Hypersurface.LapseCosmology.Helpers (33 s)
+[42/165] ok     PseudoRiemannian.Hypersurface.LapseCosmology.FLRW (34 s)
+[43/165] ok     PseudoRiemannian.Hypersurface.LapseCurvature.GaussCodazzi (37 s)
+[44/165] ok     PseudoRiemannian.Hypersurface.LapseCurvature.Constraints (38 s)
+[45/165] ok     PseudoRiemannian.Hypersurface.LapseCosmology.KantowskiSachs (39 s)
+[46/165] ok     PseudoRiemannian.Hypersurface.LevelSet.GaussWeingarten (40 s)
+[47/165] ok     PseudoRiemannian.Hypersurface.LevelSet.GaussCodazzi (40 s)
+[48/165] ok     PseudoRiemannian.Hypersurface.LevelSet.Basic (41 s)
+[49/165] ok     PseudoRiemannian.Hypersurface.Raychaudhuri (39 s)
+[50/165] ok     PseudoRiemannian.Integral.AtlasIntegral (39 s)
+[51/165] ok     PseudoRiemannian.Integral.ADMVariation (40 s)
+[52/165] ok     PseudoRiemannian.Integral.ChernGaussBonnet.BoxIdentity (36 s)
+[53/165] ok     PseudoRiemannian.Integral.ChernGaussBonnet.AdaptedCoframe (37 s)
+[54/165] ok     PseudoRiemannian.Integral.ChernGaussBonnet.LeviCivita3 (36 s)
+[55/165] ok     PseudoRiemannian.Integral.ChernGaussBonnet.LeviCivita4 (37 s)
+[56/165] ok     PseudoRiemannian.Integral.ChernGaussBonnet.MyersBoundary (37 s)
+[57/165] ok     PseudoRiemannian.Integral.ChernGaussBonnet.MyersCosmology (37 s)
+[58/165] ok     PseudoRiemannian.Integral.ChernGaussBonnet.MyersSplit (37 s)
+[59/165] ok     PseudoRiemannian.Integral.ChernGaussBonnet.PfaffianIdentity (36 s)
+[60/165] ok     PseudoRiemannian.Integral.ChernGaussBonnet.PfaffianAlgebra (37 s)
+[61/165] ok     PseudoRiemannian.Integral.ChernGaussBonnet.TransgressionDiv (31 s)
+[62/165] ok     PseudoRiemannian.Integral.EinsteinHilbert (30 s)
+[63/165] ok     PseudoRiemannian.Integral.ChernGaussBonnet.TransgressionDef (31 s)
+[64/165] ok     PseudoRiemannian.Integral.PalatiniVariation (23 s)
+[65/165] ok     PseudoRiemannian.Integral.FirstVariation (23 s)
+[66/165] ok     PseudoRiemannian.Integral.Minisuperspace (23 s)
+[67/165] ok     PseudoRiemannian.MainResults (27 s)
+[68/165] ok     PseudoRiemannian.Integral.VolumeDivergence (27 s)
+[69/165] ok     PseudoRiemannian.Integral.ParamCalculus (28 s)
+[70/165] ok     PseudoRiemannian.MathlibBridgeLocal (29 s)
+[71/165] ok     PseudoRiemannian.MathlibBridge (29 s)
+[72/165] ok     PseudoRiemannian.MathlibBridgeMetric (29 s)
+[73/165] ok     PseudoRiemannian.Matter.DoubleDualRiemann.General (29 s)
+[74/165] ok     PseudoRiemannian.Matter.DoubleDualRiemann.FLRW (30 s)
+[75/165] ok     PseudoRiemannian.Matter.CosmologyMatter (30 s)
+[76/165] ok     PseudoRiemannian.Matter.EnergyConditions.CausalStructure (29 s)
+[77/165] ok     PseudoRiemannian.Matter.EnergyConditions.Caustic (29 s)
+[78/165] ok     PseudoRiemannian.Matter.EnergyConditions.Basic (29 s)
+[79/165] ok     PseudoRiemannian.Matter.EnergyConditions.Focusing (32 s)
+[80/165] ok     PseudoRiemannian.Matter.EnergyConditions.NullFocusing (32 s)
+[81/165] ok     PseudoRiemannian.Matter.EnergyConditions.FocusingInstances (32 s)
+[82/165] ok     PseudoRiemannian.Matter.EnergyConditions.Singularity (38 s)
+[83/165] ok     PseudoRiemannian.Matter.EnergyConditions.SingularityWitnesses (38 s)
+[84/165] ok     PseudoRiemannian.Matter.Horndeski.FabFourFLRW (39 s)
+[85/165] ok     PseudoRiemannian.Matter.Horndeski.StealthAngular (40 s)
+[86/165] ok     PseudoRiemannian.Matter.Horndeski.LaguerreQuartic (40 s)
+[87/165] ok     PseudoRiemannian.Matter.KantowskiSachsMatter (40 s)
+[88/165] ok     PseudoRiemannian.Matter.StressEnergy (45 s)
+[89/165] ok     PseudoRiemannian.Maxwell.Basic (44 s)
+[90/165] ok     PseudoRiemannian.Matter.ScalarTensorFLRW (46 s)
+[91/165] ok     PseudoRiemannian.NP.Basic (38 s)
+[92/165] ok     PseudoRiemannian.Maxwell.Frame (39 s)
+[93/165] ok     PseudoRiemannian.Maxwell.Conservation (40 s)
+[94/165] ok     PseudoRiemannian.NP.FLRW (34 s)
+[95/165] ok     PseudoRiemannian.NP.Invariance (43 s)
+[96/165] ok     PseudoRiemannian.NP.InvariantJ (48 s)
+[97/165] ok     PseudoRiemannian.NP.Kerr (32 s)
+[98/165] ok     PseudoRiemannian.NP.KerrLinks (32 s)
+[99/165] ok     PseudoRiemannian.NP.Metric (29 s)
+[100/165] ok     PseudoRiemannian.NP.PPWave (23 s)
+[101/165] ok     PseudoRiemannian.NP.WeylBridge (25 s)
+[102/165] ok     PseudoRiemannian.Solutions.BianchiIX (24 s)
+[103/165] ok     PseudoRiemannian.Solutions.BianchiKasner (22 s)
+[104/165] ok     PseudoRiemannian.Solutions.CarterMetric (27 s)
+[105/165] ok     PseudoRiemannian.Solutions.CarterMetricHiddenSymmetry (38 s)
+[106/165] ok     PseudoRiemannian.Solutions.CarterMetricKerr (32 s)
+[107/165] ok     PseudoRiemannian.Solutions.CarterMetricKerrAlgebra (36 s)
+[108/165] ok     PseudoRiemannian.Solutions.CarterMetricKerrNewmanCharged (31 s)
+[109/165] ok     PseudoRiemannian.Solutions.CarterMetricKerrNewmanPullback (31 s)
+[110/165] ok     PseudoRiemannian.Solutions.CarterMetricKerrNewmanTower (30 s)
+[111/165] ok     PseudoRiemannian.Solutions.CarterMetricKerrPullback (34 s)
+[112/165] ok     PseudoRiemannian.Solutions.CarterMetricKerrRadial (33 s)
+[113/165] ok     PseudoRiemannian.Solutions.CarterMetricKerrSeparation (37 s)
+[114/165] ok     PseudoRiemannian.Solutions.CarterMetricKerrTower (37 s)
+[115/165] ok     PseudoRiemannian.Solutions.CarterMetricKerrWitness (37 s)
+[116/165] ok     PseudoRiemannian.Solutions.DeSitter (40 s)
+[117/165] ok     PseudoRiemannian.Solutions.FLRW (44 s)
+[118/165] ok     PseudoRiemannian.Solutions.GaussBonnetSolutions (43 s)
+[119/165] ok     PseudoRiemannian.Solutions.Geodesics (43 s)
+[120/165] ok     PseudoRiemannian.Solutions.KantowskiSachs (40 s)
+[121/165] ok     PseudoRiemannian.Solutions.Kerr (41 s)
+[122/165] ok     PseudoRiemannian.Solutions.KerrDual (29 s)
+[123/165] ok     PseudoRiemannian.Solutions.KerrGeodesics (33 s)
+[124/165] ok     PseudoRiemannian.Solutions.KerrGeodesicsEndpoint (31 s)
+[125/165] ok     PseudoRiemannian.Solutions.KerrGeodesicsRing (45 s)
+[126/165] ok     PseudoRiemannian.Solutions.KerrGradientInvariants (32 s)
+[127/165] ok     PseudoRiemannian.Solutions.KerrInvariants (31 s)
+[128/165] ok     PseudoRiemannian.Solutions.KerrMixedInvariant (33 s)
+[129/165] ok     PseudoRiemannian.Solutions.KerrNewmanCriticalSpinRegularity (38 s)
+[130/165] ok     PseudoRiemannian.Solutions.KerrNewman (48 s)
+[131/165] ok     PseudoRiemannian.Solutions.KerrNewmanInvariants (44 s)
+[132/165] ok     PseudoRiemannian.Solutions.KerrNewmanLimits (42 s)
+[133/165] ok     PseudoRiemannian.Solutions.KerrNewmanMaxwell (39 s)
+[134/165] ok     PseudoRiemannian.Solutions.KerrNewmanMaxwellThreshold (31 s)
+[135/165] ok     PseudoRiemannian.Solutions.KerrNewmanMetric (31 s)
+[136/165] ok     PseudoRiemannian.Solutions.KerrNewmanTetrad (32 s)
+[137/165] ok     PseudoRiemannian.Solutions.KerrNewmanThreshold (32 s)
+[138/165] ok     PseudoRiemannian.Solutions.KerrNewmanThresholdConverse (36 s)
+[139/165] ok     PseudoRiemannian.Solutions.KerrNewmanThresholdMonotone (39 s)
+[140/165] ok     PseudoRiemannian.Solutions.KerrSpecification (40 s)
+[141/165] ok     PseudoRiemannian.Solutions.KerrTetrad (44 s)
+[142/165] ok     PseudoRiemannian.Solutions.Minkowski (40 s)
+[143/165] ok     PseudoRiemannian.Solutions.PPWave (39 s)
+[144/165] ok     PseudoRiemannian.Solutions.ReissnerNordstrom (38 s)
+[145/165] ok     PseudoRiemannian.Solutions.ReissnerNordstromMaxwell (39 s)
+[146/165] ok     PseudoRiemannian.Solutions.Schwarzschild (35 s)
+[147/165] ok     PseudoRiemannian.Solutions.SchwarzschildDeSitter (36 s)
+[148/165] ok     PseudoRiemannian.Solutions.StaticSpherical (35 s)
+[149/165] ok     PseudoRiemannian.Solutions.TimeFunctions (31 s)
+[150/165] ok     PseudoRiemannian.Symmetry.KillingTensor (35 s)
+[151/165] ok     PseudoRiemannian.Symmetry.KillingYano (37 s)
+[152/165] ok     PseudoRiemannian.Symmetry.KillingYanoTheorems (35 s)
+[153/165] ok     PseudoRiemannian.Symmetry.LorentzForce (36 s)
+[154/165] ok     PseudoRiemannian.Symmetry.LowerCovDeriv (37 s)
+[155/165] ok     PseudoRiemannian.Symmetry.Pullback (35 s)
+[156/165] ok     PseudoRiemannian.Test.Audit (34 s)
+[157/165] ok     PseudoRiemannian.Test.FullAudit (37 s)
+[158/165] ok     PseudoRiemannian.Test.Instantiation (37 s)
+[159/165] ok     PseudoRiemannian.Thermo.KerrHorizon (32 s)
+[160/165] ok     PseudoRiemannian.Thermo.KerrHorizonCurvature (38 s)
+[161/165] ok     PseudoRiemannian.Thermo.KerrWaldCrossSection (39 s)
+[162/165] ok     PseudoRiemannian.Thermo.KerrWaldEntropy (32 s)
+[163/165] ok     PseudoRiemannian.Waves.InvariantBlindness (26 s)
+[164/165] ok     PseudoRiemannian.Waves.KretschmannBridge (25 s)
+[165/165] ok     PseudoRiemannian.Waves.PlaneWaveGeodesics (22 s)
+OK: leanchecker replayed 165 leaf modules, one per process, in 30.7 min; 9 import-only umbrella modules skipped.
