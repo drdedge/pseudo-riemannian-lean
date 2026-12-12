@@ -3,7 +3,7 @@
 Base revision c737a8acaa6784122ea5ec7d92d94a4463895c25 includes PRs 56–58.
 Read [the assumption ledger](docs/PENROSE_EQUIVALENCE.md), [the proof guide](docs/PENROSE_INTRINSIC.md)
 and [current status](STATUS.md) before extending either comparison.
-PRs #59–62 merged through `6ac6cf3`. Start further work from the updated main branch. Preserve existing
+PRs #59–63 merged through `c53ae11`. Start further work from the updated main branch. Preserve existing
 uncommitted work and cached Lean objects. Keep unrelated research checkouts independent.
 
 ## Recovery and verification
@@ -56,8 +56,19 @@ been preserved. Use a single writer for the shared Lake build directory.
    and rules out trapping by both routes. `Examples/PenroseSphere` realizes
    every other input on a concrete surface. `Examples/PenroseSphereExpansion`
    provides a local sign check with the same mean curvature definition.
-   Milne uses the split layer only. Next model work could test nonzero
-   Ricci curvature in a contracting cosmology. Further generality requires
+   Milne uses the split layer only. `Examples/FLRWWitness` realizes a second
+   complete set of inputs on negative cosmic time. `FLRWRicci` proves
+   strict null convergence. `FLRWDust` derives the trace-reversed dust
+   identity. `FLRWNormals` computes the signs and `FLRWBound` classifies
+   the normalized directions. Keep the inward comparison bound conditional
+   on the direction of the ray selected by Penrose.
+   `FLRWTime` and `FLRWExact` solve the time law and construct both rays.
+   `FLRWLifetime` identifies their common endpoint 3/5 in the normalization
+   fixed at t = −1. `FLRWLimit` excludes endpoints in the given manifold
+   and computes the comoving Ricci limit. Keep the geodesic calculation
+   independent of the global comparisons. Only `flrw_exact_direct` and
+   `flrw_exact_optical` combine the two proofs for the selected ray.
+   Further generality requires
    investigating the Fermi jet regularity cost, dimension dependence and
    independent characterizations of the second fundamental form.
 5. Treat smooth orthogonal splitting, a global Hawking theorem, and

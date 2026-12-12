@@ -306,6 +306,98 @@ without using the incompleteness conclusions. It checks the normalized
 trace separately from the global hypotheses and requires the designated
 comparison for each of the four closed applications.
 
+### Contracting dust FLRW
+
+The [second full example](../PseudoRiemannian/Examples/FLRWWitness.lean)
+uses the open half-space $t<0$ with time orientation $W=\partial_t$ and
+metric $-dt^2+a(t)^2|dx|^2$, where $a(t)=(-t)^{2/3}$. The [metric and
+embedding](../PseudoRiemannian/Examples/FLRWCore.lean) use Cartesian spatial
+coordinates. All smoothness claims concern negative time. The older
+[FLRW chart API](../PseudoRiemannian/Solutions/FLRW.lean) asks for a scale
+factor that is C² on the entire real line.
+
+The [Cauchy proof](../PseudoRiemannian/Examples/FLRWCauchy.lean) uses
+strictly increasing cosmic time. If a timelike curve missed $t=-1$,
+one tail would have bounded time with a positive lower bound on the
+scale factor. Monotone combinations of time and spatial coordinates then
+force an endpoint in the domain. The whole slice is noncompact.
+
+The [coordinate curvature calculation](../PseudoRiemannian/Examples/FLRWRicci.lean)
+gives $R_{00}=-3\ddot a/a$, $R_{ii}=a\ddot a+2\dot a^2$ for spatial
+indices and zero mixed components. In units $8\pi G=1$ with $\Lambda=0$,
+[FLRWDust](../PseudoRiemannian/Examples/FLRWDust.lean) verifies
+the trace-reversed dust equation as a quadratic identity for every tangent $v$.
+
+$$
+\operatorname{Ric}(v,v)=\frac{4}{3t^2}
+  \left(g(v,W)^2+\tfrac12g(v,v)\right).
+$$
+
+Thus a nonzero null vector has strictly positive contraction
+$4(v^0)^2/(3t^2)$. The two Penrose applications use the weak inequality.
+The audit checks the strict result and the dust identity separately.
+
+At $t=-1$, $a=1$ and $\dot a=-2/3$. The [trapped surface](../PseudoRiemannian/Examples/FLRWTrapped.lean)
+is the coordinate sphere $|x|=2$. [FLRWNormals](../PseudoRiemannian/Examples/FLRWNormals.lean)
+exhibits both directions at every point. [FLRWBound](../PseudoRiemannian/Examples/FLRWBound.lean)
+proves these exhaust the future null normals normalized by $g(u,W)=-1$.
+
+| Direction | Initial vector | Expansion | Penrose upper bound |
+| --- | --- | ---: | ---: |
+| Outward | $(1,x/2)$ | $-1/3$ | $6$ |
+| Inward | $(1,-x/2)$ | $-7/3$ | $6/7$ |
+
+Each comparison selects one ray. It gives the upper bound $6$ without
+a direction assumption and $6/7$ if that ray points inward. Neither
+estimate alone specifies the direction or gives an exact lifetime.
+
+There is also a direct check on this prediction. For any future null
+geodesic starting at $t=-1$ with $t'(0)=1$, the [time equation](../PseudoRiemannian/Examples/FLRWTime.lean)
+gives $a(t)t'=1$, hence $(-t(\lambda))^{5/3}=1-5\lambda/3$.
+Positivity of the left side forces $\lambda<3/5$. Conversely, fix
+$|x_0|=2$ and $n=\pm x_0/2$. The [explicit solution](../PseudoRiemannian/Examples/FLRWExact.lean)
+for $\lambda<3/5$ is
+
+$$
+q=(1-5\lambda/3)^{1/5}, \qquad t=-q^3,\qquad x=x_0+3(1-q)n.
+$$
+
+Lean verifies the initial conditions and the affine null geodesic equation
+in every chart. Thus [`sphere_solution_iff`](../PseudoRiemannian/Examples/FLRWLifetime.lean)
+establishes solvability on $[0,L]$ for $L\geq0$ exactly when $L<3/5$.
+Geodesic uniqueness rules out earlier noncontinuation for any solution
+with those data. In particular the ray selected by either Penrose proof
+has lifetime $3/5$. The dependency audit checks the comparison and the
+geodesic calculation separately before checking their combination.
+
+Along each explicit ray, [the endpoint calculation](../PseudoRiemannian/Examples/FLRWLimit.lean)
+gives $t\to0^-$ and $\mathrm{Ric}(W,W)=2/(3t^2)\to+\infty$ as
+$\lambda\uparrow3/5$. Continuity of cosmic time already excludes any
+endpoint in this manifold. The argument leaves the question of isometric
+extensions to larger manifolds open.
+
+```lean
+import PseudoRiemannian.Examples.FLRWWitness
+open PseudoRiemannian.Penrose.FLRWWitness
+
+#check flrw_hypotheses
+#check flrw_nullRicci_pos
+#check flrw_ricci_dust
+#check exists_two_normalized_normals
+#check flrw_not_futureNullComplete
+#check flrw_not_futureNullComplete_optical
+#print FLRWBoundedRay
+#check flrw_affine_bound_direct
+#check flrw_affine_bound_optical
+#check cosmicTime_law
+#check sphere_solution_iff
+#check sphere_lifetime_eq
+#check sphereRay_comoving_ricci_tendsto
+#check sphereRay_no_continuation
+#check flrw_exact_direct
+#check flrw_exact_optical
+```
+
 For mathematical context see [Penrose (1965)](https://doi.org/10.1103/PhysRevLett.14.57)
 and [Senovilla and Garfinkle (2015)](https://doi.org/10.1088/0264-9381/32/12/124008).
 

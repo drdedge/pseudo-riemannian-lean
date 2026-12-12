@@ -26,6 +26,17 @@ future null expansions. The Ricci tensor vanishes also on the horizons.
 apply the direct and optical proofs of the classical theorem to deduce future
 null incompleteness.
 
+## Contracting dust in the classical formulation
+
+[FLRWWitness](../PseudoRiemannian/Examples/FLRWWitness.lean) gives a second
+instance of the manifold theorem. The slice $t=-1$ is noncompact and
+Cauchy. Its radius-two sphere is trapped. Whereas the Kruskal metric has
+zero Ricci tensor, the [FLRW metric](../PseudoRiemannian/Examples/FLRWRicci.lean)
+has positive Ricci contraction on every nonzero null tangent. See the
+[comparison of normalized directions](PENROSE_EQUIVALENCE.md#contracting-dust-flrw)
+and the separate [exact lifetime proof](../PseudoRiemannian/Examples/FLRWLifetime.lean)
+for the two rays from every sphere point.
+
 ## Contracting Milne quotient
 
 The [Milne example](../PseudoRiemannian/Matter/EnergyConditions/PenroseMilnePenrose.lean) has event space
