@@ -1,12 +1,16 @@
 # Penrose incompleteness in a split spacetime
 
-For the theorem from a tangent-bundle metric, timelike Cauchy crossing,
-null convergence and a trapped embedding, see the [equivalence proof](PENROSE_EQUIVALENCE.md).
-The split and atlas presentations below describe intermediate results.
+For the [classical theorem](PENROSE_EQUIVALENCE.md), import `PseudoRiemannian.Penrose`.
+It treats a smooth four-manifold with a C⁴ Lorentzian metric and a compact C³
+trapped surface. The proof constructs a topological splitting from timelike
+Cauchy crossing. It requires no smooth orthogonal splitting.
 
-For the concrete Milne example and the hypotheses now derived from more basic data, see [Constructing the Penrose hypotheses](PENROSE_GEOMETRY.md).
-
-The [direct proof](../PseudoRiemannian/Matter/EnergyConditions/PenroseTheorem.lean) and the [optical proof](../PseudoRiemannian/Matter/EnergyConditions/PenroseOptical.lean) have the same hypotheses and conclusion. All three entry points below are in `PseudoRiemannian.Penrose.Surface.InitialNormals`.
+This page covers earlier theorems in `PseudoRiemannian.Penrose.Surface.InitialNormals`.
+The [direct index estimate](../PseudoRiemannian/Matter/EnergyConditions/PenroseTheorem.lean)
+and [optical comparison](../PseudoRiemannian/Matter/EnergyConditions/PenroseOptical.lean)
+give two proofs of the focusing bound. They share the causal, geodesic and compactness
+arguments. See [Constructing the Penrose hypotheses](PENROSE_GEOMETRY.md)
+for the contracting Milne example.
 
 | Theorem | Geometric input for the length estimate | What Lean derives |
 | --- | --- | --- |
@@ -39,7 +43,13 @@ All three theorems use the following data.
 
 The [adapted-chart property](../PseudoRiemannian/Matter/EnergyConditions/PenroseAdapted.lean) in the first two theorems is a spacetime hypothesis independent of the trapped surface. For each compact achronal future null segment, one member of the supplied atlas must contain the segment, make its affine coordinates linear, and have constant metric components and vanishing Christoffel symbols along that line, including short two-sided germs at the ends. Different segments may use different charts. Curvature away from and on the line is unrestricted by this coordinate normalization. [The surface construction](../PseudoRiemannian/Matter/EnergyConditions/PenroseAdaptedSurface.lean) transports the initial frame and constructs the two surface edges in this chart.
 
-**Remaining generality.** The two comparison theorems here start with a split spacetime equipped with this atlas. It does not construct a smooth Cauchy splitting from abstract global hyperbolicity, prove a general Fermi coordinate existence theorem, or identify the finite-chain causal relation with every conventional definition of causal reachability. The third theorem offers an alternative for presentations where compatible variations and a vector index sign are already available. The earlier [Schwarzschild calculation](HORIZONS_ADM_PENROSE.md) is a separate example and has not been used as a witness to all of these hypotheses.
+**Scope of these assumptions.** The first two theorems use a supplied split atlas
+with adapted charts. The third takes a vector index inequality as input.
+The [event-space construction](PENROSE_INTRINSIC.md) instead assembles tubes
+across ordinary charts and temporarily extends the atlas. The
+[classical proof](PENROSE_EQUIVALENCE.md) derives compact diamonds from the
+Cauchy hypothesis and constructs the surface data without a global labelling.
+The [Schwarzschild calculation](HORIZONS_ADM_PENROSE.md) is a separate example.
 
 ## Proof outline
 

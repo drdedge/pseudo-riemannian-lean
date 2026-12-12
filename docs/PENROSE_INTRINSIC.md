@@ -1,8 +1,11 @@
 # Penrose incompleteness from event-space data
 
-For the theorem from a tangent-bundle metric, timelike Cauchy crossing,
-null convergence and a trapped embedding, see the [equivalence proof](PENROSE_EQUIVALENCE.md).
-The split and atlas presentations below describe intermediate results.
+For the [classical theorem](PENROSE_EQUIVALENCE.md), import `PseudoRiemannian.Penrose`.
+The `C4Metric` theorems start with a time-oriented C⁴ Lorentzian metric on a
+smooth four-manifold, a noncompact Cauchy set tested on timelike curves,
+null convergence and a compact C³ trapped surface. They derive the extra
+causal and chart data listed below. This page explains the intermediate
+event-space construction.
 
 The earlier event-space entry points in [PenroseLocalTheorem](../PseudoRiemannian/Matter/EnergyConditions/PenroseLocalTheorem.lean)
 are `SpacetimeAtlas.penrose_curves_direct` and `penrose_curves_optical`
@@ -55,8 +58,10 @@ take `TubeCondition` in place of `MetricCover`. They are useful when tube
 coordinates are already available for the normal segments of interest.
 
 The [earlier entry points](../PseudoRiemannian/Matter/EnergyConditions/PenroseNextTheorem.lean)
-`penrose_direct` and `penrose_optical` remain available for explicit
-normal fields with local pair data.
+`SpacetimeAtlas.CauchyData.penrose_direct` and
+`SpacetimeAtlas.CauchyData.penrose_optical` use `RegularArcCharts` and explicit
+normal fields with local pair data. The classical entry points with the
+same short names live in `C4Metric`.
 
 ## What the proofs construct
 
@@ -96,8 +101,9 @@ normal fields with local pair data.
    the initial data over the time intervals $[0,-2/\theta(a)]$ has compact
    image if every normal survives to its bound. These compact images would
    cover the closed frontier of the chronological future, contradicting
-   noncompactness of that frontier. The direct index estimate and the
-   optical Jacobi comparison supply the bound independently.
+   noncompactness of that frontier. The [direct index estimate and the optical Jacobi comparison](../PseudoRiemannian/Matter/EnergyConditions/PenroseClassicalComparison.lean)
+   prove the focusing bound in two ways. Both use the same geometric
+   constructions and global compactness argument.
 
 ## Scope of the additional constructions
 
@@ -107,8 +113,11 @@ orientation and continuous time coframes. It uses neither graph closedness
 nor compactness of diamonds. Here `CurveReaches` uses finite concatenations
 of C¹ causal pieces whose temporal component is strictly positive.
 Each piece has C¹ chart germs at both endpoints. Distinct pieces need
-not have matching velocities. The result does not cover arbitrary locally
-Lipschitz causal curves.
+not have matching velocities. With the same orientation and time-coframe
+conditions and a C³ metric cover,
+[`lipschitzReaches_iff_curveReaches_of_c3`](../PseudoRiemannian/Matter/EnergyConditions/ClassicalLipschitz.lean)
+also identifies the endpoints reachable by locally Lipschitz causal curves.
+The replacement curve can have a different image.
 
 * [Push-up](../PseudoRiemannian/Matter/EnergyConditions/PenroseIntrinsicCausal.lean)
   reduces the problem to achronal subarcs with null velocity through both endpoints.
@@ -180,7 +189,7 @@ hypotheses need not already contain any Fermi coordinates.
 Together with `MetricCover`, the earlier `RealizesRegularTubes` condition
 implies `TubeCondition` for the fixed-atlas argument. The local-cover
 proofs do not require either chart realization assumption.
-The latter still require a noncompact Cauchy set, the smooth and metric
+The event-space theorems still require a noncompact Cauchy set, the smooth and metric
 covers, the stated causal and curvature assumptions and the trapped
 surface. Constructing a smooth orthogonal splitting from abstract global
 hyperbolicity remains open.

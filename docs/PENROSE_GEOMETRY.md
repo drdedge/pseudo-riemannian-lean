@@ -1,14 +1,21 @@
 # Constructing the Penrose hypotheses
 
-For the theorem from a tangent-bundle metric, timelike Cauchy crossing,
-null convergence and a trapped embedding, see the [equivalence proof](PENROSE_EQUIVALENCE.md).
-The split and atlas presentations below describe intermediate results.
+The [classical theorem](PENROSE_EQUIVALENCE.md) treats dimension four, a C⁴
+Lorentzian metric and a C³ trapped surface. The examples below exercise
+different parts of the formalization.
 
-The [two comparison arguments](PENROSE.md) give a finite maximal affine lifetime. This extension builds the required geometry in three settings. The Milne example supplies all inputs to both proofs. The general results on splitting and adapted coordinates still have hypotheses.
+## Minkowski space in the classical formulation
 
-The [event-space extension](PENROSE_INTRINSIC.md) constructs the timelike flow and allows the two normal directions to exchange labels between patches.
+In [`PseudoRiemannian.Penrose.Minkowski`](../PseudoRiemannian/Examples/PenroseMinkowski.lean),
+the constant-time slices are Cauchy, the zero slice is noncompact, and null
+convergence holds. `minkowski_futureNullComplete` proves future null completeness.
+Consequently `minkowski_no_trapped_surface_direct` and
+`minkowski_no_trapped_surface_optical` exclude a nonempty compact boundaryless
+C³ spacelike embedded two-surface with both future null expansions negative.
+This tests the background hypotheses and the completeness definition.
+The trapped example below uses the [split formulation](PENROSE.md).
 
-## A concrete spacetime
+## Contracting Milne quotient
 
 The [Milne example](../PseudoRiemannian/Matter/EnergyConditions/PenroseMilnePenrose.lean) has event space
 $M=\mathbb R\times(\mathbb R\times(\mathbb R/\mathbb Z)^2)$.
@@ -32,7 +39,7 @@ The [lift criterion](../PseudoRiemannian/Matter/EnergyConditions/PenroseMilneCau
 
 The inequality bounds axial displacement by the proper-time difference. The remaining spatial directions are compact and the condition is closed. Hence every diamond is compact. For general models the [local compact graph criterion](../PseudoRiemannian/Matter/EnergyConditions/PenroseCausalCurve.lean) transfers diamond compactness under an additional local hypothesis.
 
-### Trapping and two independent checks
+### Two focusing estimates and an explicit lifetime
 
 At $\tau=1,x=0$ the [compact torus](../PseudoRiemannian/Matter/EnergyConditions/PenroseMilneTrapSurface.lean) has initial null normals $(\cosh y,\pm1,-\sinh y,0)$ and expansion $-1$ in both directions. Zero connection in inertial coordinates and [angular rigidity](../PseudoRiemannian/Matter/EnergyConditions/PenroseMilneTrapStraight.lean) keep each normal segment in its initial chart. General null arcs need not remain in that chart.
 
@@ -42,7 +49,7 @@ At $\tau=1,x=0$ the [compact torus](../PseudoRiemannian/Matter/EnergyConditions/
 | `milne_penrose_optical` | The optical comparison gives the same bound. |
 | `exact_lifetime` | Every label has existence interval $[0,1)$ for nonnegative affine times. |
 
-The [explicit solutions](../PseudoRiemannian/Matter/EnergyConditions/PenroseMilneTrapLifetime.lean) have $\tau=1-\lambda$ and $x=\pm\lambda$. Continuity at $\lambda=1$ would force a vanishing exponential. The [dependency check](../PseudoRiemannian/Test/FullAudit.lean) requires each application to use the corresponding general theorem and rejects dependencies on the exact lifetime theorems. The example separates finite affine lifetime from curvature blow-up. It says nothing about an extension into a larger spacetime.
+The comparisons share the global incompleteness proof. The [explicit solutions](../PseudoRiemannian/Matter/EnergyConditions/PenroseMilneTrapLifetime.lean) have $\tau=1-\lambda$ and $x=\pm\lambda$. Continuity at $\lambda=1$ would force a vanishing exponential. The [dependency check](../PseudoRiemannian/Test/FullAudit.lean) requires each application to use the corresponding general theorem and rejects dependencies on the exact lifetime theorems. The example separates finite affine lifetime from curvature blow-up. It says nothing about an extension into a larger spacetime.
 
 ## Moving beyond a supplied product
 
@@ -53,13 +60,20 @@ The [explicit solutions](../PseudoRiemannian/Matter/EnergyConditions/PenroseMiln
 3. The [hitting time](../PseudoRiemannian/Matter/EnergyConditions/PenroseSplitFlow.lean) is continuous. The flow gives a homeomorphism from the product to the event space. Pulling back the original charts preserves the curve equations, orientation and causal relation. The [chronology theorem](../PseudoRiemannian/Matter/EnergyConditions/PenroseChronology.lean) no longer requires the time coordinate to increase differentiably along every timelike curve.
 4. For a connected space, use `FlowGeometry.cauchy` to select the section and `FlowGeometry.incomplete` for a compact C³ trapped surface in the transported atlas with continuous initial data and continuous negative expansions. This also requires continuous time-coframe rows, null convergence and the ordinary chart coverage below. [IncompleteAt](../PseudoRiemannian/Matter/EnergyConditions/PenroseSpacetimeLifetime.lean) expresses nonextension of the resulting affine null ray directly on the original event space.
 
-The splitting is topological. Existence of a complete timelike flow, a smooth splitting and the causal laws from abstract manifold hypotheses remain separate questions.
+The splitting is topological. The [event-space proof](PENROSE_INTRINSIC.md)
+constructs a complete timelike flow. The [Cauchy argument](../PseudoRiemannian/Matter/EnergyConditions/ClassicalCauchyGeometry.lean)
+derives the causal hypotheses from timelike Cauchy crossing with the regularity
+specified in the classical theorem. Smooth orthogonal splitting from abstract
+global hyperbolicity remains open.
 
 ## Constructing adapted coordinates
 
 [RegularArcCharts](../PseudoRiemannian/Matter/EnergyConditions/PenroseRegularCharts.lean) asks that each compact achronal null segment of positive length be contained in an ordinary chart with C⁴ metric and that the atlas contain its C³ reparametrizations. Equality of metric values is needed only on the domain of each reparametrization. Causal antisymmetry implies injectivity of the segment.
 
-The [construction](../PseudoRiemannian/Matter/EnergyConditions/PenroseFermiJetExistence.lean) extends the geodesic a little at each endpoint and solves a linear matrix ODE for a parallel frame with the velocity as first column. Its transverse quadratic correction cancels the connection on the axis. Compactness and injectivity produce a single [smooth tube with smooth inverse](../PseudoRiemannian/Matter/EnergyConditions/PenroseTubeSmooth.lean). The metric components are constant on the axis, with all Christoffel symbols zero there. No specific null tetrad normalization is claimed. The construction does not yet join ambient charts when no single regular chart contains the entire arc.
+The [construction](../PseudoRiemannian/Matter/EnergyConditions/PenroseFermiJetExistence.lean) extends the geodesic a little at each endpoint and solves a linear matrix ODE for a parallel frame with the velocity as first column. Its transverse quadratic correction cancels the connection on the axis. Compactness and injectivity produce a single [C³ tube with C³ inverse](../PseudoRiemannian/Matter/EnergyConditions/PenroseTubeSmooth.lean). The metric components are constant on the axis, with all Christoffel symbols zero there. No specific null tetrad normalization is claimed. The later [multi-chart construction](../PseudoRiemannian/Matter/EnergyConditions/PenroseIntrinsicTubeCover.lean)
+needs a C⁴ metric chart at each point of the compact injective affine null arc.
+It glues local tubes across chart changes. The [temporary atlas extension](PENROSE_INTRINSIC.md)
+removes the requirement that the original atlas already contain the resulting chart.
 
 ## Verification
 

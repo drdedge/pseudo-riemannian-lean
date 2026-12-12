@@ -1,10 +1,13 @@
 # Roadmap and open problems
 
-Items marked `[x]` are implemented on this branch. Module paths are relative to `PseudoRiemannian/`. The [proof guide](docs/HORIZONS_ADM_PENROSE.md) explains the hypotheses of the latest results.
+The [Penrose theorem and assumption ledger](docs/PENROSE_EQUIVALENCE.md)
+give the current statement for a smooth four-manifold with a C⁴ Lorentzian
+metric and a C³ trapped surface. The two focusing estimates share the global
+proof. The [earlier formulations](docs/PENROSE_LEGACY.md) document which
+hypotheses the classical proof discharges. Paths below are relative to
+`PseudoRiemannian/` unless otherwise indicated.
 
-## Next paper (research-grade)
-
-### (a) Trapped surfaces and the Penrose theorem
+## Trapped surfaces and the Penrose theorem
 
 - [x] Define an embedded spacelike two-surface in a split spacetime with orthonormal tangent frames at the centres of its patches.
 - [x] Define two transverse future null normals with local affine extensions. Identify the traces of the two null second fundamental forms with the optical expansions.
@@ -12,34 +15,45 @@ Items marked `[x]` are implemented on this branch. Module paths are relative to 
 - [x] Prove the focusing bound, noncompactness of the frontier in a timelike splitting, and the compactness contradiction under explicit boundary and flow hypotheses.
 - [x] Prove continuous dependence across chart changes, short-time extension and finite maximal lifetime. Derive frontier coverage under survival from compact diamonds and local null geodesic rigidity.
 - [x] Prove [Penrose incompleteness in the split null Fermi presentation](docs/PENROSE.md), including the variational time estimate without a sign hypothesis.
+- [x] Under the same adapted-chart hypothesis, derive the one-corner vector index inequality, solve the projected Jacobi equation and prove the optical bound.
+- [x] Instantiate both split comparisons in the [contracting Milne quotient](docs/PENROSE_GEOMETRY.md), including compact diamonds and an independent exact lifetime. The explicit Schwarzschild calculation is a separate result.
 - [x] Construct a topological Cauchy section from a complete timelike flow and explicit causal assumptions. Transport the metric atlas and prove nonextension on the original event space.
 - [x] Construct adapted null coordinates for segments lying in one ordinary C⁴ metric chart in an atlas closed under C³ reparametrization.
 - [x] Construct a complete timelike flow, multi-chart Fermi tubes and temporary comparison charts. Remove global normal labelling.
 - [x] Prove [the classical four-dimensional theorem](docs/PENROSE_EQUIVALENCE.md) by both comparisons. Derive the old causal assumptions from timelike Cauchy crossing, construct the metric and surface charts, and compare both the hypotheses and bounded conclusions.
 - [x] Identify locally Lipschitz causal reachability with its finite piecewise C¹ counterpart from a C³ metric cover.
-- [ ] Determine whether the metric and surface regularity can be lowered. Treat the construction of a smooth Cauchy temporal function and smooth orthogonal splitting from abstract global hyperbolicity as an independent problem.
-- [x] Under the same adapted-chart hypothesis, derive the one-corner vector index inequality, solve the projected Jacobi equation and prove the optical bound.
-- [x] Instantiate both proofs in the [contracting Milne quotient](docs/PENROSE_GEOMETRY.md), including compact diamonds and an independent exact lifetime. The explicit Schwarzschild calculation is a separate result.
+- [x] Prove the observer-normalized bound and failure of future null completeness for initial data.
+- [x] Prove future null completeness, existence of a noncompact Cauchy slice and null convergence in [Minkowski space](PseudoRiemannian/Examples/PenroseMinkowski.lean). Deduce the absence of closed trapped surfaces by both comparisons.
+- [ ] Instantiate the full `C4Metric` theorem on a spacetime with a closed trapped surface. The Milne torus uses the split interface and the Minkowski example excludes trapping.
+- [ ] Investigate lowering the C⁴ metric and C³ surface regularity to C². Generalizing beyond four spacetime dimensions is also open.
 
-### (b) A manifold layer
+## Separate research in progress
 
-Currently "atlas" results are finite families of charts with declared transitions.
+- [ ] Construct a smooth Cauchy temporal function and smooth orthogonal splitting from abstract global hyperbolicity. The Penrose proof uses a topological splitting.
+- [ ] Prove Hawking's global singularity theorem. The current [timelike focusing estimate](PseudoRiemannian/Matter/EnergyConditions/HawkingFocusing.lean) concerns a Jacobi system, and [proper time on piecewise timelike curves](PseudoRiemannian/Matter/EnergyConditions/HawkingPiecewise.lean) supplies local comparisons.
+- [ ] Prove the Hawking–Penrose singularity theorem. Curvature convergence lemmas alone do not establish the global conclusion.
+
+## Manifolds and integration
+
+The Penrose proof constructs a spacetime atlas on a given manifold. In
+the other direction, the bare `MetricAtlas` is a family indexed by an
+arbitrary type with pairwise transitions.
 
 - [ ] Covering and cocycle conditions on `MetricAtlas` (`Basic/Atlas.lean`): charts cover the space, transitions compose on triple overlaps.
-- [ ] Glue a `MetricAtlas` to Mathlib's `ChartedSpace` / `SmoothManifoldWithCorners` structures (check current Mathlib names before starting).
-- [ ] Partition of unity subordinate to a cover; compare with `AtlasPartitionOfUnity` in `Integral/AtlasIntegral.lean`.
+- [ ] Construct a Mathlib `ChartedSpace` and `IsManifold` from compatible gluing data at the appropriate regularity.
+- [ ] Relate a smooth partition of unity subordinate to a manifold cover to `AtlasPartitionOfUnity` in `Integral/AtlasIntegral.lean`.
 - [ ] A C¹ divergence theorem on closed manifolds. The current `atlasIntegral_divVector_eq_zero` is a sum of per-chart box results.
 - [ ] Chern–Gauss–Bonnet relating `∫ Pf` to `χ`, including corner terms on boxes (`Integral/ChernGaussBonnet/`). Currently only local transgression identities exist.
 
-## Strengthen the current release (quick wins)
+## Verification and documentation
 
-- [x] CI: full-environment `#print axioms` over every declaration in `PseudoRiemannian.*`, not just the selected audit list (`Test/FullAudit.lean`).
-- [x] CI: kernel replay with `leanchecker` (the upstreamed `lean4checker` shipped with the toolchain), one module per process (`scripts/kernel_replay.py`). Not an independent external checker such as `lean4lean`.
-- [x] `PseudoRiemannian/MainResults.lean`: about 25 headline statements plus the trusted definitions in about 300 readable lines.
+- [x] Audit the imported library declarations with `Lean.collectAxioms` and a second dependency traversal (`Test/FullAudit.lean`).
+- [x] Replay modules with the toolchain's `leanchecker`, one module per process (`scripts/kernel_replay.py`). This uses Lean's kernel.
+- [x] Index selected coordinate and focusing statements with their trusted definitions in `MainResults.lean`. Use `PseudoRiemannian.Penrose` for the global theorem.
 - [x] A script that regenerates the paper's numbers (`scripts/paper_numbers.py`: LOC, declaration and tactic counts, audit size). Timings are not regenerated.
 - [x] An "add your own metric" tutorial, for example Schwarzschild in Eddington–Finkelstein coordinates (`docs/TUTORIAL.md`, `Examples/AddYourOwnMetric.lean`).
 
-## Would change a referee's verdict
+## Coordinate examples and benchmarks
 
 - [x] Instantiate both focusing theorems on concrete spacetimes (`Matter/EnergyConditions/FocusingInstances.lean`), via domain-guarded `_onDomain` wrappers whose hypotheses are all discharged:
   - contracting FLRW with comoving `u = ∂_t` and an SEC perfect fluid; concretely the coasting solution `a(t) = -t` (dust `a ∝ (t_c - t)^{2/3}` is not `C^2` at the crunch, so it cannot be fed to `flrw`);

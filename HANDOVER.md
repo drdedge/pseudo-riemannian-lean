@@ -3,7 +3,7 @@
 Base revision c737a8acaa6784122ea5ec7d92d94a4463895c25 includes PRs 56–58.
 Read [the assumption ledger](docs/PENROSE_EQUIVALENCE.md), [the proof guide](docs/PENROSE_INTRINSIC.md)
 and [current status](STATUS.md) before extending either comparison.
-PRs #59 and #60 merged. Start further work from the updated main branch. Preserve existing
+PRs #59–61 merged through `95eed20`. Start further work from the updated main branch. Preserve existing
 uncommitted work and cached Lean objects. Keep unrelated research checkouts independent.
 
 ## Recovery and verification
@@ -21,6 +21,12 @@ Compare the named axiom output against all declarations in Test/Audit.lean
 using the CI parser. The full audit must include the new modules. Require
 independent mathematical review, source hygiene, successful kernel replay
 and green CI on the reviewed head before any merge.
+
+The default build includes `AddYourOwnMetric`. Build the test targets
+above before replay. `Test/PenroseRoutes` counts shared project dependencies
+and distinguishes the two focusing estimates. `Test/FullAudit` checks
+the unrestricted closures, including [legacy exclusions](docs/PENROSE_LEGACY.md)
+and the independent construction of the flat example.
 
 ## Recovery after the classical theorem
 
@@ -42,8 +48,10 @@ been preserved. Use a single writer for the shared Lake build directory.
    sync. Maintain the route and assumption checks in `Test/FullAudit.lean`.
 4. For further generality, investigate the Fermi jet regularity cost,
    independent characterizations of the second fundamental form and
-   a nonvacuity example using the full tangent-bundle interface. The
-   existing Milne example instantiates the split comparisons only.
+   a spacetime with a compact trapped surface on the full tangent-bundle
+   interface. `Examples/PenroseMinkowski` supplies the ambient assumptions
+   and rules out trapping by both routes. `Examples/PenroseSphere` realizes
+   every other input on a concrete surface. Milne uses the split layer only.
 5. Treat smooth orthogonal splitting, a global Hawking theorem, and
    Hawking–Penrose as independent extensions. The current Penrose
    argument needs only a topological splitting constructed internally.
@@ -77,6 +85,6 @@ integral.
   not have unit proper speed. The global clock formula assumes a global
   integral curve. A time slab in Minkowski space illustrates why the
   local existence theorem alone cannot establish completeness.
-* `HawkingPenroseConvergence` closes the timelike cone fibre by fibre.
+* `TimelikeRicciConvergence` closes the timelike cone fibre by fibre.
   The resulting null convergence alone supplies no global Cauchy set.
   Keep the chronology-only argument separate from the Penrose proof.

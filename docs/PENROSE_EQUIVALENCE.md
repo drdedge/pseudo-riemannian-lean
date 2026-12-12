@@ -15,6 +15,11 @@ Then some future null normal u starts an affine geodesic with initial
 velocity u and expansion θ = −g(H,u) < 0. Its lifetime T satisfies
 0 < T ≤ −2/θ and it has no affine future null continuation through T.
 
+The [focused import](../PseudoRiemannian/Penrose.lean) is `import PseudoRiemannian.Penrose`.
+The Cauchy test uses curves on ℝ that are piecewise C¹ on each compact interval.
+Inextendibility here excludes a limit in M at either end. A subsequence
+converging to an event would not by itself give an endpoint.
+
 ## Failure of completeness for initial data
 
 [ClassicalCompleteness](../PseudoRiemannian/Matter/EnergyConditions/ClassicalCompleteness.lean)
@@ -194,6 +199,53 @@ test the exact input list. The dependency audit checks the named constructions
 in each proof and rejects reliance on the other estimate, an independently
 computed lifetime, or the old diamond hypothesis. It also checks the local
 geodesic argument separately for dependence on crossing or incompleteness.
+
+### What the comparisons share
+
+[PenroseRoutes](../PseudoRiemannian/Test/PenroseRoutes.lean) follows constants in
+types and proof bodies, retaining project names (including private names)
+without recursing through external libraries. At [95eed20](https://github.com/drdedge/pseudo-riemannian-lean/commit/95eed202f91427ba5df25307a175887a4288e34f)
+the measured overlap was as follows.
+
+| Root | Project declarations | Shared | Unique to this route |
+| --- | ---: | ---: | ---: |
+| `C4Metric.penrose_direct` | 1,850 | 1,716 (92.8%) | 134 |
+| `C4Metric.penrose_optical` | 1,954 | 1,716 (87.8%) | 238 |
+
+The direct estimate uses `tracedIndexForm_linear_le` and the optical
+estimate uses `time_le_of_screenIndex`. Both proofs rely on the same
+trapping convention, causal geometry, frontier argument and passage to
+the tangent conclusion. The alternatives test the focusing argument.
+They provide no independent validation of those shared steps.
+Run `lake build PseudoRiemannian.Test.PenroseRoutes` to reproduce the counts.
+The [unrestricted audit](../PseudoRiemannian/Test/FullAudit.lean) also
+excludes [ten legacy declarations](PENROSE_LEGACY.md) from all six roots.
+
+### Concrete test of the manifold interface
+
+[PenroseMinkowski](../PseudoRiemannian/Examples/PenroseMinkowski.lean)
+constructs the metric of signature (−,+,+,+) with the constant future
+observer. Each constant-time slice is noncompact and Cauchy. Along a
+timelike test curve, bounded time at one end forces all spatial coordinates
+to have limits there, contradicting inextendibility. Ricci vanishes and
+every event has a normalized future null tangent. Affine lines realize
+all future null initial data in every smooth chart by
+`geodesicAt_change_chart`. These proofs precede the application of Penrose.
+
+The test classes are inhabited. `minkowski_timeAxis` gives an inextendible
+timelike curve through each event. [PenroseSphere](../PseudoRiemannian/Examples/PenroseSphere.lean)
+transports the stereographic charts on Mathlib’s unit sphere to the
+required model space. Its time-zero embedding has injective differential
+and positive induced metric. `round_normal` checks nullness, normalization
+and orthogonality for $e_0 \pm p$ at each point $p$ of its image.
+
+The two `minkowski_no_trapped_surface` corollaries then rule out strict
+future trapping of any surface of the indicated class. Specializing them
+to the round sphere uses no numerical calculation of its expansions.
+This checks the
+ambient inputs and shows that the incompleteness conclusion can fail when
+trapping is omitted. An example satisfying *all* inputs, including strict
+trapping, on the same manifold interface is still open.
 
 For mathematical context see [Penrose (1965)](https://doi.org/10.1103/PhysRevLett.14.57)
 and [Senovilla and Garfinkle (2015)](https://doi.org/10.1088/0264-9381/32/12/124008).

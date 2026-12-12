@@ -7,18 +7,29 @@
 
 **Machine-checked general relativity and pseudo-Riemannian geometry in Lean 4.**
 
-`PseudoRiemannian` is an Apache-2.0 library for differential geometry on open coordinate domains, built on Mathlib (`v4.36.0`). Coordinate metrics can have any signature. For Riemannian and mostly-plus Lorentzian coframes, you can certify a proposed spin connection and use the resulting curvature to prove coordinate identities. The [Kerr](PseudoRiemannian/Solutions/Kerr.lean) and [Bianchi IX](PseudoRiemannian/Solutions/BianchiIX.lean) proofs illustrate this method.
+`PseudoRiemannian` is an Apache-2.0 library for differential geometry on open coordinate domains and on manifolds, built on Mathlib (`v4.36.0`). Coordinate metrics can have any signature. For Riemannian and mostly-plus Lorentzian coframes, you can certify a proposed spin connection and use the resulting curvature to prove coordinate identities. The [Kerr](PseudoRiemannian/Solutions/Kerr.lean) and [Bianchi IX](PseudoRiemannian/Solutions/BianchiIX.lean) proofs illustrate this method.
 
-### Extensions since v0.5.0
+### Penrose’s singularity theorem
+
+Start with `import PseudoRiemannian.Penrose`. The [assumption ledger](docs/PENROSE_EQUIVALENCE.md) explains the scope of the result.
+
+On a connected, Hausdorff, second-countable smooth **four-manifold without boundary** with a **C⁴ Lorentzian metric** and continuous time orientation, assume null Ricci convergence and a noncompact Cauchy set. The set meets each inextendible future piecewise C¹ timelike curve exactly once. If a nonempty compact boundaryless **C³ embedded spacelike two-surface** has both future null expansions strictly negative, then the spacetime is future null incomplete.
+
+The [quantitative theorem](PseudoRiemannian/Matter/EnergyConditions/PenroseClassical.lean) preserves the initial null normal and gives the affine bound $0<T\le 2/|\theta|$. Its [normalized versions](PseudoRiemannian/Matter/EnergyConditions/ClassicalNormalizedTheorem.lean) fix the initial scale by g(u,W) = −1. The [initial value corollaries](PseudoRiemannian/Matter/EnergyConditions/ClassicalCompleteness.lean) rule out a global solution for some future null initial data.
+
+The direct and optical estimates give **two proofs of focusing over a shared global argument**. The [dependency count](PseudoRiemannian/Test/PenroseRoutes.lean) finds 1,716 common declarations, about 93% of the direct proof and 88% of the optical proof. The [global construction](docs/PENROSE_INTRINSIC.md) derives causal antisymmetry and compact diamonds and supplies the flow, temporary Fermi charts and local normal fields. The [legacy guide](docs/PENROSE_LEGACY.md) identifies earlier conditional statements excluded by the audit.
+
+[Flat spacetime](PseudoRiemannian/Examples/PenroseMinkowski.lean) realizes the ambient assumptions and is future null complete. Both estimates therefore exclude compact trapped surfaces there. The [round two-sphere](PseudoRiemannian/Examples/PenroseSphere.lean) realizes every input except strict trapping, with explicit normalized future null normals. The [Milne example](docs/PENROSE_GEOMETRY.md) exercises the split comparison layer. A concrete trapped model for the full manifold theorem remains open, as do smooth orthogonal splitting from global hyperbolicity and the global Hawking and Hawking–Penrose theorems.
+
+### Other extensions since v0.5.0
 
 - [Kerr specification](PseudoRiemannian/Solutions/KerrSpecification.lean) proves the full Boyer–Lindquist matrix and determinant. The zero-spin limit agrees with Schwarzschild on their exact common domain, including the connection and Riemann tensor.
 - [Kerr invariants](PseudoRiemannian/Solutions/KerrInvariants.lean) proves that the squared sum of the Kretschmann and dual contractions diverges as Σ tends to zero in the chart for fixed nonzero mass. [The dual and cancellation path](PseudoRiemannian/Solutions/KerrDual.lean) checks the epsilon convention and gives an explicit approach with zero Kretschmann scalar.
 - [Mathlib connection comparison](docs/MATHLIB_BRIDGE.md) proves local agreement for positive-definite C¹ metrics, including covariant derivatives of differentiable vector fields.
 - [Ingoing Kerr–Schild coordinates](PseudoRiemannian/Solutions/KerrSchildVacuum.lean) extend the vacuum and Kretschmann identities across the horizons, including the region between the roots of Δ.
 - [Full-shift ADM evolution](PseudoRiemannian/Hypersurface/ADMEvolutionEinstein.lean) establishes both directions of the pointwise equivalence with Einstein's equations for a symmetric source in 3+1 dimensions.
-- **[Penrose’s singularity theorem](docs/PENROSE_EQUIVALENCE.md)** in four dimensions. On a smooth spacetime with a C⁴ time-oriented Lorentz metric, a noncompact Cauchy set, null Ricci convergence and a nonempty compact C³ embedded spacelike surface with past timelike mean curvature vector imply future null incompleteness. Both [direct and optical proofs](PseudoRiemannian/Matter/EnergyConditions/PenroseClassical.lean) preserve the initial normal and give the affine bound $0<T\le -2/\theta$. The [normalized versions](PseudoRiemannian/Matter/EnergyConditions/ClassicalNormalizedTheorem.lean) fix the initial scale by g(u,W) = −1. The [initial value corollaries](PseudoRiemannian/Matter/EnergyConditions/ClassicalCompleteness.lean) exhibit failure of global existence for some future null initial data. The Cauchy test uses inextendible piecewise C¹ timelike curves. Lean derives causal antisymmetry and compact diamonds. The [event-space construction](docs/PENROSE_INTRINSIC.md) supplies the flow, temporary Fermi charts and normal fields locally. See the [split comparisons](docs/PENROSE.md), [Milne example](docs/PENROSE_GEOMETRY.md) and [Schwarzschild sphere](docs/HORIZONS_ADM_PENROSE.md).
 
-The current selected audit covers 1598 declarations. The two independent symbolic checks cover 113 identities and test cases in `verify_sympy.py` and 32 in `verify_adm.py`. See the [proof guide](docs/HORIZONS_ADM_PENROSE.md) for hypotheses, limitations and verification commands. To check this revision, use the current checkout without switching to the baseline tag.
+The current selected audit covers 1637 declarations. The two independent symbolic checks cover 113 identities and test cases in `verify_sympy.py` and 32 in `verify_adm.py`. See the [proof guide](docs/HORIZONS_ADM_PENROSE.md) for hypotheses, limitations and verification commands. To check this revision, use the current checkout without switching to the baseline tag.
 
 ---
 
@@ -89,7 +100,7 @@ python3 scripts/paper_numbers.py          # regenerate size / audit counts
 - **Auto-generated HTML API Docs:** https://drdedge.github.io/pseudo-riemannian-lean/ *(built with `doc-gen4` on every push to `main`)*
 - **arXiv Preprint (LaTeX source):** [paper/pseudo-riemannian-lean.tex](paper/pseudo-riemannian-lean.tex) *(see [paper/README.md](paper/README.md) for compilation instructions)*
 - **Reviewer's index of headline results:** [PseudoRiemannian/MainResults.lean](PseudoRiemannian/MainResults.lean) *(each `main_*` theorem restates a headline result and is proved by the library theorem it cites)*
-- **Tutorial: adding your own metric:** [docs/TUTORIAL.md](docs/TUTORIAL.md) *(worked example: Schwarzschild in ingoing Eddington–Finkelstein coordinates, [PseudoRiemannian/Examples/AddYourOwnMetric.lean](PseudoRiemannian/Examples/AddYourOwnMetric.lean); not imported by the `PseudoRiemannian` umbrella)*
+- **Tutorial: adding your own metric:** [docs/TUTORIAL.md](docs/TUTORIAL.md) *(worked example: Schwarzschild in ingoing Eddington–Finkelstein coordinates, [PseudoRiemannian/Examples/AddYourOwnMetric.lean](PseudoRiemannian/Examples/AddYourOwnMetric.lean); included in the default build)*
 - **Design notes:** [docs/BENCHMARK.md](docs/BENCHMARK.md) (Kerr frame route vs coordinate route timing experiment), [docs/MATHLIB_BRIDGE.md](docs/MATHLIB_BRIDGE.md) (proof of agreement with Mathlib's Levi-Civita connection)
 - **Development Log & Compile Times:** [PROGRESS.md](PROGRESS.md)
 - **Roadmap & Open Problems:** [TODO.md](TODO.md)

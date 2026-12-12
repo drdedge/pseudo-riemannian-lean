@@ -1,15 +1,16 @@
 # Preprint: PseudoRiemannian in Lean 4
 
-**Manuscript snapshot.** The counts and scope in the manuscript correspond to [the revision merged in PR #51](https://github.com/drdedge/pseudo-riemannian-lean/tree/14d7882e22e386615bca45d15fdcd801678b5435). Use that commit to reproduce its audit. The later [Kerr–Schild, ADM and Penrose developments](../docs/HORIZONS_ADM_PENROSE.md) are documented separately.
+The [manuscript](pseudo-riemannian-lean.tex) and [bibliography](references.bib) describe the chart library and the later Penrose theorem. Use the checkout corresponding to each result when reproducing measurements.
 
-This directory contains the LaTeX source and BibTeX bibliography for the arXiv paper describing `PseudoRiemannian`:
-
-- [`pseudo-riemannian-lean.tex`](pseudo-riemannian-lean.tex) — arXiv-ready LaTeX manuscript (standard `article` class, `pdflatex` + `bibtex`, no external figure files needed).
-- [`references.bib`](references.bib) — BibTeX bibliography.
+| Revision | Scope | Full audit |
+| --- | --- | --- |
+| [v0.5.0](https://github.com/drdedge/pseudo-riemannian-lean/tree/v0.5.0) | Library organization, timing and baseline evaluation tables | 5,252 constants in 104 modules |
+| [PR #51, 14d7882](https://github.com/drdedge/pseudo-riemannian-lean/tree/14d7882e22e386615bca45d15fdcd801678b5435) | Kerr contractions, Mathlib connection comparison and 97 symbolic checks | 5,466 constants in 110 modules |
+| [PR #61, 95eed20](https://github.com/drdedge/pseudo-riemannian-lean/tree/95eed202f91427ba5df25307a175887a4288e34f) | Penrose theorem and proof dependency counts, 12 December 2026 | 10,255 constants in 390 modules |
 
 ## Building locally
 
-The [repository build instructions](../README.md#build--verify-locally) reproduce the Lean checks and SymPy results for the `v0.5.0` baseline. To build the manuscript from a checkout, run the following from the repository root with pdfLaTeX and BibTeX installed.
+The manuscript's code availability section gives the historical Lean and SymPy commands. See [HANDOVER.md](../HANDOVER.md) for the current checks. To build the manuscript, run the following from the repository root with pdfLaTeX and BibTeX installed.
 
 ```bash
 cd paper
@@ -26,10 +27,18 @@ pdflatex pseudo-riemannian-lean.tex
 
 ## Penrose formalization
 
-The linked manuscript predates the classical theorem. For the later
-development use the [statement, assumption ledger and proof map](../docs/PENROSE_EQUIVALENCE.md)
-and the [verification commands](../HANDOVER.md). The two local comparison
-estimates share causal and global arguments. The [Milne example](../docs/PENROSE_GEOMETRY.md)
-uses the split comparisons. The intrinsic entry points have signature
-tests under abstract mathematical hypotheses. These are different forms
-of evidence and should be reported separately.
+The [statement and assumption ledger](../docs/PENROSE_EQUIVALENCE.md) explain the four-dimensional theorem with a C⁴ Lorentzian metric and a compact embedded C³ spacelike surface. The direct and optical focusing estimates share the causal and global proof. The [Milne quotient](../docs/PENROSE_GEOMETRY.md#contracting-milne-quotient) exercises the earlier theorems with a supplied splitting and a trapped torus.
+
+Three checks added after PR #61 are separate from the historical counts above.
+
+- [PenroseMinkowski.lean](../PseudoRiemannian/Examples/PenroseMinkowski.lean) verifies the intrinsic spacetime and Cauchy hypotheses, null convergence and future null completeness. Both comparisons rule out compact trapped surfaces in this model.
+- [PenroseSphere.lean](../PseudoRiemannian/Examples/PenroseSphere.lean) realizes the remaining embedding and spacelike hypotheses on the unit sphere at time zero. The two radial null normals satisfy the observer normalization.
+- [PenroseRoutes.lean](../PseudoRiemannian/Test/PenroseRoutes.lean) counts the declarations shared by the two proofs and checks for distinct focusing estimates. Counts can change as the proofs evolve.
+
+Run these checks on a checkout containing all three files.
+
+```bash
+lake build PseudoRiemannian.Examples.PenroseSphere PseudoRiemannian.Test.PenroseRoutes
+```
+
+The [Kerr–Schild and ADM notes](../docs/HORIZONS_ADM_PENROSE.md) describe the other extensions beyond the chart snapshot.
