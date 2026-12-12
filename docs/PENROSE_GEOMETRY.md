@@ -2,6 +2,8 @@
 
 The [two comparison arguments](PENROSE.md) give a finite maximal affine lifetime. This extension builds the required geometry in three settings. The Milne example supplies all inputs to both proofs. The general results on splitting and adapted coordinates still have hypotheses.
 
+The [event-space extension](PENROSE_INTRINSIC.md) constructs the timelike flow and allows the two normal directions to exchange labels between patches.
+
 ## A concrete spacetime
 
 The [Milne example](../PseudoRiemannian/Matter/EnergyConditions/PenroseMilnePenrose.lean) has event space

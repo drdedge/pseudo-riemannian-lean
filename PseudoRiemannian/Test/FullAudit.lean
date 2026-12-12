@@ -78,24 +78,43 @@ def closureAxioms (env : Environment) (roots : Array Name) : NameSet × Nat × A
   let (axs, seen, missing) := dependencyClosure env roots
   (axs, seen.size, missing)
 
--- Both Milne applications must use their designated comparison proof
+-- Each application must use its designated comparison proof
 -- without importing the independently computed affine lifetime.
 open PseudoRiemannian.Penrose in
 run_cmd do
   let env := (← getEnv).setExporting false
   let direct := ``Surface.InitialNormals.penrose_of_chronology
   let optical := ``Surface.InitialNormals.penrose_optical_of_chronology
+  let localDirect := ``Surface.InitialNormals.penrose_of_localPairs
+  let localOptical := ``Surface.InitialNormals.penrose_optical_of_localPairs
   for (root, required, other) in
-      [(``Milne.milne_penrose, direct, optical), (``Milne.milne_penrose_optical, optical, direct)] do
+      [(``Milne.milne_penrose, direct, optical),
+       (``Milne.milne_penrose_optical, optical, direct),
+       (``Milne.milne_local_direct, localDirect, localOptical),
+       (``Milne.milne_local_optical, localOptical, localDirect),
+       (``SpacetimeAtlas.CauchyData.penrose_direct, localDirect, localOptical),
+       (``SpacetimeAtlas.CauchyData.penrose_optical, localOptical, localDirect)] do
     let (_, seen, missing) := dependencyClosure env #[root]
     unless missing.isEmpty && seen.contains required do
       throwError "Incomplete comparison dependency check for {root}"
-    for dep in [other, ``Milne.TrapChart.RayCharts.lifetime_lt_one,
+    let directCore := ``Surface.InitialNormals.generator_bound_of_fermi
+    let opticalCore := ``time_le_of_screenIndex
+    let isDirect := required == direct || required == localDirect
+    let core := if isDirect then directCore else opticalCore
+    let otherCore := if isDirect then opticalCore else directCore
+    unless seen.contains core do
+      throwError "Missing comparison estimate {core} for {root}"
+    if root == ``SpacetimeAtlas.CauchyData.penrose_direct ||
+        root == ``SpacetimeAtlas.CauchyData.penrose_optical then
+      unless seen.contains ``SpacetimeAtlas.exists_complete_timelike_flow_of_cover &&
+          seen.contains ``SpacetimeAtlas.exists_complete_timelike_flow do
+        throwError "Missing complete timelike flow construction for {root}"
+    for dep in [other, otherCore, ``Milne.TrapChart.RayCharts.lifetime_lt_one,
         ``Milne.TrapChart.RayCharts.finiteLifetime, ``Milne.TrapChart.RayCharts.lifetime_iff,
         ``Milne.exact_lifetime] do
       if seen.contains dep then
         throwError "Unexpected dependency of {root} on {dep}"
-    logInfo m!"Milne comparison dependencies OK for {root}"
+    logInfo m!"Penrose comparison dependencies OK for {root}"
 
 run_cmd do
   let env := (← getEnv).setExporting false

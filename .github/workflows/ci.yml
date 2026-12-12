@@ -33,8 +33,14 @@ jobs:
           import re, sys
           text = open("audit.log").read()
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          matches = re.findall(r"'([^\n]+)' depends on axioms: \[([^\]]*)\]", text, re.S)
-          assert len(matches) >= 1033, f"Expected >=1033 audited declarations, got {len(matches)}"
+          # Lean prints a separate message for declarations that use no axioms.
+          matches = re.findall(
+              r"'([^\n]+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",
+              text, re.S)
+          expected = set(re.findall(r"^#print axioms (\S+)", open("PseudoRiemannian/Test/Audit.lean").read(), re.M))
+          observed = {name for name, _ in matches}
+          assert expected <= observed, f"Missing axiom reports: {sorted(expected - observed)}"
+          assert len(expected) >= 1191, f"Expected >=1191 audited declarations, got {len(expected)}"
           bad = []
           for name, ax_str in matches:
               axs = {a.strip() for a in ax_str.split(",") if a.strip()}
@@ -44,7 +50,7 @@ jobs:
           if bad:
               print("NON-STANDARD AXIOMS FOUND:", bad)
               sys.exit(1)
-          print(f"OK: {len(matches)} declarations audited; all use only standard axioms.")
+          print(f"OK: {len(expected)} declarations audited; all use only standard axioms.")
           EOF
 
       - name: Full-environment axiom audit (every constant of every PseudoRiemannian module)
