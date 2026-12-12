@@ -119,9 +119,15 @@ import PseudoRiemannian.Matter.EnergyConditions.ClassicalCauchy
 import PseudoRiemannian.Matter.EnergyConditions.ClassicalCausal
 import PseudoRiemannian.Matter.EnergyConditions.ClassicalConfinement
 import PseudoRiemannian.Matter.EnergyConditions.ClassicalCrossing
+import PseudoRiemannian.Matter.EnergyConditions.ClassicalDiamonds
 import PseudoRiemannian.Matter.EnergyConditions.ClassicalEmbedding
 import PseudoRiemannian.Matter.EnergyConditions.ClassicalEscape
 import PseudoRiemannian.Matter.EnergyConditions.ClassicalExit
+import PseudoRiemannian.Matter.EnergyConditions.ClassicalExpansion
+import PseudoRiemannian.Matter.EnergyConditions.ClassicalGaussLemma
+import PseudoRiemannian.Matter.EnergyConditions.ClassicalMeanCurvature
+import PseudoRiemannian.Matter.EnergyConditions.ClassicalNormalNeighbourhood
+import PseudoRiemannian.Matter.EnergyConditions.ClassicalNormalVariation
 import PseudoRiemannian.Matter.EnergyConditions.ClassicalRegularity
 import PseudoRiemannian.Matter.EnergyConditions.ClassicalRicci
 import PseudoRiemannian.Matter.EnergyConditions.ClassicalSpacetime
@@ -133,6 +139,7 @@ import PseudoRiemannian.Matter.EnergyConditions.PenroseClassicalGlobal
 import PseudoRiemannian.Matter.EnergyConditions.PenroseClassicalLimit
 import PseudoRiemannian.Matter.EnergyConditions.PenroseClassicalOrbit
 import PseudoRiemannian.Matter.EnergyConditions.PenroseClassicalSequence
+import PseudoRiemannian.Matter.EnergyConditions.PenroseClassicalTheorem
 
 /-!
 # PseudoRiemannian

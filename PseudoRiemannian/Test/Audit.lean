@@ -1938,6 +1938,11 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timelikeCauchy_iff_section_of_flow
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timelikeCauchy_iff_section
 
+-- ClassicalDiamonds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.chain_diamonds_of_closed_cauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.curve_diamonds_of_closed_cauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.curve_diamonds_iff_closed_cauchy
+
 -- ClassicalEmbedding
 #print axioms PseudoRiemannian.Penrose.C4Metric.embeddedSurface_embed
 #print axioms PseudoRiemannian.Penrose.C4Metric.embeddedVector_inner
@@ -1953,6 +1958,42 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.badPair_exit_right
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.badPair_step_left
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.badPair_step_right
+
+-- ClassicalExpansion
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.expansionIn_smul
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.trapped_iff_two_null_expansions
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.NormalGerms.expansion_eq_expansionIn
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.NormalGerms.trapped_iff_expansion_neg
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.meanCurvatureVector_normal
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.expansionIn_eq_neg_inner_meanCurvatureVector
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.trapped_iff_meanCurvatureVector_pastTimelike
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.patchExpansion_eq
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.trapped_iff_patchExpansion_neg
+
+-- ClassicalGaussLemma
+#print axioms PseudoRiemannian.Penrose.Variation.gauss_boundary
+#print axioms PseudoRiemannian.Penrose.terminalVelocity_regular
+#print axioms PseudoRiemannian.Penrose.gaussLemma
+
+-- ClassicalMeanCurvature
+#print axioms PseudoRiemannian.Penrose.C4Metric.embeddedMeanCurvature_normal
+#print axioms PseudoRiemannian.Penrose.C4Metric.embeddedSurface_expansion_eq
+#print axioms PseudoRiemannian.Penrose.C4Metric.embeddedSurface_trapped_iff
+
+-- ClassicalNormalNeighbourhood
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.localTimelikeClosure_of_normal
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.geodesic_velocity_ne_zero
+
+-- ClassicalNormalVariation
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.regular_left
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.regular_time
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.velocity_regular
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.diagonal_velocity
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.correction_regular
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.correction_integral
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.correction_derivative
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.linearization
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.HasNormalVariations.hasNormalNeighbourhoods
 
 -- ClassicalRegularity
 #print axioms PseudoRiemannian.Penrose.C4Metric.coordinateLiftEquiv_apply
@@ -2036,3 +2077,13 @@ end PseudoRiemannian.Test
 
 -- PenroseClassicalSequence
 #print axioms PseudoRiemannian.Penrose.indistinguishable_sequence
+
+-- PenroseClassicalTheorem
+#print axioms PseudoRiemannian.Penrose.C4Metric.lift_incomplete
+#print axioms PseudoRiemannian.Penrose.C4Metric.canonical_inputs
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_closed_direct
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_diamonds_direct
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_local_direct
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_closed_optical
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_diamonds_optical
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_local_optical

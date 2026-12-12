@@ -52,3 +52,25 @@ completeness says nothing about affine completeness of a null geodesic.
 No supplied focal point, ray bound, normal generator, frontier compactness,
 adapted chart or incomplete ray appears among the inputs. Logical axiom
 audits alone would not detect such a mathematical premise.
+
+## Proved reductions from conventional data
+
+| Conventional input | How the implementation obtains the earlier hypotheses | Scope |
+| --- | --- | --- |
+| Tangent metric | `C4Metric.form` assigns a continuous bilinear map on each tangent fibre. Its total-space section is four times continuously differentiable in the bundle of bilinear maps. `LorentzSignature` asserts a linear isomorphism in each fibre carrying it to diag(−1,1,1,1). `ofLorentzSignature` derives symmetry and injectivity. | No regular choice of these isomorphisms. Smooth section regularity implies the required finite regularity. |
+| Time orientation | A section W of the tangent bundle is continuous as a map into the total space and satisfies g(W,W) < 0. `TimeOrientation.toReference` computes its components, then `canonical_inputs` derives the two covers, overlap orientation and continuity of the time row. | A timelike vector field is a conventional way to prescribe time orientation. No completeness, unit normalization, differentiability or hypersurface orthogonality is requested of W. |
+| Cauchy crossing | `timelikeCauchy_iff_section` proves equivalence of the two crossing tests. One uses finitely many regular future timelike C¹ pieces per integer interval, the other continuous strictly chronological curves. A piece has extendible germs at its endpoints and allows positive affine reparametrization. Both tests exclude endpoint limits and count parameter times. | The reverse reconstruction samples both ends without convergence, interpolates by timelike pieces and applies continuity of the flow hitting time. No compact diamonds or causality enter. |
+| Causality | `reaches_antisymm_of_timelikeCauchy` excludes distinct mutually reachable points by constructing incompatible timelike samples. `curveReaches_iff_of_orientation` transfers this to the piecewise relation. | The forward conversion to a locally Lipschitz curve permits zero velocity almost everywhere as an alternative to future causal velocity. Equality with the full Lipschitz relation is a separate question. |
+| Global closedness and diamonds | Under crossing, `closed_curve_graph_iff_local` reduces closedness to endpoint limits of confined timelike chains. `curve_diamonds_iff_closed_cauchy` proves equivalence to compact diamonds for the same relation. | First exits and escaping sequences reduce a purported failure to a violation of achronality. The constructed causal connector need not stay in the confining compact set. |
+| Null convergence | `ricciAt_coordinateLift` identifies contraction in any smooth chart. `nullRicciConvergence_iff_nec` identifies nonnegativity at all null tangent vectors with the coordinate Einstein test. | The scalar multiple of g drops out on null vectors. |
+| Spacelike embedding | S has boundaryless C³ charts modelled on ℝ². The C³ map is a homeomorphism onto its image and g(df(w),df(w)) > 0 for every nonzero tangent w. This gives immersion. A positive definite Gram form supplies the orthonormalizing basis change. | The induced topology is the original topology on S. Compactness and nonemptiness remain. No chosen parametrizations or normal labels enter. |
+| Trapping | `embeddedSurface_trapped_iff` identifies negativity for every future null normal with g(H,H) < 0 and g(H,W) > 0. H is the normal projection of the unaveraged trace of covariant acceleration. `embeddedSurface_expansion_eq` computes −g(H,u). | These signs use the (−+++) convention. The proof also handles the inverse Gram trace in general surface coordinates. |
+| Finite affine time | `lift_incomplete` lifts the actual initial velocity to a tangent u via the inverse chart differential and verifies normality against every tangent of S, future orientation, nonzero nullness and the bound at that same scale. | No independently rescaled affine parameter or assumed normalization. |
+
+The metric entry points in `PenroseClassicalTheorem` isolate three intermediate
+sufficient conditions, supplied respectively as a closed graph, compact
+diamonds or a local limit property. The normal-patch argument constructs
+the local property from a family of affine geodesics. The Gauss identity
+is derived by differentiating energy and integrating the variation, and
+the terminal velocity linearizes to the identity on the diagonal because
+acceleration is quadratic in velocity.
