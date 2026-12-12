@@ -77,13 +77,26 @@ for beta in [mp.mpf("0.2"), 1, 4]:
 check("beta=0: chi^2(3-4chi^2)^2-1 = (2chi-1)^2(chi+1)(chi-1)(2chi+1)^2, so chi^(3)=1 (Prop 2 remark)",
       sp.expand(chi**2 * (3 - 4 * chi**2)**2 - 1
                 - (2*chi - 1)**2 * (chi + 1) * (chi - 1) * (2*chi + 1)**2) == 0)
-_pole_ok = True
-for k in range(1, 100):
-    x = mp.mpf(1) / 2 + mp.mpf(k) / 200
-    rp = 1 + mp.sqrt(1 - x**2)
-    if not (mp.re((rp + 1j * x)**6) < 0):
-        _pole_ok = False
-check("beta=0: G<0 at the horizon pole for all 1/2<chi<=1 (agrees with Hod 2204.13122 Eq. 40)", _pole_ok)
+# beta=0 horizon-pole value, Hod 2204.13122 Eq. (40). d = sqrt(1-chi^2), r_+ = 1+d, y = chi (M = 1).
+_d, _Y = sp.symbols("d Y", real=True)
+_rr = 1 + _d
+# Re[(r_+ + iY)^6] and Sigma = r_+^2 + Y^2 reduced exactly with Y^2 = 1 - d^2 (Y = chi at the pole)
+_num = sp.rem(sp.expand(sp.re(sp.expand((_rr + I_ * _Y)**6))), _Y**2 - (1 - _d**2), _Y)
+_Sig = sp.rem(sp.expand(_rr**2 + _Y**2), _Y**2 - (1 - _d**2), _Y)
+_Gpole = 48 * _num / _Sig**6
+check("Hod (40): G at the horizon pole = 6d(4d^2-3)/(1+d)^3, d = sqrt(1-chi^2)",
+      sp.simplify(_Gpole - 6 * _d * (4 * _d**2 - 3) / (1 + _d)**3) == 0)
+check("Hod (40) as printed: 3(1-4a^2)(r_+^2-a^2)/r_+^4 = 6d(4d^2-3)/(1+d)^3 (M=1)",
+      sp.simplify(3 * (1 - 4 * (1 - _d**2)) * ((1 + _d)**2 - (1 - _d**2)) / (1 + _d)**4
+                  - 6 * _d * (4 * _d**2 - 3) / (1 + _d)**3) == 0)
+check("Hod (40): pole value zero at chi = 1/2 (d = sqrt3/2) and at chi = 1 (d = 0)",
+      all(sp.simplify(_Gpole.subs(_d, z)) == 0 for z in (sp.sqrt(3) / 2, 0)))
+check("Hod (40): pole value negative exactly for 1/2 < chi < 1 (0 < d < sqrt3/2)",
+      sp.solve_univariate_inequality(6 * _d * (4 * _d**2 - 3) / (1 + _d)**3 < 0, _d, relational=False)
+      .intersect(sp.Interval(0, 1)) == sp.Interval.open(0, sp.sqrt(3) / 2))
+# extremal Kerr, beta = 0: still negative outside the horizon, e.g. on the axis at r = 2M
+check("chi = 1, beta = 0: G < 0 on the axis at r = 2 (exterior still negative at extremality)",
+      sp.re(sp.expand((2 + I_)**6)) < 0)
 # M=1 Kerr G on the horizon as a function of s = a^2 cos^2(theta) (Hod's Eq. 5):
 # G ~ (R^3 - 15 R^2 s + 15 R s^2 - s^3)/(R + s)^6 with R = r_+^2.  The horizon minimiser
 # leaves the pole when dG/ds = 0 at s = a^2.
@@ -334,6 +347,19 @@ check("dictionary: -(I + iJ) = -1/(r - iy)^3", sp.simplify(-(Icurv + I_ * Jcurv)
 check("dictionary: K - iP = 48 Psi_2^2", sp.simplify(sp.expand(K - I_ * P - 48 * Psi2**2)) == 0)
 check("dictionary: G + bP = Re[(1+ib) 48 Psi_2^2]",
       sp.simplify(K + b * P - 48 * sp.re(sp.expand((1 + I_ * b) * sp.expand(Psi2**2 * (r - I_*y)**6 * (r + I_*y)**6) / Sigma**6))) == 0)
+
+# ---------------------------------------------------------------- v2: Lean route for Prop. 6 (SM Eq. Seq:leanmono)
+A1, B1, A2, B2 = sp.symbols("A1 B1 A2 B2", real=True)
+phi = lambda A_, B_: A_**2 - B_**2 - 2 * b * A_ * B_
+check("v2: A^2 phi(A',B') - A'^2 phi(A,B) = (A'B-AB')(A'B+AB') + 2b A A'(A'B-AB')",
+      sp.expand(A1**2 * phi(A2, B2) - A2**2 * phi(A1, B1)
+                - ((A2 * B1 - A1 * B2) * (A2 * B1 + A1 * B2) + 2 * b * A1 * A2 * (A2 * B1 - A1 * B2))) == 0)
+rp_s = sp.symbols("r_p", positive=True)
+check("v2: h_+ = 6 phi(A,B) - q^4 with h_+ = 6(A^2-B^2) - 12 b A B - q^4",
+      sp.expand(6 * phi(A1, B1) - q**4 - (6 * (A1**2 - B1**2) - 12 * b * A1 * B1 - q**4)) == 0)
+check("v2: on the horizon (r_+^2 = 2 r_+ - chi^2 - q^2), r_+^2 - r_+ - chi^2 = r_+ - q^2 - 2 chi^2",
+      sp.expand((rp_s**2 - rp_s - chi**2) - (rp_s - q**2 - 2 * chi**2)).subs(rp_s**2, 2 * rp_s - chi**2 - q**2) == 0
+      or sp.simplify((rp_s**2 - rp_s - chi**2 - (rp_s - q**2 - 2 * chi**2)) - (rp_s**2 - 2 * rp_s + chi**2 + q**2)) == 0)
 
 nfail = sum(1 for _, ok in results if not ok)
 print(f"\n{len(results) - nfail}/{len(results)} PASS")

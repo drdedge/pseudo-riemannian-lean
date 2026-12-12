@@ -143,6 +143,7 @@ import PseudoRiemannian.Solutions.KerrNewmanMaxwell
 import PseudoRiemannian.Solutions.KerrNewmanInvariants
 import PseudoRiemannian.Solutions.KerrNewmanThreshold
 import PseudoRiemannian.Solutions.KerrNewmanThresholdConverse
+import PseudoRiemannian.Solutions.KerrNewmanThresholdMonotone
 
 -- Programme G: Newman–Penrose scalars and Petrov types (research/gr-g-newman-penrose)
 import PseudoRiemannian.NP.Basic

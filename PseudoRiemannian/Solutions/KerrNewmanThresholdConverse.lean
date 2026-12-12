@@ -2,7 +2,7 @@ import PseudoRiemannian.Solutions.KerrNewmanThreshold
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
-# Exterior negativity of `G + β P` on Kerr–Newman: the converse and the exact criterion
+# Exterior negativity of `G + β P` on Kerr–Newman: the converse, the exact criterion and the onset location
 
 Conventions as in `KerrNewmanThreshold.lean`: `G = (knMetric M a Q).gaussBonnetDensity x`,
 `P = knPontryagin M a Q x` in the Carter-frame orientation (lower `ε₀₁₂₃ = +1`); Boyer–Lindquist
@@ -26,8 +26,11 @@ With `A = M r₊ - Q² - 2 a²`, `B = a (2 r₊ - M)` the horizon-pole values ar
 * `knMixedPoly_eq_zero_imp_horizon_pole` / `knMixedPoly_pos_of_horizon_poles` (onset
   location): under the same hypotheses, zeros of `N` on `r ≥ r₊`, `|y| ≤ |a|` occur only at
   `r = r₊`, `|y| = |a|` (at `y = a` if `β a > 0`, at `y = -a` if `β a < 0`); elsewhere `N > 0`.
-* `knMixedInvariant_pos_of_horizon_poles` (`a ≠ 0`, `r ≥ r₊`) and `..._of_lt` (`r > r₊`):
-  `G + β P > 0` at those chart points.
+  `knMixedPoly_eq_zero_iff_of_horizon_poles`: the exact zero set (a pole is a zero iff its pole
+  value vanishes).
+* `knMixedInvariant_pos_of_horizon_poles_of_lt`: `G + β P > 0` at every chart point with
+  `r > r₊` (chart points with `r ≥ r₊` have `r > r₊`; `knMixedInvariant_pos_of_horizon_poles`
+  is the same statement with hypothesis `r ≥ r₊`, `a ≠ 0`).
 * `kn_gaussBonnet_add_pontryagin_nonneg_of_horizon_poles`,
   `kn_gaussBonnet_add_pontryagin_exterior_neg_iff`,
   `kn_gaussBonnet_add_pontryagin_pos_of_horizon_poles(_of_lt)`: the pole forms, the iff and
@@ -767,7 +770,7 @@ theorem kn_gaussBonnet_add_pontryagin_exterior_neg_iff {β M a Q : ℝ} (hM : 0 
 
 /-! ### Onset location: zeros on the closed exterior lie at the horizon poles
 
-Strict versions of steps 2–3. For `0 < y` the phase satisfies `0 < α ≤ π / 2`, so `Im P > 0`;
+Strict versions of steps 2–4. For `0 < y` the phase satisfies `0 < α ≤ π / 2`, so `Im P > 0`;
 this makes `∂_y F < 0` on `(0, a)` and, for `a > 0`, `∂_r F(·, a) > 0` on `(r₊, ∞)` (for
 `a = 0`, `Re P = X² > 0` does the job). In the southern hemisphere the defect
 `192 β X Y` is strictly positive at the pole when `β > 0`, `a > 0`, because `Y₊ = Σ₊ B > 0`
@@ -1013,8 +1016,10 @@ private theorem core_eq_spin {β M a Q : ℝ} (hM : 0 < M) (ha : 0 ≤ a)
 /-- **Onset location (polynomial form).** Under the hypotheses of
 `knMixedPoly_nonneg_of_horizon_poles` (`0 < M`, `a² + Q² ≤ M²`, extremal Kerr with `β = 0`
 excluded, `h₊, h₋ ≥ 0`), every zero of `knMixedPoly β M Q r y` on the closed exterior
-`r ≥ r₊`, `|y| ≤ |a|` lies on the horizon at a pole: `r = r₊` and `|y| = |a|`. Moreover the
-zero is at `y = a` if `β a > 0` and at `y = -a` if `β a < 0`. -/
+`r ≥ r₊`, `|y| ≤ |a|` lies on the horizon at a pole: `r = r₊` and `|y| = |a|` (for `a = 0`
+this reads `y = 0`, i.e. the whole horizon sphere). Moreover the zero is at `y = a` if
+`β a > 0` and at `y = -a` if `β a < 0`. The statement does not assert that a zero exists; the
+pole is a zero iff its pole value vanishes (`knMixedPoly_eq_zero_iff_of_horizon_poles`). -/
 theorem knMixedPoly_eq_zero_imp_horizon_pole {β M a Q : ℝ} (hM : 0 < M)
     (h : a ^ 2 + Q ^ 2 ≤ M ^ 2) (hex : ¬(Q = 0 ∧ a ^ 2 = M ^ 2 ∧ β = 0))
     (hp : 0 ≤ knHorizonPoleH β M a Q (knOuterHorizon M a Q))
@@ -1065,6 +1070,40 @@ theorem knMixedPoly_pos_of_horizon_poles {β M a Q : ℝ} (hM : 0 < M)
   · obtain ⟨h2, h3, -⟩ := knMixedPoly_eq_zero_imp_horizon_pole hM h hex hp hm hr hy h1.symm
     exact absurd ⟨h2, h3⟩ hne
 
+/-- **Exact zero set on the closed exterior.** Under the hypotheses of
+`knMixedPoly_nonneg_of_horizon_poles`, `knMixedPoly β M Q r y = 0` at a point of the closed
+exterior `r ≥ r₊`, `|y| ≤ |a|` iff the point is a horizon pole whose pole value vanishes:
+`r = r₊` and (`y = a` and `h₊ = 0`, or `y = -a` and `h₋ = 0`). With the sign conjuncts of
+`knMixedPoly_eq_zero_imp_horizon_pole` this gives the onset location in polynomial
+form: at `h₊ = 0 ≤ h₋` and `β a > 0` the zero set is the north pole; at `β = 0` and
+`h₊ = h₋ = 0` it is both poles; if `h₊, h₋ > 0` there is no zero. -/
+theorem knMixedPoly_eq_zero_iff_of_horizon_poles {β M a Q : ℝ} (hM : 0 < M)
+    (h : a ^ 2 + Q ^ 2 ≤ M ^ 2) (hex : ¬(Q = 0 ∧ a ^ 2 = M ^ 2 ∧ β = 0))
+    (hp : 0 ≤ knHorizonPoleH β M a Q (knOuterHorizon M a Q))
+    (hm : 0 ≤ knHorizonPoleH (-β) M a Q (knOuterHorizon M a Q))
+    {r y : ℝ} (hr : knOuterHorizon M a Q ≤ r) (hy : |y| ≤ |a|) :
+    knMixedPoly β M Q r y = 0 ↔
+      r = knOuterHorizon M a Q ∧
+        ((y = a ∧ knHorizonPoleH β M a Q (knOuterHorizon M a Q) = 0) ∨
+          (y = -a ∧ knHorizonPoleH (-β) M a Q (knOuterHorizon M a Q) = 0)) := by
+  have hS : (8 : ℝ) * (2 * M * knOuterHorizon M a Q - Q ^ 2) ^ 2 ≠ 0 := by
+    have h1 := knOuterHorizon_sq_add_sq h
+    have h2 := knOuterHorizon_pos hM a Q
+    have h3 : 0 < 2 * M * knOuterHorizon M a Q - Q ^ 2 := by nlinarith [sq_nonneg a]
+    positivity
+  constructor
+  · intro h0
+    obtain ⟨rfl, h2, -⟩ := knMixedPoly_eq_zero_imp_horizon_pole hM h hex hp hm hr hy h0
+    refine ⟨rfl, ?_⟩
+    rcases abs_eq_abs.1 h2 with rfl | rfl
+    · rw [knMixedPoly_outerHorizon_north h] at h0
+      exact Or.inl ⟨rfl, (mul_eq_zero.1 h0).resolve_left hS⟩
+    · rw [knMixedPoly_outerHorizon_south h, knHorizonPoleH_neg_spin] at h0
+      exact Or.inr ⟨rfl, (mul_eq_zero.1 h0).resolve_left hS⟩
+  · rintro ⟨rfl, ⟨rfl, h0⟩ | ⟨rfl, h0⟩⟩
+    · rw [knMixedPoly_outerHorizon_north h, h0, mul_zero]
+    · rw [knMixedPoly_outerHorizon_south h, knHorizonPoleH_neg_spin, h0, mul_zero]
+
 /-- On the chart (`sin θ ≠ 0`) with `a ≠ 0`, `|a cos θ| < |a|`. -/
 private theorem abs_mul_cos_lt {a θ : ℝ} (ha : a ≠ 0) (hs : sin θ ≠ 0) :
     |a * cos θ| < |a| := by
@@ -1076,10 +1115,11 @@ private theorem abs_mul_cos_lt {a θ : ℝ} (ha : a ≠ 0) (hs : sin θ ≠ 0) :
   calc |a| * |cos θ| < |a| * 1 := mul_lt_mul_of_pos_left hc (abs_pos.2 ha)
     _ = |a| := mul_one _
 
-/-- **Onset location (chart form).** Under the hypotheses of
+/-- **Positivity on the chart at and below threshold.** Under the hypotheses of
 `knMixedInvariant_nonneg_of_horizon_poles` and `a ≠ 0`, `G + β P > 0` at every chart point with
-`r ≥ r₊`: the only possible zeros on the closed exterior are the horizon poles, which are not
-chart points. -/
+`r ≥ r₊`. Chart points have `Δ > 0`, hence `r > r₊`, so this is a special case of
+`knMixedInvariant_pos_of_horizon_poles_of_lt` (which needs no `a ≠ 0`); the horizon poles, the
+only possible zeros of the numerator, are not chart points. -/
 theorem knMixedInvariant_pos_of_horizon_poles {β M a Q : ℝ} (hM : 0 < M)
     (h : a ^ 2 + Q ^ 2 ≤ M ^ 2) (hex : ¬(Q = 0 ∧ a ^ 2 = M ^ 2 ∧ β = 0))
     (hp : 0 ≤ knHorizonPoleH β M a Q (knOuterHorizon M a Q))

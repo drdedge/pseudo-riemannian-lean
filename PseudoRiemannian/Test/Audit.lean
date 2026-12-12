@@ -1656,3 +1656,36 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Horndeski.laguerre_rootedQuartic_eq
 #print axioms PseudoRiemannian.Horndeski.laguerre_rootedQuartic
 #print axioms PseudoRiemannian.Horndeski.not_rootedQuartic_of_neg_local_max
+
+-- Programme E: KerrNewmanThresholdConverse, exact zero set (E-08)
+#print axioms PseudoRiemannian.knMixedPoly_eq_zero_iff_of_horizon_poles
+
+-- Programme E: Solutions/KerrNewmanThresholdMonotone (E-08, charge monotonicity and critical spin)
+#print axioms PseudoRiemannian.knHorizonPoleH_pos_of_charge_lt
+#print axioms PseudoRiemannian.kn_exterior_neg_mono_charge
+#print axioms PseudoRiemannian.kn_gaussBonnet_add_pontryagin_exterior_neg_mono_charge
+#print axioms PseudoRiemannian.knHorizonPoleH_nonneg_of_spin_le
+#print axioms PseudoRiemannian.knNonnegSpinSet_bddAbove
+#print axioms PseudoRiemannian.zero_mem_knNonnegSpinSet
+#print axioms PseudoRiemannian.knCriticalSpin_nonneg
+#print axioms PseudoRiemannian.knCriticalSpin_mem
+#print axioms PseudoRiemannian.knCriticalSpin_strictAntiOn
+#print axioms PseudoRiemannian.knCriticalSpin_charge_zero
+#print axioms PseudoRiemannian.kn_exterior_neg_iff_criticalSpin_lt
+#print axioms PseudoRiemannian.kn_gaussBonnet_add_pontryagin_exterior_neg_iff_criticalSpin_lt
+#print axioms PseudoRiemannian.knCriticalSpin_sq_lt
+#print axioms PseudoRiemannian.knNonnegSpinSet_neg_charge
+#print axioms PseudoRiemannian.knCriticalSpin_neg_charge
+#print axioms PseudoRiemannian.knCriticalSpin_abs_charge
+#print axioms PseudoRiemannian.knCriticalSpin_lt_of_abs_lt
+#print axioms PseudoRiemannian.tendsto_knCriticalSpin_rnThreshold
+
+-- Programme E: KerrNewmanThresholdMonotone, threshold vanishing, d chi_c/dQ at 0, |a| form
+#print axioms PseudoRiemannian.knCriticalSpin_poleH_min_eq_zero
+#print axioms PseudoRiemannian.exists_knMixedPoly_eq_zero_at_criticalSpin
+#print axioms PseudoRiemannian.knCriticalSpin_charge_zero_sub_le
+#print axioms PseudoRiemannian.hasDerivAt_knCriticalSpin_zero
+#print axioms PseudoRiemannian.knCriticalSpin_pos
+#print axioms PseudoRiemannian.kn_exterior_neg_neg_spin
+#print axioms PseudoRiemannian.kn_exterior_neg_iff_criticalSpin_lt_abs
+#print axioms PseudoRiemannian.kn_gaussBonnet_add_pontryagin_exterior_neg_iff_criticalSpin_lt_abs
