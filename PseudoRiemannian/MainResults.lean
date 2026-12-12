@@ -20,18 +20,25 @@ import PseudoRiemannian.Matter.EnergyConditions
 /-!
 # Main results: a reviewer's index
 
-This file restates the headline results of the library in one place. Each `main_<name>` theorem
+This file indexes selected coordinate, curvature and focusing results. Each `main_<name>` theorem
 repeats the statement of an existing theorem verbatim and is proved by that theorem, so a reader
 can check *what* is proved here without opening the module where it is proved. Every `main_`
 theorem has a `#print axioms` line in `PseudoRiemannian/Test/Audit.lean`.
 
 ## Scope (read this first)
 
-All results are **chart-level**: a `MetricField n` is a symmetric, non-degenerate matrix-valued
-function on an open set `domain ⊆ ℝⁿ`, and curvature is computed from coordinate partial
-derivatives on that set. Nothing here is a statement about a global manifold, maximal extensions,
-or global causal structure. In particular the focusing results show that a *given congruence on a
-given chart* cannot be future complete; they are not the Hawking or Penrose singularity theorems.
+A `MetricField n` is a symmetric, non-degenerate matrix-valued function on an open set
+`domain ⊆ ℝⁿ`. Curvature is computed from coordinate partial derivatives on that set.
+The focusing results indexed here concern a given congruence on a given chart.
+
+For the global Penrose theorem, import `PseudoRiemannian.Penrose` and see
+`PseudoRiemannian.Penrose.C4Metric.penrose_not_complete_direct` and
+`penrose_not_complete_optical` in `Matter/EnergyConditions/ClassicalCompleteness.lean`.
+On a smooth four-manifold with a C⁴ time-oriented Lorentzian metric, the hypotheses
+include a noncompact Cauchy set, null convergence and a compact C³ trapped surface.
+The two focusing estimates share the global proof. See `docs/PENROSE_EQUIVALENCE.md`
+for the precise statement and the quantitative affine bound. Smooth orthogonal splitting
+and the Hawking and Hawking–Penrose singularity theorems remain research goals.
 
 ## Trusted definitions
 

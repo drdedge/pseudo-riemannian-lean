@@ -6,9 +6,10 @@ compiled Lean in
 [`PseudoRiemannian/Examples/AddYourOwnMetric.lean`](../PseudoRiemannian/Examples/AddYourOwnMetric.lean)
 (namespace `PseudoRiemannian.IngoingEF`), so you can open that file next to this one.
 
-All results in this library are **chart-level**: a metric is a matrix-valued function on an open
-subset of `ℝⁿ`, and every theorem is about points of that subset. Nothing here talks about a
-global manifold or its maximal extension.
+This tutorial works with chart metrics on open subsets of ℝⁿ. It makes
+no claim about maximal extensions. For a global example on a spacetime
+manifold, see [the intrinsic Minkowski model](../PseudoRiemannian/Examples/PenroseMinkowski.lean).
+Both examples build with `lake build`.
 
 ## 0. Conventions
 
