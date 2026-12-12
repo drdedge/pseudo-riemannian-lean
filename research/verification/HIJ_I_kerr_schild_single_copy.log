@@ -1,0 +1,48 @@
+== Flat background ==
+[info] eta^{-1} (t,r,x,psi) = Matrix([
+[-1,                                0,                             0,                                             0],
+[ 0, (a**2 + r**2)/(a**2*x**2 + r**2),                             0,                          a/(a**2*x**2 + r**2)],
+[ 0,                                0, (1 - x**2)/(a**2*x**2 + r**2),                                             0],
+[ 0,             a/(a**2*x**2 + r**2),                             0, -1/(a**2*x**4 - a**2*x**2 + r**2*x**2 - r**2)]])
+[info] in theta coords eta^{thth} = 1/Sigma; eta^{rr} = (r^2+a^2)/Sigma, eta^{r psi} = a/Sigma, eta^{psi psi} = 1/(Sigma sin^2)
+PASS  [exact symbolic] eta^{rr} = (r^2+a^2)/Sigma, eta^{r psi} = a/Sigma, eta^{psi psi} = 1/(Sigma sin^2), eta^{xx} = sin^2/Sigma
+PASS  [exact symbolic] det eta (x-coords) = -Sigma^2  => sqrt(-eta) = Sigma (x), Sigma sin(theta) (theta)  | det = -(a**2*x**2 + r**2)**2
+PASS  [exact symbolic] eta is flat: all 21 independent Riemann components vanish
+
+== Kerr-Schild vector and metric ==
+[info] k^mu (eta-raised) = Matrix([[-1, 1, 0, 0]])
+PASS  [exact symbolic] k^mu = (-1, 1, 0, 0)  (eta-raised)
+PASS  [exact symbolic] k null w.r.t. eta
+PASS  [exact symbolic] g^{-1} = eta^{-1} - phi k^mu k^nu (exact KS inverse)
+PASS  [exact symbolic] k null w.r.t. g, and g-raised k^mu = eta-raised k^mu
+PASS  [exact symbolic] det g = det eta
+PASS  [exact symbolic] k geodesic (affine) w.r.t. eta: k^nu nabla_nu k^mu = 0
+PASS  [exact symbolic] k geodesic (affine) w.r.t. g: k^nu nabla_nu k^mu = 0
+PASS  [exact symbolic] g = eta + (2Mr/Sigma) k k is Ricci-flat (Kerr)
+[info] elapsed 18.6s
+
+== Single copy: A = (Q r/Sigma) k on flat eta ==
+[info] F_tr = -Q*(a*x - r)*(a*x + r)/(a**2*x**2 + r**2)**2
+[info] F_tx = 2*Q*a**2*r*x/(a**2*x**2 + r**2)**2
+[info] F_rx = 2*Q*a**2*r*x/(a**2*x**2 + r**2)**2
+[info] F_rpsi = Q*a*(x - 1)*(x + 1)*(a*x - r)*(a*x + r)/(a**2*x**2 + r**2)**2
+[info] F_xpsi = 2*Q*a*r*x*(a**2 + r**2)/(a**2*x**2 + r**2)**2
+[info] theta components: F_{theta mu} = -sin(theta) F_{x mu}; e.g. F_{t theta} = -2*Q*a**2*r*x/(a**2*x**2 + r**2)**2 * sin(theta)
+PASS  [exact symbolic] Flat Maxwell d_mu(sqrt(-eta) F^{mu nu}) = 0 for all nu (r>0, off the ring)
+PASS  [exact symbolic] Invariant F_ab F^ab = -2 Re[(Q/(r - i a cos)^2)^2] (Kerr-Newman/Coulomb-ring field)
+PASS  [exact symbolic] a=0: F_tr = +Q/r^2 is the only nonzero component (A_r = Q/r is pure gauge)
+[info] sign: F_tr = d_t A_r - d_r A_t = +Q/r^2, i.e. E_r = F_rt = -Q/r^2 if A_mu = (-Phi, A_i); with A_t = +Q/r it is the Coulomb field of charge Q in the convention A_t = +Phi.
+
+== Zeroth copy ==
+PASS  [exact symbolic] box_eta (r/Sigma) = 0 (zeroth copy, harmonic off the disc)
+PASS  [exact symbolic] box_eta (2 M r/Sigma) = 0 (the KS profile phi itself)
+PASS  [exact symbolic] box_eta 1/(r - i a cos) = 0, and r/Sigma = Re 1/(r - i a cos)
+[info] (not a check) the single-copy profile Q r/Sigma is Q times the zeroth copy r/Sigma by construction
+
+== Monteiro-O'Connell-White linearity (Cartesian KS, a = 0) ==
+PASS  [exact symbolic] Cartesian KS inverse g^{-1} = eta - phi k k (a=0)
+PASS  [exact at sample points, generic f] R^mu_nu(g) = 1/2[d^mu d_a(phi k^a k_nu) + d_nu d^a(phi k_a k^mu) - d^a d_a(phi k^mu k_nu)] for GENERIC radial phi = f(r), all 16 components  | symbolic 2-jet (f, f', f'') at 4 exact points with rational r
+PASS  [exact at sample points] phi = 2M/r: both sides vanish (Schwarzschild)
+
+[info] total runtime 90.3s
+SUMMARY: 20 PASS, 0 FAIL

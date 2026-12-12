@@ -1,0 +1,13 @@
+﻿tr O^2 = 48*I**2 - 48*J**2
+tr O^3 = 96*I**3 - 288*I*J**2
+PASS tr O^2 = 48 (I^2 - J^2)
+PASS tr O^3 = 96 (I^3 - 3 I J^2)
+PASS 8(t-u)^2(t+u) + 8t(t-3u)^2 - (t+u)^3 = 15t^3 - 59t^2u + 61tu^2 + 7u^3
+PASS discriminant 59^2 - 4*15*61 < 0
+PASS BL tr Op^2 at M=1, a=1/2, r=3, cos=3/5
+PASS BL tr Op^3 at M=1, a=1/2, r=3, cos=3/5
+PASS BL tr Op^2 at M=9/8, a=1, r=1/3, cos=5/13
+PASS BL tr Op^3 at M=9/8, a=1, r=1/3, cos=5/13
+PASS BL tr Op^2 at M=-2/3, a=5/2, r=-1/2, cos=-3/5
+PASS BL tr Op^3 at M=-2/3, a=5/2, r=-1/2, cos=-3/5
+10/10 checks pass

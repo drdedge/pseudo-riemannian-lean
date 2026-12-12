@@ -1,0 +1,44 @@
+== (a) Geodesic equations ==
+PASS  [exact symbolic] Gamma^u_ab = 0 for all a,b  =>  u'' = 0, u = tau is affine
+PASS  [exact symbolic] Gamma^x_uu = -A x and Gamma^x_ab = 0 otherwise  =>  x'' = +A(u) x
+PASS  [exact symbolic] Gamma^y_uu = +A y and Gamma^y_ab = 0 otherwise  =>  y'' = -A(u) y
+[info] Gamma^v: uu = x**2*Derivative(A(u), u)/2 - y**2*Derivative(A(u), u)/2, ux = x*A(u), uy = -y*A(u)
+
+== (b) Tidal tensor E_ij = R_{u i u j} ==
+PASS  [exact symbolic] E_ij = R_{uiuj} = -A(u) diag(1,-1) for the plus wave
+PASS  [exact symbolic] General H(u,x,y): E_ij = -1/2 d_i d_j H
+PASS  [exact symbolic] Deviation: xi'' = -R^i_{u j u} xi^j = A diag(1,-1) xi (consistent with (a))
+
+== (c) Square (sandwich) pulse A = w^2 on [0, L], 0 outside ==
+PASS  [exact symbolic] x = x0 cosh(w u), y = y0 cos(w u) solve x'' = w^2 x, y'' = -w^2 y with x(0)=x0, y(0)=y0, x'(0)=y'(0)=0
+PASS  [exact symbolic] Velocity memory: dx' = x0 w sinh(w L), dy' = -y0 w sin(w L)
+[info] displacement at u = L: x(L) = x0 cosh(wL), y(L) = y0 cos(wL); afterwards x = x(L) + x'(L)(u-L), y = y(L) + y'(L)(u-L)
+PASS  [exact symbolic] dy' = 0 iff wL in pi Z (sin(wL) = 0); then y(L) = (-1)^n y0
+PASS  [exact symbolic] wL = pi: y(L) = -y0, y'(L) = 0, while dx' = x0 w sinh(pi) != 0
+PASS  [exact symbolic] x-velocity memory never vanishes for x0 != 0, wL > 0 (sinh(wL) > 0)
+PASS  [exact symbolic] Inside: v' = -(e + w^2 x0^2 cosh(2wu) - w^2 y0^2 cos(2wu))/2
+PASS  [exact symbolic] v(u) = v0 - e u/2 - (w x0^2/4) sinh(2wu) + (w y0^2/4) sin(2wu) inside the pulse (v(0)=v0)
+PASS  [exact symbolic] v'' + Gamma^v_ab xdot^a xdot^b = 0 is satisfied inside the pulse
+PASS  [exact symbolic] Before the pulse v' = -e/2; at u = 0 v' jumps by -w^2(x0^2 - y0^2)/2 (A is discontinuous)
+[info] REGULARITY NOTE: the square pulse A(u) is piecewise constant, i.e. DISCONTINUOUS (not even C^0). The metric is then only L^infinity in u; x(u), y(u) are C^1 (piecewise C^infinity), and v(u) is only C^0 (v' jumps at u = 0 and u = L). 'C^0 only' is accurate for v, not for A.
+[info] after the pulse: v' = -(e + x0^2 w^2 sinh^2(wL) + y0^2 w^2 sin^2(wL))/2 (constant)
+
+== (d) C^2 bump A = eps b(u), b = (1 - s^2)^3, s = 2u/L - 1 on [0, L] (NUMERICAL) ==
+PASS  [exact symbolic] b is C^2 but not C^3 at the endpoints (b, b', b'' vanish at u=0,L; b''' != 0)
+PASS  [exact symbolic] int_0^L b du = 16 L/35
+[info] x: eps=0.01: dx'=0.00457341798046, rel.err vs 1st order=0.000435183; eps=0.001: dx'=0.00045716274865, rel.err vs 1st order=4.35127e-5; eps=0.0001: dx'=4.57144846268e-5, rel.err vs 1st order=4.35121e-6
+PASS  [NUMERICAL (mpmath odefun, 40 digits)] Velocity memory dx' = +x0 eps int b + O(eps^2) (x0=y0=1, L=1)  | relative error scales linearly in eps
+[info] y: eps=0.01: dy'=-0.00456943973644, rel.err vs 1st order=-0.000435058; eps=0.001: dy'=-0.00045712296621, rel.err vs 1st order=-4.35114e-5; eps=0.0001: dy'=-4.57140868024e-5, rel.err vs 1st order=-4.3512e-6
+PASS  [NUMERICAL (mpmath odefun, 40 digits)] Velocity memory dy' = -y0 eps int b + O(eps^2) (x0=y0=1, L=1)  | relative error scales linearly in eps
+
+== (e) Curvature structure and boost rescaling for general H(u,x,y) ==
+PASS  [exact symbolic] All R_abcd with an index equal to v vanish (general H)
+PASS  [exact symbolic] Only R_{u i u j} (and index-symmetry images) are nonzero
+PASS  [exact symbolic] Riemann at a point depends only on H_ij (generic symbols Hxx, Hxy, Hyy)
+PASS  [exact symbolic] B_lambda is an isometry at the point: B^T g B = g (g_uu = H(p))
+PASS  [exact symbolic] B_lambda^* R_abcd = lambda^2 R_abcd (all 256 components, generic H_ij)
+PASS  [exact symbolic] Kretschmann R_abcd R^abcd = 0 (explicit instance of invariant blindness)
+[info] Consequence: any scalar polynomial invariant I of degree k in R_abcd (no derivatives) obeys I = lambda^{2k} I for all lambda > 0 at a fixed point, hence I = 0. (Invariants built from covariant derivatives of R are not covered by this script; pp-waves are VSI, but that is not checked here.)
+
+[info] total runtime 2.4s
+SUMMARY: 25 PASS, 0 FAIL

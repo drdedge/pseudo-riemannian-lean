@@ -1,0 +1,49 @@
+[PASS] EXACT-SYMBOLIC   principal null congruence satisfies lowered geodesic eqs (all theta0, eps=+-1)
+[PASS] EXACT-SYMBOLIC   principal null congruence is null
+[PASS] EXACT-SYMBOLIC   p_t = -E
+[PASS] EXACT-SYMBOLIC   p_phi = a E sin^2(theta)
+[PASS] EXACT-SYMBOLIC   equatorial L = aE, Q = 0: R(r) = E^2 r^4
+[PASS] EXACT-SYMBOLIC   equatorial L=aE: dt/dlam = E(r^2+a^2)/Delta
+[PASS] EXACT-SYMBOLIC   equatorial L=aE: dphi/dlam = aE/Delta
+[PASS] EXACT-SYMBOLIC   d_r g_00 formula
+[PASS] EXACT-SYMBOLIC   d_th g_00 formula
+[PASS] EXACT-SYMBOLIC   d_r g_03 formula
+[PASS] EXACT-SYMBOLIC   d_th g_03 formula
+[PASS] EXACT-SYMBOLIC   d_r g_11 formula
+[PASS] EXACT-SYMBOLIC   d_th g_11 formula
+[PASS] EXACT-SYMBOLIC   d_r g_33 formula
+[PASS] EXACT-SYMBOLIC   d_th g_33 formula
+computing Riemann tensor (BL) ...
+[PASS] EXACT-POINTS     point 0 eps=1: R_abcd l^b l^d = f l_a l_c
+[PASS] EXACT-POINTS     point 0 eps=1: f = -2 I  (coordinate l_flat, any E)
+[PASS] EXACT-POINTS     point 0 eps=-1: R_abcd l^b l^d = f l_a l_c
+[PASS] EXACT-POINTS     point 0 eps=-1: f = -2 I  (coordinate l_flat, any E)
+[PASS] EXACT-POINTS     point 1 eps=1: R_abcd l^b l^d = f l_a l_c
+[PASS] EXACT-POINTS     point 1 eps=1: f = -2 I  (coordinate l_flat, any E)
+[PASS] EXACT-POINTS     point 1 eps=-1: R_abcd l^b l^d = f l_a l_c
+[PASS] EXACT-POINTS     point 1 eps=-1: f = -2 I  (coordinate l_flat, any E)
+[PASS] EXACT-POINTS     point 2 eps=1: R_abcd l^b l^d = f l_a l_c
+[PASS] EXACT-POINTS     point 2 eps=1: f = -2 I  (coordinate l_flat, any E)
+[PASS] EXACT-POINTS     point 2 eps=-1: R_abcd l^b l^d = f l_a l_c
+[PASS] EXACT-POINTS     point 2 eps=-1: f = -2 I  (coordinate l_flat, any E)
+[PASS] EXACT-POINTS     point 3 eps=1: R_abcd l^b l^d = f l_a l_c
+[PASS] EXACT-POINTS     point 3 eps=1: f = -2 I  (coordinate l_flat, any E)
+[PASS] EXACT-POINTS     point 3 eps=-1: R_abcd l^b l^d = f l_a l_c
+[PASS] EXACT-POINTS     point 3 eps=-1: f = -2 I  (coordinate l_flat, any E)
+K numerator factorisation: -(-r + y)*(r + y)*(r**2 - 4*r*y + y**2)*(r**2 + 4*r*y + y**2)
+K = 0 slopes c (r = c a cos theta): [-1, 1, -2 - sqrt(3), -2 + sqrt(3), 2 - sqrt(3), sqrt(3) + 2]
+[PASS] EXACT-SYMBOLIC   K=0 slopes are +-1, +-(2+-sqrt3)
+coefficients (u^4..u^0):
+    a**4*c**2*(E**2 - mu2)*(c**2 + 1)
+    2*M*a**3*c**3*mu2
+    0
+    2*M*a*c*(E**2*a**2 - 2*E*L*a + L**2 + Q)
+    -Q*a**2*(c**2 + 1)
+solutions (E, L, Q, mu2): [{E: 0, L: 0, Q: 0, mu2: 0}]
+[PASS] EXACT-SYMBOLIC   no non-trivial geodesic runs along r = c a cos(theta) (c != 0, M a != 0)
+c = 1: resultant of stationary-geodesic eqs on locus = 64*M**2*a**16*(sin(theta)**8 + 2*sin(theta)**6 - 12*sin(theta)**4 + 14*sin(theta)**2 + 15*cos(theta)**8 + 6*cos(theta)**6 - 5)*sin(theta)**6*cos(theta)**6
+c = sqrt(3) + 2: resultant of stationary-geodesic eqs on locus = 256*M**2*a**15*(74880*M*sin(theta)**4*cos(theta)**7 + 43232*sqrt(3)*M*sin(theta)**4*cos(theta)**7 - 43232*sqrt(3)*M*sin(theta)**4*cos(theta)**5 - 74880*M*sin(theta)**4*cos(theta)**5 + 16612224*M*cos(theta)**11 + 9591072*sqrt(3)*M*cos(theta)**11 - 16462464*M*cos(theta)**9 - 9504608*sqrt(3)*M*cos(theta)**9 - 129696*sqrt(3)*M*cos(theta)**7 - 224640*M*cos(theta)**7 + 74880*M*cos(theta)**5 + 43232*sqrt(3)*M*cos(theta)**5 + 780*sqrt(3)*a*sin(theta)**12 + 1351*a*sin(theta)**12 + 112*sqrt(3)*a*sin(theta)**10 + 194*a*sin(theta)**10 - 2896*sqrt(3)*a*sin(theta)**8 - 5016*a*sin(theta)**8 - 43038*a*sin(theta)**6*cos(theta)**6 - 24848*sqrt(3)*a*sin(theta)**6*cos(theta)**6 - 790*a*sin(theta)**6 - 456*sqrt(3)*a*sin(theta)**6 - 83012*sqrt(3)*a*sin(theta)**4*cos(theta)**8 - 143781*a*sin(theta)**4*cos(theta)**8 - 16600*sqrt(3)*a*sin(theta)**4*cos(theta)**6 - 28752*a*sin(theta)**4*cos(theta)**6 + 5924*sqrt(3)*a*sin(theta)**4 + 10261*a*sin(theta)**4 - 7164*a*sin(theta)**2 - 4136*sqrt(3)*a*sin(theta)**2 + 20816424*sqrt(3)*a*cos(theta)**12 + 36055104*a*cos(theta)**12 + 11054648*sqrt(3)*a*cos(theta)**10 + 19147212*a*cos(theta)**10 + 1456336*sqrt(3)*a*cos(theta)**8 + 2522448*a*cos(theta)**8 + 79896*a*cos(theta)**6 + 46128*sqrt(3)*a*cos(theta)**6 + 672*sqrt(3)*a + 1164*a)*sin(theta)**2*cos(theta)**6
+c = 2 - sqrt(3): resultant of stationary-geodesic eqs on locus = -256*M**2*a**15*(-74880*M*sin(theta)**4*cos(theta)**7 + 43232*sqrt(3)*M*sin(theta)**4*cos(theta)**7 - 43232*sqrt(3)*M*sin(theta)**4*cos(theta)**5 + 74880*M*sin(theta)**4*cos(theta)**5 - 16612224*M*cos(theta)**11 + 9591072*sqrt(3)*M*cos(theta)**11 - 9504608*sqrt(3)*M*cos(theta)**9 + 16462464*M*cos(theta)**9 - 129696*sqrt(3)*M*cos(theta)**7 + 224640*M*cos(theta)**7 - 74880*M*cos(theta)**5 + 43232*sqrt(3)*M*cos(theta)**5 - 1351*a*sin(theta)**12 + 780*sqrt(3)*a*sin(theta)**12 - 194*a*sin(theta)**10 + 112*sqrt(3)*a*sin(theta)**10 - 2896*sqrt(3)*a*sin(theta)**8 + 5016*a*sin(theta)**8 - 24848*sqrt(3)*a*sin(theta)**6*cos(theta)**6 + 43038*a*sin(theta)**6*cos(theta)**6 - 456*sqrt(3)*a*sin(theta)**6 + 790*a*sin(theta)**6 - 83012*sqrt(3)*a*sin(theta)**4*cos(theta)**8 + 143781*a*sin(theta)**4*cos(theta)**8 - 16600*sqrt(3)*a*sin(theta)**4*cos(theta)**6 + 28752*a*sin(theta)**4*cos(theta)**6 - 10261*a*sin(theta)**4 + 5924*sqrt(3)*a*sin(theta)**4 - 4136*sqrt(3)*a*sin(theta)**2 + 7164*a*sin(theta)**2 - 36055104*a*cos(theta)**12 + 20816424*sqrt(3)*a*cos(theta)**12 - 19147212*a*cos(theta)**10 + 11054648*sqrt(3)*a*cos(theta)**10 - 2522448*a*cos(theta)**8 + 1456336*sqrt(3)*a*cos(theta)**8 - 79896*a*cos(theta)**6 + 46128*sqrt(3)*a*cos(theta)**6 - 1164*a + 672*sqrt(3)*a)*sin(theta)**2*cos(theta)**6
+(a zero of the resultant in theta in (0, pi/2) would give a circular orbit on the locus; see notes for interpretation)
+
+33/33 checks passed

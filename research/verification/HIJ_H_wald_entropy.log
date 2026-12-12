@@ -1,0 +1,34 @@
+[info] coordinate Riemann computed symbolically in 58.4s
+PASS  [exact symbolic] Kerr BL metric is Ricci-flat (all 10 components)
+PASS  [exact symbolic] Carter frame E_A is orthonormal w.r.t. Kerr g
+[info] Carter-frame Riemann computed in 59.8s
+[info] nonzero independent Carter-frame components: R_0101, R_0123, R_0202, R_0213, R_0303, R_0312, R_1212, R_1313, R_2323
+PASS  [exact symbolic] Only the Petrov-D canonical components are nonzero  | []
+PASS  [exact symbolic] R_0101 = -2 Re Z
+PASS  [exact symbolic] R_2323 = 2 Re Z
+PASS  [exact symbolic] R_0202 = 1 Re Z
+PASS  [exact symbolic] R_0303 = 1 Re Z
+PASS  [exact symbolic] R_1212 = -1 Re Z
+PASS  [exact symbolic] R_1313 = -1 Re Z
+PASS  [exact symbolic] R_0123, R_0213, R_0312 are constant multiples of Im Z  | R_0123 = 2 Im Z, R_0213 = 1 Im Z, R_0312 = -1 Im Z
+[info] Hence with Psi2 = -M/(r - i a cos)^3 = -Z:  R_0101 = 2 Re Psi2 = -2 Re Z,  R_0123 = 2 Im Z
+PASS  [exact symbolic] Schwarzschild limit: R_0101 = -2M/r^3
+PASS  [exact symbolic] Frame Ricci scalar = 0
+PASS  [exact symbolic] G = Kretschmann = 48 Re(Z^2) (= 48 Re Zbar^2)
+PASS  [exact symbolic] P = *R R = c * Im(Zbar^2) with constant c  | c = 48; i.e. K - iP = 48 Zbar^2 with K - iP convention: YES
+PASS  [exact symbolic] binormal normalisation eps_ab eps^ab = -2
+PASS  [exact symbolic] delta_abcd = eps_ab eps_cd satisfies the cyclic identity (so dL/dR.delta is unambiguous)
+PASS  [exact symbolic] dR/dR_abcd eps eps = -2  =>  S_EH = -2pi (1/16pi)(-2) A = A/4
+PASS  [exact symbolic] dG/dR_abcd eps_ab eps_cd = 8 R_0101 = -16 Re Z (Ricci-flat: R^2, Ric^2 terms drop)
+PASS  [exact symbolic] dP/dR_abcd eps_ab eps_cd = 8 *R_0101 = 8 R_0123  | = 16 Im Z
+PASS  [exact symbolic] *R is pair-symmetric and cyclic on Kerr (E_P = 2 lam_P f *R^abcd needs no projection)
+PASS  [exact symbolic] S_G = 64 pi^2 f(phi_H) lam_G = 32 pi^2 f lam_G chi(S^2), independent of a and M  | S_G = 64*pi**2*f_H*lambda_G
+PASS  [exact symbolic] S_P = 0 after integration  | S_P = 0
+PASS  [exact symbolic] S_P integrand is NOT pointwise zero (odd in cos theta, nonzero for a != 0)  | integrand dP|_H = -8*a*x*(a**2 + r_p**2)*(a**2*x**2 - 3*r_p**2)/(r_p*(a**2*x**2 + r_p**2)**3)
+PASS  [exact symbolic] At r+: R_2323 = K_G (intrinsic Gaussian curvature) and dG integrand = -8 K_G
+PASS  [exact symbolic] Jacobson-Myers match: with lam_G f = alpha/(16 pi), S_G = (alpha/2) oint ^(2)R dA = 4 pi alpha  | JM: S = (1/4) oint (1 + 2 alpha ^(2)R) dA, ^(2)R = 2 K_G
+[info] horizon integrands: E_G.eps.eps = -16 lam_G f Re Z|_H ;  E_P.eps.eps = 16 lam_P f Im Z|_H
+PASS  [exact symbolic] Integrand relations hold at the horizon in terms of Z|_H
+
+[info] total runtime 61.5s
+SUMMARY: 26 PASS, 0 FAIL

@@ -1,0 +1,21 @@
+name = "BridgePhyslib"
+defaultTargets = ["BridgePhyslib"]
+enableArtifactCache = true
+restoreAllArtifacts = true
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "PseudoRiemannian"
+path = ".."
+
+[[require]]
+name = "Physlib"
+git = "https://github.com/leanprover-community/physlib.git"
+rev = "d0fd66544a9d230412656f15c2f90395c37bba67"
+
+[[lean_lib]]
+name = "BridgePhyslib"

@@ -1,0 +1,29 @@
+{
+  "title": "PseudoRiemannian (research snapshot 8c1eb6b): Lean 4 formalisations of Kerr and Kerr–Newman geometry and curvature-invariant thresholds",
+  "upload_type": "software",
+  "version": "0.5.0+research.8c1eb6b",
+  "access_right": "open",
+  "license": "apache-2.0",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Edgeley, David S.",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0005-9120-0802"
+    }
+  ],
+  "keywords": [
+    "Lean 4",
+    "Mathlib",
+    "formal verification",
+    "general relativity",
+    "Kerr",
+    "Kerr–Newman",
+    "Carter constant",
+    "Petrov type D",
+    "scalarization",
+    "Gauss–Bonnet",
+    "Chern–Pontryagin"
+  ],
+  "description": "<p>Snapshot of the PseudoRiemannian Lean 4 library (chart-level pseudo-Riemannian geometry and general relativity, built on Mathlib) at research-branch commit 8c1eb6b, whose Lean sources are identical to the fully verified commit a7a290d. It contains the formal results used in two companion papers:</p><ul><li>exact thresholds for the mixed Gauss&ndash;Bonnet + Chern&ndash;Pontryagin invariant on Kerr and Kerr&ndash;Newman;</li><li>machine-verified Kerr geometry: the Carter constant on Boyer&ndash;Lindquist Kerr and on Kerr&ndash;Newman (including Lorentz-force trajectories), the principal and Killing&ndash;Yano tensors, Petrov type D and the Weyl invariants I and J, horizon detection by gradient invariants, and the ring singularity.</li></ul><p>The archive also contains the axiom and full audits, a kernel-replay script, the SymPy verification scripts and the numerical code for the Kerr asymptotics.</p><p>Verified at commit a7a290d: lake build with 0 errors (7,686 jobs); all 1,440 audited declarations depend only on propext, Classical.choice and Quot.sound (no sorryAx); full audit of 9,197 constants and leanchecker kernel replay of 161/161 modules pass. See verification-report/VERIFICATION.md.</p><p>Use of AI systems: the library was developed with substantial assistance from large language models, under the author's direction, as described in the library paper (paper/pseudo-riemannian-lean.tex, Method section). The research-branch additions in this snapshot were drafted by Anthropic Claude models (Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.2). The Lean kernel checks every formal statement; the author is responsible for the definitions and statements.</p>"
+}

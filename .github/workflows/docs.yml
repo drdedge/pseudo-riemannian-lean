@@ -1,0 +1,82 @@
+name: Build & Deploy API Docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean toolchain
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Configure doc-gen4 dependency for docs build
+        run: |
+          mkdir -p docbuild
+          cat <<'EOF' > docbuild/lakefile.toml
+          name = "docbuild"
+          defaultTargets = ["PseudoRiemannian"]
+
+          [[require]]
+          name = "PseudoRiemannian"
+          path = ".."
+
+          [[require]]
+          name = "doc-gen4"
+          git = "https://github.com/leanprover/doc-gen4.git"
+          rev = "v4.36.0"
+          EOF
+          cp lean-toolchain docbuild/lean-toolchain
+
+      - name: Configure swap space and memory overcommit for doc-gen4 build
+        run: |
+          sudo fallocate -l 12G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+          sudo sysctl -w vm.overcommit_memory=1
+          free -h
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+
+      - name: Build PseudoRiemannian library
+        run: lake build
+
+      - name: Build PseudoRiemannian HTML API docs
+        working-directory: docbuild
+        run: |
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update doc-gen4
+          taskset -c 0,1 lake build PseudoRiemannian:docs
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docbuild/.lake/build/doc
+
+  deploy-docs:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build-docs
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
