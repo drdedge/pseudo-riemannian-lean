@@ -21,7 +21,7 @@ a smooth four-manifold, C⁴ metric and C³ embedding.
 | Recovered baseline | Full audit reproduced 9,134 constants in 329 modules. |
 | Intermediate checkpoint | Full audit passed for 9,726 constants in 354 modules, only the three standard Lean axioms. |
 | PR 59, c671dc1 | The local build passed, including 1,510 named declarations, 9,955 constants in 373 modules, and 70,338 visited dependencies with none unresolved. Both symbolic suites passed. |
-| Follow-up | Added observer-normalized input and output, equal-image invariance of H, strong causality, uniform subdivision and a local proper-time comparison. The named audit now covers 1,540 declarations. Use GitHub checks for the exact head and kernel replay. |
+| PR [#60](https://github.com/drdedge/pseudo-riemannian-lean/pull/60) | Added observer-normalized input and output, equal-image invariance of H, strong causality, uniform subdivision, a local proper-time comparison and a uniform bound on future timelike C¹ lengths between compact sets. The named audit now covers 1,551 declarations. Use GitHub checks for the exact head and kernel replay. |
 
 See [HANDOVER](HANDOVER.md) for reproduction. Smooth orthogonal splitting
 from abstract global hyperbolicity, general dimension and sharper

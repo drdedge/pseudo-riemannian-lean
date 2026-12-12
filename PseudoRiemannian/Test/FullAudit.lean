@@ -188,6 +188,11 @@ run_cmd do
        (``SpacetimeAtlas.uniform_causal_subdivision,
         [``finite_chain_reduction, ``SpacetimeAtlas.chronologicalDiamond_causallyConvex,
          ``SpacetimeAtlas.strongCausality_of_compact_diamonds, globalGraph]),
+       (``C4Metric.timelike_length_bounded_between,
+        [``C4Metric.timelike_length_bounded_between_compacts, ``SpacetimeAtlas.compact_diamond_sets,
+         ``C4Metric.timelike_length_bounded_on_compact, ``SpacetimeAtlas.uniform_causal_subdivision,
+         ``C4Metric.integral_properSpeed_eq, ``SpacetimeAtlas.exists_short_patch,
+         ``SpacetimeAtlas.properTime_le_radialTime]),
        (``SpacetimeAtlas.properTime_le_radialTime,
         [``SpacetimeAtlas.properTime_le_radialTime_sub, ``SpacetimeAtlas.radial_step])] do
     let (_, used, unresolved) := dependencyClosure env #[root]

@@ -1945,6 +1945,13 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_chronologicalDiamond_of_timelikeCauchy
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.chronologicalDiamond_basis_of_timelikeCauchy
 
+-- ClassicalCompactLength
+#print axioms PseudoRiemannian.Penrose.C4Metric.curveReaches_of_timelike
+#print axioms PseudoRiemannian.Penrose.C4Metric.exists_local_length_bound
+#print axioms PseudoRiemannian.Penrose.C4Metric.timelike_length_bounded_on_compact
+#print axioms PseudoRiemannian.Penrose.C4Metric.timelike_length_bounded_between_compacts
+#print axioms PseudoRiemannian.Penrose.C4Metric.timelike_length_bounded_between
+
 -- ClassicalConclusion
 #print axioms PseudoRiemannian.Penrose.C4Metric.penrose_conclusion_iff
 
@@ -2122,6 +2129,13 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.scaledEndpoint_regular
 #print axioms PseudoRiemannian.Penrose.spray_rescale_geodesic
 
+-- ClassicalSetDiamonds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.compact_diamond_sets
+
+-- ClassicalSmallPatch
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.continuousOn_radialTime
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_short_patch
+
 -- ClassicalSmoothFlow
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_flow_at_equilibrium
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.chartSpray_c2
@@ -2155,6 +2169,11 @@ end PseudoRiemannian.Test
 -- ClassicalTangentConclusion
 #print axioms PseudoRiemannian.Penrose.C4Metric.nullArc_iff_futureNullGeodesicAt
 #print axioms PseudoRiemannian.Penrose.C4Metric.boundedNullIncompleteness_iff_tangent
+
+-- ClassicalTangentLength
+#print axioms PseudoRiemannian.Penrose.C4Metric.properSpeed_continuousAt
+#print axioms PseudoRiemannian.Penrose.C4Metric.properSpeed_continuousOn
+#print axioms PseudoRiemannian.Penrose.C4Metric.integral_properSpeed_eq
 
 -- ClassicalUniformSubdivision
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.finite_diamond_subdivision

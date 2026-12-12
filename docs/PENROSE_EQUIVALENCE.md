@@ -222,3 +222,22 @@ timelike affine segment attaining that value. The segment stays in the
 ambient metric chart and may leave the smaller patch. This is a local
 ingredient towards a maximizing-geodesic argument. It does not establish
 a global maximizer or a Hawking singularity theorem.
+
+[Compact endpoint sets](../PseudoRiemannian/Matter/EnergyConditions/ClassicalSetDiamonds.lean)
+P and Q confine all intermediate events to a compact set. A finite
+subcover of P × Q first bounds this set by a finite union of compact
+diamonds. Closedness of the causal graph then makes the incidence
+relation closed in the resulting compact product. Its projection is compact.
+
+[Proper speed](../PseudoRiemannian/Matter/EnergyConditions/ClassicalTangentLength.lean)
+is √(−g(γ′,γ′)) using the manifold derivative. Its integral agrees
+with the chart integral on each piece. Shrinking normal patches makes
+the radial time less than one for all endpoint pairs in the smaller
+neighbourhood. Uniform subdivision and additivity of the integral give
+[`C4Metric.timelike_length_bounded_between_compacts`](../PseudoRiemannian/Matter/EnergyConditions/ClassicalCompactLength.lean).
+One finite bound works for all future timelike curves from P to Q with
+C¹ germs throughout their closed parameter intervals, including the
+endpoints. No unit speed, prescribed compact image, noncompactness,
+energy or trapping assumption enters this estimate. The bound is
+qualitative. The proof does not yet treat arbitrary corners or
+Lipschitz causal competitors, or give a sharp focusing bound.
