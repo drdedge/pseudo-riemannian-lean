@@ -32,6 +32,18 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Review changed statement"):
             gen.catalogue(entries, commit)
 
+    def test_abstract(self):
+        tex = (gen.ROOT / gen.TEX).read_text()
+        abstract = gen.plain_abstract(tex)
+        for before, after in gen.ABSTRACT_MATH:
+            if before in tex.split(r"\end{abstract}", 1)[0]:
+                self.assertIn(after, abstract)
+        for symbol in ("C⁴", "C¹", "C³"):
+            self.assertIn(symbol, abstract)
+        self.assertNotRegex(abstract, r"[\\$^]")
+        with self.assertRaisesRegex(ValueError, "Review abstract conversion"):
+            gen.plain_abstract(r"\begin{abstract}Too short.\end{abstract}")
+
     def test_manuscript(self):
         tex = (gen.ROOT / gen.TEX).read_text()
         html, markdown, ai = gen.render(tex)

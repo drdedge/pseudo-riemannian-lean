@@ -184,6 +184,19 @@ def verify_version(tag, tex, text):
             "Expected a matching Release vX.Y.Z or tag vX.Y.Z marker in the abstract or artifact paragraph")
 
 
+ABSTRACT_MATH = [(r"$\mathbb{R}^n$", "ℝⁿ"), ("$C^1$", "C¹"), ("$C^3$", "C³"), ("$C^4$", "C⁴")]
+
+
+def plain_abstract(tex):
+    """Convert the abstract to plain text, writing its inline symbols as Unicode."""
+    abstract = tex.split(r"\begin{abstract}", 1)[1].split(r"\end{abstract}", 1)[0]
+    for before, after in ABSTRACT_MATH:
+        abstract = abstract.replace(before, after)
+    abstract = pandoc(abstract, "plain")
+    require(len(abstract) > 200 and not re.search(r"[\\$]", abstract), "Review abstract conversion")
+    return abstract
+
+
 def generate(tag, pdf, out):
     require(re.fullmatch(r"v\d+\.\d+\.\d+", tag), "Use a stable vX.Y.Z release")
     commit = git("rev-parse", "HEAD")
@@ -198,9 +211,7 @@ def generate(tag, pdf, out):
             and author["orcid"] == "https://orcid.org/0009-0005-9120-0802", "Review authorship")
     title = cff["title"]
     tex = (ROOT / TEX).read_text()
-    abstract = tex.split(r"\begin{abstract}", 1)[1].split(r"\end{abstract}", 1)[0]
-    abstract = pandoc(abstract.replace(r"$\mathbb{R}^n$", "ℝⁿ").replace("$C^3$", "C³"), "plain")
-    require(len(abstract) > 200 and not re.search(r"[\\$]", abstract), "Review abstract conversion")
+    abstract = plain_abstract(tex)
     pdf_bytes = pdf.read_bytes()
     text = subprocess.check_output(["pdftotext", "-", "-"], input=pdf_bytes, timeout=30).decode()
     verify_version(tag, tex, text)
