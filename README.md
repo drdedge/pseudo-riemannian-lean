@@ -19,7 +19,7 @@ The [quantitative theorem](PseudoRiemannian/Matter/EnergyConditions/PenroseClass
 
 The direct and optical estimates give **two proofs of focusing over a shared global argument**. The [dependency count](PseudoRiemannian/Test/PenroseRoutes.lean) finds 1,716 common declarations, about 93% of the direct proof and 88% of the optical proof. The [global construction](docs/PENROSE_INTRINSIC.md) derives causal antisymmetry and compact diamonds and supplies the flow, temporary Fermi charts and local normal fields. The [legacy guide](docs/PENROSE_LEGACY.md) identifies earlier conditional statements excluded by the audit.
 
-[Flat spacetime](PseudoRiemannian/Examples/PenroseMinkowski.lean) realizes the ambient assumptions and is future null complete. Both estimates therefore exclude compact trapped surfaces there. The [round two-sphere](PseudoRiemannian/Examples/PenroseSphere.lean) realizes every input except strict trapping, with explicit normalized future null normals. The [Milne example](docs/PENROSE_GEOMETRY.md) exercises the split comparison layer. A concrete trapped model for the full manifold theorem remains open, as do smooth orthogonal splitting from global hyperbolicity and the global Hawking and Hawking–Penrose theorems.
+[Flat spacetime](PseudoRiemannian/Examples/PenroseMinkowski.lean) realizes the ambient assumptions and is future null complete. Both estimates therefore exclude compact trapped surfaces there. The [round two-sphere](PseudoRiemannian/Examples/PenroseSphere.lean) realizes every input except strict trapping, with explicit normalized future null normals. A [local calculation](PseudoRiemannian/Examples/PenroseSphereExpansion.lean) gives the outward expansion +2 and the inward expansion −2 at every point. The [Milne example](docs/PENROSE_GEOMETRY.md) exercises the split comparison layer. A concrete trapped model for the full manifold theorem remains open, as do smooth orthogonal splitting from global hyperbolicity and the global Hawking and Hawking–Penrose theorems.
 
 ### Other extensions since v0.5.0
 
@@ -29,7 +29,7 @@ The direct and optical estimates give **two proofs of focusing over a shared glo
 - [Ingoing Kerr–Schild coordinates](PseudoRiemannian/Solutions/KerrSchildVacuum.lean) extend the vacuum and Kretschmann identities across the horizons, including the region between the roots of Δ.
 - [Full-shift ADM evolution](PseudoRiemannian/Hypersurface/ADMEvolutionEinstein.lean) establishes both directions of the pointwise equivalence with Einstein's equations for a symmetric source in 3+1 dimensions.
 
-The current selected audit covers 1637 declarations. The two independent symbolic checks cover 113 identities and test cases in `verify_sympy.py` and 32 in `verify_adm.py`. See the [proof guide](docs/HORIZONS_ADM_PENROSE.md) for hypotheses, limitations and verification commands. To check this revision, use the current checkout without switching to the baseline tag.
+The current selected audit covers 1640 declarations. The two independent symbolic checks cover 113 identities and test cases in `verify_sympy.py` and 32 in `verify_adm.py`. See the [proof guide](docs/HORIZONS_ADM_PENROSE.md) for hypotheses, limitations and verification commands. To check this revision, use the current checkout without switching to the baseline tag.
 
 ---
 

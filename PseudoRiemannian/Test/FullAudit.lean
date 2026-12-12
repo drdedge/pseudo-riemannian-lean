@@ -242,6 +242,20 @@ run_cmd do
       for dep in [``Minkowski.line_geodesic, ``C4Metric.geodesicAt_change_chart] do
         unless used.contains dep do throwError "Missing affine line transport {dep}"
 
+  -- Compute both signs from the embedded mean curvature before invoking
+  -- any global theorem. In particular, completeness must play no role.
+  for root in [``Minkowski.round_expansions, ``Minkowski.round_not_trapped_local] do
+    let (_, used, unresolved) := dependencyClosure env #[root]
+    unless unresolved.isEmpty do throwError "Unresolved sphere dependencies for {root}"
+    for dep in [``Minkowski.round_expansion, ``C4Metric.embeddedMeanCurvature,
+        ``SpacetimeAtlas.EventSurface.patchExpansion_eq_neg_inner_meanCurvatureVector] do
+      unless used.contains dep do throwError "Missing geometric sign check {dep} in {root}"
+    for dep in [``C4Metric.FutureNullComplete, ``C4Metric.TangentNullIncompleteness,
+        ``C4Metric.penrose_direct, ``C4Metric.penrose_optical,
+        ``Minkowski.minkowski_timelikeCauchy_slice0] do
+      if used.contains dep then throwError "Unexpected global dependency {dep} in {root}"
+    logInfo m!"Local sphere expansion dependencies OK for {root}"
+
   for (root, required, excluded) in
       [(``Minkowski.minkowski_no_trapped_surface_direct,
         ``C4Metric.penrose_not_complete_direct, ``C4Metric.penrose_not_complete_optical),

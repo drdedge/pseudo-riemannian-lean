@@ -29,16 +29,17 @@ pdflatex pseudo-riemannian-lean.tex
 
 The [statement and assumption ledger](../docs/PENROSE_EQUIVALENCE.md) explain the four-dimensional theorem with a C⁴ Lorentzian metric and a compact embedded C³ spacelike surface. The direct and optical focusing estimates share the causal and global proof. The [Milne quotient](../docs/PENROSE_GEOMETRY.md#contracting-milne-quotient) exercises the earlier theorems with a supplied splitting and a trapped torus.
 
-Three checks added after PR #61 are separate from the historical counts above.
+Four checks added after PR #61 are separate from the historical counts above.
 
 - [PenroseMinkowski.lean](../PseudoRiemannian/Examples/PenroseMinkowski.lean) verifies the intrinsic spacetime and Cauchy hypotheses, null convergence and future null completeness. Both comparisons rule out compact trapped surfaces in this model.
 - [PenroseSphere.lean](../PseudoRiemannian/Examples/PenroseSphere.lean) realizes the remaining embedding and spacelike hypotheses on the unit sphere at time zero. The two radial null normals satisfy the observer normalization.
+- [PenroseSphereExpansion.lean](../PseudoRiemannian/Examples/PenroseSphereExpansion.lean) computes the two signed expansions locally using the same embedded mean curvature as the theorem. The values are +2 outward and −2 inward.
 - [PenroseRoutes.lean](../PseudoRiemannian/Test/PenroseRoutes.lean) counts the declarations shared by the two proofs and checks for distinct focusing estimates. Counts can change as the proofs evolve.
 
-Run these checks on a checkout containing all three files.
+Run these checks on a checkout containing all four files.
 
 ```bash
-lake build PseudoRiemannian.Examples.PenroseSphere PseudoRiemannian.Test.PenroseRoutes
+lake build PseudoRiemannian.Examples.PenroseSphereExpansion PseudoRiemannian.Test.PenroseRoutes
 ```
 
 The [Kerr–Schild and ADM notes](../docs/HORIZONS_ADM_PENROSE.md) describe the other extensions beyond the chart snapshot.

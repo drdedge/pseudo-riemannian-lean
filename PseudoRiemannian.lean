@@ -180,6 +180,7 @@ import PseudoRiemannian.Penrose
 import PseudoRiemannian.Examples.AddYourOwnMetric
 import PseudoRiemannian.Examples.PenroseMinkowski
 import PseudoRiemannian.Examples.PenroseSphere
+import PseudoRiemannian.Examples.PenroseSphereExpansion
 
 /-!
 # PseudoRiemannian

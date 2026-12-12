@@ -2326,3 +2326,6 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.Minkowski.round_normal
 #print axioms PseudoRiemannian.Penrose.Minkowski.round_not_trapped_direct
 #print axioms PseudoRiemannian.Penrose.Minkowski.round_not_trapped_optical
+#print axioms PseudoRiemannian.Penrose.Minkowski.round_expansion
+#print axioms PseudoRiemannian.Penrose.Minkowski.round_expansions
+#print axioms PseudoRiemannian.Penrose.Minkowski.round_not_trapped_local

@@ -242,8 +242,17 @@ and orthogonality for $e_0 \pm p$ at each point $p$ of its image.
 The two `minkowski_no_trapped_surface` corollaries then rule out strict
 future trapping of any surface of the indicated class. Specializing them
 to the round sphere uses no numerical calculation of its expansions.
-This checks the
-ambient inputs and shows that the incompleteness conclusion can fail when
+
+A separate [local calculation](../PseudoRiemannian/Examples/PenroseSphereExpansion.lean)
+differentiates the time and radius constraints to obtain a normal field
+$e_0 + a p$. Its derivative along each unit tangent is $a$ times that
+tangent. Taking the trace in the two tangent directions and applying
+`patchExpansion_eq_neg_inner_meanCurvatureVector` yields
+$-g(H,e_0 + a p) = 2a$. In particular `round_expansions` proves +2
+outward and −2 inward. The audit checks that this calculation and
+`round_not_trapped_local` use neither completeness nor the Penrose conclusions.
+
+This checks the ambient inputs and shows that the incompleteness conclusion can fail when
 trapping is omitted. An example satisfying *all* inputs, including strict
 trapping, on the same manifold interface is still open.
 

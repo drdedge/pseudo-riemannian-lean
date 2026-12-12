@@ -51,7 +51,9 @@ been preserved. Use a single writer for the shared Lake build directory.
    a spacetime with a compact trapped surface on the full tangent-bundle
    interface. `Examples/PenroseMinkowski` supplies the ambient assumptions
    and rules out trapping by both routes. `Examples/PenroseSphere` realizes
-   every other input on a concrete surface. Milne uses the split layer only.
+   every other input on a concrete surface. `Examples/PenroseSphereExpansion`
+   provides a local sign check with the same mean curvature definition.
+   Milne uses the split layer only.
 5. Treat smooth orthogonal splitting, a global Hawking theorem, and
    Hawking–Penrose as independent extensions. The current Penrose
    argument needs only a topological splitting constructed internally.

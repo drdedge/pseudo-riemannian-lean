@@ -31,7 +31,9 @@ realizes null convergence, a noncompact timelike Cauchy set and future
 null completeness. Both focusing estimates exclude a compact trapped
 surface in that example. The [unit sphere](PseudoRiemannian/Examples/PenroseSphere.lean)
 at time zero is a compact spacelike embedding with normalized radial future
-null normals. A full trapped model remains open.
+null normals. The [pointwise expansions](PseudoRiemannian/Examples/PenroseSphereExpansion.lean)
+are +2 outward and −2 inward, independently of completeness and both
+global proofs. A full trapped model remains open.
 The [route measurement](PseudoRiemannian/Test/PenroseRoutes.lean)
 reports 1,716 shared declarations out of 1,850 direct and 1,954 optical.
 The [compatibility guide](docs/PENROSE_LEGACY.md) lists earlier assumptions
@@ -42,7 +44,7 @@ excluded by the dependency audit.
 Both [initial value corollaries](PseudoRiemannian/Matter/EnergyConditions/ClassicalCompleteness.lean)
 prove `¬ g.FutureNullComplete W`. The same initial null normal cannot
 start a different solution that reaches the finite endpoint. The named
-audit includes 1,637 declarations.
+audit includes 1,640 declarations.
 
 | Direction | Proved | Still required |
 | --- | --- | --- |
