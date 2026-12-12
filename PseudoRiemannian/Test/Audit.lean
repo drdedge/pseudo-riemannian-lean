@@ -1934,6 +1934,24 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.lipschitzReaches_of_reaches
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.reaches_antisymm_of_lipschitzReaches
 
+-- ClassicalCausalConvex
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.isOpen_chronologicalDiamond
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.chronologicalDiamond_causallyConvex
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.strongCausality_of_compact_diamonds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_chronologicalDiamond_of_compact_diamonds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.chronologicalDiamond_basis_of_compact_diamonds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.strongCausality_of_timelikeCauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.lipschitz_strongCausality_of_timelikeCauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_chronologicalDiamond_of_timelikeCauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.chronologicalDiamond_basis_of_timelikeCauchy
+
+-- ClassicalCompactLength
+#print axioms PseudoRiemannian.Penrose.C4Metric.curveReaches_of_timelike
+#print axioms PseudoRiemannian.Penrose.C4Metric.exists_local_length_bound
+#print axioms PseudoRiemannian.Penrose.C4Metric.timelike_length_bounded_on_compact
+#print axioms PseudoRiemannian.Penrose.C4Metric.timelike_length_bounded_between_compacts
+#print axioms PseudoRiemannian.Penrose.C4Metric.timelike_length_bounded_between
+
 -- ClassicalConclusion
 #print axioms PseudoRiemannian.Penrose.C4Metric.penrose_conclusion_iff
 
@@ -1983,6 +2001,9 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.patchExpansion_eq
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.trapped_iff_patchExpansion_neg
 
+-- ClassicalFiniteChainReduction
+#print axioms PseudoRiemannian.Penrose.finite_chain_reduction
+
 -- ClassicalFirstExit
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.no_first_exit_ae
 
@@ -2015,6 +2036,14 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.toEventSurface_meanCurvatureVector_congr
 #print axioms PseudoRiemannian.Penrose.C4Metric.embeddedMeanCurvature_changeTimeOrientation
 
+-- ClassicalMeanReparam
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.patchExpansion_eq_neg_inner_meanCurvatureVector
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.paramChange_regular
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.meanCurvatureVector_reparam
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EmbeddedSpacelikeSurface.toEventSurface_meanCurvatureVector_reparam
+#print axioms PseudoRiemannian.Penrose.C4Metric.embeddedMeanCurvature_reparam
+#print axioms PseudoRiemannian.Penrose.C4Metric.embeddedMeanCurvature_eq_of_range_eq
+
 -- ClassicalNormalNeighbourhood
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timeRow_cont
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timeRow_ne
@@ -2035,6 +2064,16 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NormalVariation.linearization
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.HasNormalVariations.hasNormalNeighbourhoods
 
+-- ClassicalNormalizedExpansion
+#print axioms PseudoRiemannian.Penrose.C4Metric.normalize_future
+#print axioms PseudoRiemannian.Penrose.C4Metric.normalizedExpansions_iff_trapped
+#print axioms PseudoRiemannian.Penrose.C4Metric.normalizedExpansions_iff_past
+
+-- ClassicalNormalizedTheorem
+#print axioms PseudoRiemannian.Penrose.C4Metric.normalizedNullIncompleteness_iff
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_normalized_direct
+#print axioms PseudoRiemannian.Penrose.C4Metric.penrose_normalized_optical
+
 -- ClassicalPathIFT
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_local_path_family
 
@@ -2052,11 +2091,21 @@ end PseudoRiemannian.Test
 -- ClassicalPathRescale
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.eventually_hasDerivAt_pathEnd
 
+-- ClassicalRadialLength
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.properTime_le_radialTime_sub
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.properTime_le_radialTime
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_geodesic_properTime_eq_radialTime
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_futureTimelike_geodesic_properTime_eq_radialTime
+
 -- ClassicalRadialLimit
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.radial_reaches_of_push
 
 -- ClassicalRadialLipschitz
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.radial_lipschitz
+
+-- ClassicalRayRescale
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.NullArc.rescale
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.IncompleteFrom.rescale
 
 -- ClassicalRegularity
 #print axioms PseudoRiemannian.Penrose.C4Metric.coordinateLiftEquiv_apply
@@ -2079,6 +2128,13 @@ end PseudoRiemannian.Test
 -- ClassicalScaledSpray
 #print axioms PseudoRiemannian.Penrose.scaledEndpoint_regular
 #print axioms PseudoRiemannian.Penrose.spray_rescale_geodesic
+
+-- ClassicalSetDiamonds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.compact_diamond_sets
+
+-- ClassicalSmallPatch
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.continuousOn_radialTime
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_short_patch
 
 -- ClassicalSmoothFlow
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_flow_at_equilibrium
@@ -2113,6 +2169,15 @@ end PseudoRiemannian.Test
 -- ClassicalTangentConclusion
 #print axioms PseudoRiemannian.Penrose.C4Metric.nullArc_iff_futureNullGeodesicAt
 #print axioms PseudoRiemannian.Penrose.C4Metric.boundedNullIncompleteness_iff_tangent
+
+-- ClassicalTangentLength
+#print axioms PseudoRiemannian.Penrose.C4Metric.properSpeed_continuousAt
+#print axioms PseudoRiemannian.Penrose.C4Metric.properSpeed_continuousOn
+#print axioms PseudoRiemannian.Penrose.C4Metric.integral_properSpeed_eq
+
+-- ClassicalUniformSubdivision
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.finite_diamond_subdivision
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.uniform_causal_subdivision
 
 -- PenroseClassical
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timelikeCauchy_iff_curve_hypotheses

@@ -20,7 +20,8 @@ a smooth four-manifold, C⁴ metric and C³ embedding.
 | Source review | Independent mathematical reviews of the local, global and final proofs found no circular premise. The scope is detailed in the [ledger](docs/PENROSE_EQUIVALENCE.md). |
 | Recovered baseline | Full audit reproduced 9,134 constants in 329 modules. |
 | Intermediate checkpoint | Full audit passed for 9,726 constants in 354 modules, only the three standard Lean axioms. |
-| Final tree | Use the PR checks for the exact head. The named audit has 1,510 declarations. The full axiom check, kernel replay and symbolic tests are separate gates. |
+| PR 59, c671dc1 | The local build passed, including 1,510 named declarations, 9,955 constants in 373 modules, and 70,338 visited dependencies with none unresolved. Both symbolic suites passed. |
+| PR [#60](https://github.com/drdedge/pseudo-riemannian-lean/pull/60) | Added observer-normalized input and output, equal-image invariance of H, strong causality, uniform subdivision, a local proper-time comparison and a uniform bound on future timelike C¹ lengths between compact sets. The named audit now covers 1,551 declarations. Use GitHub checks for the exact head and kernel replay. |
 
 See [HANDOVER](HANDOVER.md) for reproduction. Smooth orthogonal splitting
 from abstract global hyperbolicity, general dimension and sharper

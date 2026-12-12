@@ -180,6 +180,29 @@ run_cmd do
     if equivalence.contains dep then throwError "Unexpected equivalence dependency {dep}"
   logInfo "Intrinsic input equivalence and local geometry dependencies OK"
 
+  for (root, expected) in
+      [(``C4Metric.embeddedMeanCurvature_eq_of_range_eq,
+        [``SpacetimeAtlas.EventSurface.paramChange_regular,
+         ``SpacetimeAtlas.EventSurface.meanCurvatureVector_reparam,
+         ``SpacetimeAtlas.EventSurface.patchExpansion_eq_neg_inner_meanCurvatureVector]),
+       (``SpacetimeAtlas.uniform_causal_subdivision,
+        [``finite_chain_reduction, ``SpacetimeAtlas.chronologicalDiamond_causallyConvex,
+         ``SpacetimeAtlas.strongCausality_of_compact_diamonds, globalGraph]),
+       (``C4Metric.timelike_length_bounded_between,
+        [``C4Metric.timelike_length_bounded_between_compacts, ``SpacetimeAtlas.compact_diamond_sets,
+         ``C4Metric.timelike_length_bounded_on_compact, ``SpacetimeAtlas.uniform_causal_subdivision,
+         ``C4Metric.integral_properSpeed_eq, ``SpacetimeAtlas.exists_short_patch,
+         ``SpacetimeAtlas.properTime_le_radialTime]),
+       (``SpacetimeAtlas.properTime_le_radialTime,
+        [``SpacetimeAtlas.properTime_le_radialTime_sub, ``SpacetimeAtlas.radial_step])] do
+    let (_, used, unresolved) := dependencyClosure env #[root]
+    unless unresolved.isEmpty do throwError "Unresolved dependencies for {root}"
+    for dep in expected do
+      unless used.contains dep do throwError "Missing geometry construction {dep} for {root}"
+    for dep in [``SpacetimeAtlas.IncompleteFrom, ``SpacetimeAtlas.CauchyData, ``ClockData] do
+      if used.contains dep then throwError "Unexpected comparison dependency {dep} for {root}"
+    logInfo m!"Geometric bridge dependencies OK for {root}"
+
   let direct := ``Surface.InitialNormals.penrose_of_chronology
   let optical := ``Surface.InitialNormals.penrose_optical_of_chronology
   let localDirect := ``Surface.InitialNormals.penrose_of_localPairs
@@ -195,6 +218,8 @@ run_cmd do
        (``SpacetimeAtlas.CauchyData.penrose_optical, localOptical, localDirect),
        (``SpacetimeAtlas.CauchyData.penrose_intrinsic_direct, localDirect, localOptical),
        (``SpacetimeAtlas.CauchyData.penrose_intrinsic_optical, localOptical, localDirect),
+       (``C4Metric.penrose_normalized_direct, coverDirect, coverOptical),
+       (``C4Metric.penrose_normalized_optical, coverOptical, coverDirect),
        (``C4Metric.penrose_direct, coverDirect, coverOptical),
        (``C4Metric.penrose_optical, coverOptical, coverDirect),
        (``C4Metric.penrose_local_direct, coverDirect, coverOptical),
@@ -247,6 +272,12 @@ run_cmd do
           ``SpacetimeAtlas.RealizedTube, ``Surface.InitialNormals.NormalCharts] do
         if seen.contains dep then
           throwError "Unexpected original-atlas assumption {dep} in {root}"
+    if root == ``C4Metric.penrose_normalized_direct || root == ``C4Metric.penrose_normalized_optical then
+      let estimate := if isDirect then ``C4Metric.penrose_direct else ``C4Metric.penrose_optical
+      for dep in [estimate, ``C4Metric.normalizedExpansions_iff_past,
+          ``C4Metric.normalizedNullIncompleteness_iff, ``C4Metric.normalize_future,
+          ``SpacetimeAtlas.NullArc.rescale] do
+        unless seen.contains dep do throwError "Missing normalization bridge {dep} for {root}"
     if root == ``C4Metric.penrose_direct || root == ``C4Metric.penrose_optical then
       for dep in [``C4Metric.boundedNullIncompleteness_iff_tangent,
           ``C4Metric.nullArc_iff_futureNullGeodesicAt, ``C4Metric.lift_incomplete,
