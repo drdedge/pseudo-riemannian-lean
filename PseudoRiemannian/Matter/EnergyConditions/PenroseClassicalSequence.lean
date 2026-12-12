@@ -3,7 +3,7 @@ import PseudoRiemannian.Matter.EnergyConditions.PenroseNextCausalFlow
 /-!
 # A timelike chain approaching two indistinguishable events
 
-Distinct events with the same chronological past admit an increasing
+Distinct events with the same chronological past have an increasing
 sequence in that past with no endpoint. The sequence alternates between
 neighbourhoods with disjoint closures. The construction also applies
 in the reverse time orientation.

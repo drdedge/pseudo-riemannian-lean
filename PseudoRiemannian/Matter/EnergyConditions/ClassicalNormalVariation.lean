@@ -78,28 +78,42 @@ noncomputable def correction (x y : V) (r : ℝ) : V := fun i =>
   r * ∑ j, (-(∑ k, g.christoffel i k j (F.c x y r) * deriv (F.c x y) r k)) *
     deriv (F.c x y) r j
 
+private theorem velocity_component_regular (hx : x ∈ D) (hy : y ∈ D)
+    (hr : r ∈ Icc (0:ℝ) 1) (j : Fin 4) :
+    ContDiffAt ℝ 1 (fun z : V × ℝ => deriv (F.c x z.1) z.2 j) (y,r) := by
+  have hv := (F.velocity_regular hx hy hr).comp (y,r)
+    (f := fun z : V × ℝ => ((x,z.1),z.2)) (by fun_prop)
+  exact contDiffAt_pi.mp hv j
+
 variable (hg : g.IsSmooth 2)
 
 include hg
 
-set_option maxHeartbeats 600000 in
+private theorem christoffel_regular (hx : x ∈ D) (hy : y ∈ D)
+    (hr : r ∈ Icc (0:ℝ) 1) (i k j : Fin 4) :
+    ContDiffAt ℝ 1 (fun z : V × ℝ => g.christoffel i k j (F.c x z.1 z.2)) (y,r) := by
+  have hc : ContDiffAt ℝ 1 (fun z : V × ℝ => F.c x z.1 z.2) (y,r) :=
+    (F.regular_left hx hy hr).of_le (by norm_num)
+  have hΓ := (g.contDiffOn_christoffel (k := 1) hg i k j).contDiffAt
+    (g.isOpen_domain.mem_nhds (F.geodesic x hx y hy r hr).1)
+  exact hΓ.comp (y,r) (f := fun z : V × ℝ => F.c x z.1 z.2) hc
+
+private theorem coefficient_regular (hx : x ∈ D) (hy : y ∈ D)
+    (hr : r ∈ Icc (0:ℝ) 1) (i j : Fin 4) :
+    ContDiffAt ℝ 1 (fun z : V × ℝ =>
+      -(∑ k, g.christoffel i k j (F.c x z.1 z.2) * deriv (F.c x z.1) z.2 k)) (y,r) := by
+  have hsum : ContDiffAt ℝ 1 (fun z : V × ℝ =>
+      ∑ k, g.christoffel i k j (F.c x z.1 z.2) * deriv (F.c x z.1) z.2 k) (y,r) := by
+    refine ContDiffAt.sum fun k _ => ?_
+    exact (F.christoffel_regular hg hx hy hr i k j).mul
+      (F.velocity_component_regular hx hy hr k)
+  exact hsum.neg
+
 theorem correction_regular (hx : x ∈ D) (hy : y ∈ D) (hr : r ∈ Icc (0:ℝ) 1) :
     ContDiffAt ℝ 1 (Function.uncurry (F.correction x)) (y,r) := by
-  have hv := (F.velocity_regular hx hy hr).comp (y,r)
-    (f := fun z : V × ℝ => ((x,z.1),z.2)) (by fun_prop)
-  have hv' (j : Fin 4) : ContDiffAt ℝ 1
-      (fun z : V × ℝ => deriv (F.c x z.1) z.2 j) (y,r) := contDiffAt_pi.mp hv j
-  have hc := (F.regular_left hx hy hr).of_le (by norm_num : (1:WithTop ℕ∞) ≤ 2)
-  have hmem := (F.geodesic _ hx _ hy r hr).1
-  have hterm (i j k : Fin 4) : ContDiffAt ℝ 1
-      (fun z : V × ℝ => g.christoffel i k j (F.c x z.1 z.2) * deriv (F.c x z.1) z.2 k)
-      (y,r) := by
-    have hΓ := (g.contDiffOn_christoffel (k := 1) hg i k j).contDiffAt
-      (g.isOpen_domain.mem_nhds hmem)
-    exact (hΓ.comp (y,r) hc).mul (hv' k)
   unfold Function.uncurry correction
   refine contDiffAt_pi.mpr fun i => contDiffAt_snd.mul (ContDiffAt.sum fun j _ => ?_)
-  exact (ContDiffAt.neg (ContDiffAt.sum fun k _ => hterm i j k)).mul (hv' j)
+  exact (F.coefficient_regular hg hx hy hr i j).mul (F.velocity_component_regular hx hy hr j)
 
 theorem correction_integral (hx : x ∈ D) (hy : y ∈ D) :
     deriv (F.c x y) 1 = y - x + ∫ t in (0:ℝ)..1, F.correction x y t := by
@@ -126,25 +140,17 @@ theorem correction_integral (hx : x ∈ D) (hy : y ∈ D) :
   rw [one_smul,zero_smul,F.start x hx y hy,F.stop x hx y hy]
   abel
 
-set_option maxHeartbeats 600000 in
 theorem correction_derivative (hx : x ∈ D) (hr : r ∈ Icc (0:ℝ) 1) :
     fderiv ℝ (fun y => F.correction x y r) x = 0 := by
   let v := fun y => deriv (F.c x y) r
   have hv : DifferentiableAt ℝ v x :=
     ((F.velocity_regular hx hx hr).differentiableAt one_ne_zero).comp x
       (f := fun y => ((x,y),r)) (by fun_prop)
-  have hc : DifferentiableAt ℝ (fun y => F.c x y r) x :=
-    ((F.regular_left hx hx hr).differentiableAt (by norm_num)).comp x
-      (f := fun y => (y,r)) (by fun_prop)
   have hz : v x = 0 := F.diagonal_velocity hx hr
   let B := fun i j y => -(∑ k, g.christoffel i k j (F.c x y r) * v y k)
-  have hB (i j : Fin 4) : DifferentiableAt ℝ (B i j) x := by
-    have hsum : DifferentiableAt ℝ
-        (fun y => ∑ k, g.christoffel i k j (F.c x y r) * v y k) x := by
-      refine DifferentiableAt.fun_sum fun k _ => ?_
-      exact ((g.differentiableAt_christoffel (F.geodesic x hx x hx r hr).1 hg i k j).comp
-        x hc).fun_mul (differentiableAt_pi.mp hv k)
-    exact hsum.neg
+  have hB (i j : Fin 4) : DifferentiableAt ℝ (B i j) x :=
+    ((F.coefficient_regular hg hx hx hr i j).differentiableAt one_ne_zero).comp x
+      (f := fun y => (y,r)) (by fun_prop)
   have hterm (i j : Fin 4) : HasFDerivAt (fun y => B i j y * v y j) (0 : V →L[ℝ] ℝ) x := by
     have hbz : B i j x = 0 := by simp [B,hz]
     have h := (hB i j).hasFDerivAt.fun_mul (differentiableAt_pi.mp hv j).hasFDerivAt
