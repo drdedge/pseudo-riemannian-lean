@@ -16,11 +16,16 @@ import PseudoRiemannian.Integral.AtlasIntegral
 import PseudoRiemannian.Integral.ChernGaussBonnet.BoxIdentity
 import PseudoRiemannian.Integral.ChernGaussBonnet.PfaffianIdentity
 import PseudoRiemannian.Matter.EnergyConditions
+import PseudoRiemannian.Solutions.KerrSchildVacuum
+import PseudoRiemannian.Hypersurface.ADMEvolutionEinstein
+import PseudoRiemannian.Penrose
+import PseudoRiemannian.Examples.KruskalWitness
+import PseudoRiemannian.Examples.FLRWWitness
 
 /-!
 # Main results: a reviewer's index
 
-This file indexes selected coordinate, curvature and focusing results. Each `main_<name>` theorem
+This file indexes selected coordinate, curvature, focusing and Penrose results. Each `main_<name>` theorem
 repeats the statement of an existing theorem verbatim and is proved by that theorem, so a reader
 can check *what* is proved here without opening the module where it is proved. Every `main_`
 theorem has a `#print axioms` line in `PseudoRiemannian/Test/Audit.lean`.
@@ -29,16 +34,18 @@ theorem has a `#print axioms` line in `PseudoRiemannian/Test/Audit.lean`.
 
 A `MetricField n` is a symmetric, non-degenerate matrix-valued function on an open set
 `domain ⊆ ℝⁿ`. Curvature is computed from coordinate partial derivatives on that set.
-The focusing results indexed here concern a given congruence on a given chart.
+The chart-level focusing results indexed here concern a given congruence on a given chart.
 
-For the global Penrose theorem, import `PseudoRiemannian.Penrose` and see
-`PseudoRiemannian.Penrose.C4Metric.penrose_not_complete_direct` and
-`penrose_not_complete_optical` in `Matter/EnergyConditions/ClassicalCompleteness.lean`.
+The final sections restate the global Penrose theorem from `PseudoRiemannian.Penrose`
+(`PseudoRiemannian.Penrose.C4Metric.penrose_not_complete_direct`, `penrose_not_complete_optical`,
+`penrose_normalized_direct` and `penrose_normalized_optical`) and its vacuum Kruskal and
+contracting dust FLRW witnesses.
 On a smooth four-manifold with a C⁴ time-oriented Lorentzian metric, the hypotheses
 include a noncompact Cauchy set, null convergence and a compact C³ trapped surface.
 The two focusing estimates share the global proof. See `docs/PENROSE_EQUIVALENCE.md`
 for the precise statement and the quantitative affine bound. `Examples/KruskalWitness.lean`
-applies both comparisons to the trapped sphere in the Kruskal model of Schwarzschild.
+applies both comparisons to the trapped sphere in the Kruskal model of Schwarzschild, and
+`Examples/FLRWWitness.lean` to a trapped sphere in contracting dust FLRW.
 Smooth orthogonal splitting and the Hawking and Hawking-Penrose singularity theorems
 remain research goals.
 
@@ -77,6 +84,34 @@ are listed below with the file that defines them.
   * `schwarzschild M` on `schwarzschildDomain M` (`r > 0`, `1 - 2M/r ≠ 0`, `sin θ ≠ 0`),
     `kerrMetric M a`, `reissnerNordstrom M Q`, `deSitter H`, `kasner p₁ p₂ p₃`,
     `planeWave A`, `flrw a k ha`.
+  * `kerrSchildMetric M a` on `kerrSchildDomain a` (`Solutions/KerrSchild.lean`): Kerr in
+    regular ingoing Kerr–Schild coordinates, with no condition on `Δ`.
+* 3+1 evolution (`Hypersurface/ADMEvolutionEinstein.lean`)
+  * `ADMMetric.SatisfiesADM`: the Hamiltonian constraint, the momentum constraints, the
+    evolution of `h_{ij}` and `ADMMetric.SatisfiesExtCurvEvolution` (the evolution of `K_{ij}`).
+* Spacetime manifolds and Penrose's theorem (`Matter/EnergyConditions/Classical*.lean`, all in
+  `PseudoRiemannian.Penrose.C4Metric`)
+  * `C4Metric M` (`ClassicalRegularity.lean`): a symmetric, nondegenerate form on each tangent space that
+    is a `C⁴` section of the bilinear-form bundle; `LorentzSignature` (signature `(-,+,+,+)`).
+  * `TimeOrientation` (`ClassicalSpacetime.lean`): a continuous timelike field `W`.
+  * `TimelikeCauchy W C` (`ClassicalTangentCauchy.lean`): every inextendible piecewise-`C¹`
+    future timelike curve meets `C` at exactly one parameter.
+  * `NullRicciConvergence` (`ClassicalRicci.lean`): `Ric(v, v) ≥ 0` for every null `v`.
+  * `Spacelike embed` (`ClassicalEmbedding.lean`), `embeddedMeanCurvature`
+    (`ClassicalMeanCurvature.lean`) and `NegativeNormalizedExpansions`
+    (`ClassicalNormalizedExpansion.lean`): both future null normals with `g(u, W) = -1` have
+    negative expansion `-g(H, u)`.
+  * `FutureNullGeodesicAt` (`ClassicalTangentConclusion.lean`) and `FutureNullComplete`
+    (`ClassicalCompleteness.lean`): every future null initial datum has an affine future null
+    geodesic defined for all nonnegative parameters.
+* Kruskal witness (`Examples/KruskalCore.lean`, `Examples/KruskalTrapped.lean`)
+  * `KruskalWitness.kruskal` on `KM` with time orientation `W0`, the round sphere `embed` from
+    `S2`, and its areal radius `TrappedAux.r0`.
+* Contracting dust FLRW witness (`Examples/FLRWCore.lean`, `Examples/FLRWNormals.lean`,
+  `Examples/FLRWExact.lean`)
+  * `FLRWWitness.flrw` on `FM` (`t < 0`, scale factor `(-t)^(2/3)`) with time orientation `W0`,
+    the sphere `embed` from `S2`, its two normalized future null normals `sphereNormal` and the
+    explicit affine rays `sphereRay`.
 -/
 
 namespace PseudoRiemannian
@@ -437,5 +472,185 @@ theorem main_coastingFLRW_timelike_congruence_breakdown {κ : ℝ} (hκ : κ ≠
           γ t ∈ flrwDomain coastingScale 0 ∧ HasDerivAt γ (flrwComoving (γ t)) t) →
         T < -γ 0 0 :=
   coastingFLRW_timelike_congruence_breakdown hκ hγ0 ht₀
+
+/-! ## Kerr through the horizons and 3+1 evolution -/
+
+/-- Kerr in regular ingoing Kerr–Schild coordinates is Ricci-flat at every point of the chart,
+including both horizons, with no condition on `Δ`. -/
+theorem main_kerrSchild_ricci_zero (M a : ℝ) {x : Fin 4 → ℝ} (hx : x ∈ kerrSchildDomain a)
+    (μ ν : Fin 4) : (kerrSchildMetric M a).ricci μ ν x = 0 :=
+  kerrSchild_ricci_zero M a hx μ ν
+
+/-- In `3+1` dimensions with arbitrary lapse and shift, the Einstein equations with a symmetric
+source hold at a point iff the Hamiltonian and momentum constraints and the evolution equations
+for `h_{ij}` and `K_{ij}` hold there. -/
+theorem main_einstein_iff_adm (adm : ADMMetric 3 (-1)) {x : Fin 4 → ℝ}
+    (Λ κ : ℝ) (T : Fin 4 → Fin 4 → (Fin 4 → ℝ) → ℝ) (hx : x ∈ adm.domain)
+    (hg : adm.toMetricField.IsSmooth 2) (hsymm : ∀ μ ν, T μ ν x = T ν μ x) :
+    (∀ μ ν, adm.toMetricField.einstein μ ν x + Λ * adm.toMetricField.val x μ ν =
+      κ ^ 2 * T μ ν x) ↔ adm.SatisfiesADM Λ κ T x :=
+  adm.einstein_iff_adm Λ κ T hx hg hsymm
+
+/-! ## Penrose's theorem on a smooth four-manifold -/
+
+section Penrose
+
+open scoped Manifold
+
+/-- **Penrose's theorem** (direct comparison). A connected, Hausdorff, second-countable smooth
+four-manifold with a time-oriented `C⁴` Lorentzian metric, a noncompact timelike Cauchy set, null
+Ricci convergence and a nonempty compact `C³` spacelike surface whose normalized future null
+expansions are negative is not future null complete. -/
+theorem main_penrose_not_complete_direct
+    {M : Type*} [TopologicalSpace M] [ChartedSpace (Fin 4 → ℝ) M]
+    [IsManifold 𝓘(ℝ, Fin 4 → ℝ) ∞ M] [T2Space M] [SecondCountableTopology M]
+    [PreconnectedSpace M]
+    {S : Type*} [TopologicalSpace S] [ChartedSpace (Fin 2 → ℝ) S]
+    [IsManifold 𝓘(ℝ, Fin 2 → ℝ) 3 S] [Nonempty S] [CompactSpace S]
+    (g : Penrose.C4Metric M) (W : g.TimeOrientation)
+    (hg : Penrose.C4Metric.LorentzSignature g.form)
+    (embed : S → M) (he : Topology.IsEmbedding embed)
+    (hr : ContMDiff 𝓘(ℝ, Fin 2 → ℝ) 𝓘(ℝ, Fin 4 → ℝ) 3 embed) (hpos : g.Spacelike embed)
+    {C : Set M} [NoncompactSpace C] (hC : g.TimelikeCauchy W C)
+    (hn : g.NullRicciConvergence)
+    (htrap : g.NegativeNormalizedExpansions hg W embed he hr hpos) :
+    ¬ g.FutureNullComplete W :=
+  g.penrose_not_complete_direct W hg embed he hr hpos hC hn htrap
+
+/-- **Penrose's theorem** (optical comparison), with the same hypotheses and conclusion. -/
+theorem main_penrose_not_complete_optical
+    {M : Type*} [TopologicalSpace M] [ChartedSpace (Fin 4 → ℝ) M]
+    [IsManifold 𝓘(ℝ, Fin 4 → ℝ) ∞ M] [T2Space M] [SecondCountableTopology M]
+    [PreconnectedSpace M]
+    {S : Type*} [TopologicalSpace S] [ChartedSpace (Fin 2 → ℝ) S]
+    [IsManifold 𝓘(ℝ, Fin 2 → ℝ) 3 S] [Nonempty S] [CompactSpace S]
+    (g : Penrose.C4Metric M) (W : g.TimeOrientation)
+    (hg : Penrose.C4Metric.LorentzSignature g.form)
+    (embed : S → M) (he : Topology.IsEmbedding embed)
+    (hr : ContMDiff 𝓘(ℝ, Fin 2 → ℝ) 𝓘(ℝ, Fin 4 → ℝ) 3 embed) (hpos : g.Spacelike embed)
+    {C : Set M} [NoncompactSpace C] (hC : g.TimelikeCauchy W C)
+    (hn : g.NullRicciConvergence)
+    (htrap : g.NegativeNormalizedExpansions hg W embed he hr hpos) :
+    ¬ g.FutureNullComplete W :=
+  g.penrose_not_complete_optical W hg embed he hr hpos hC hn htrap
+
+/-- Penrose's theorem with the affine bound (direct comparison): some future null normal `u` with
+`g(u, W) = -1` starts an affine future null geodesic on `[0, T)` with `0 < T ≤ -2/θ`, where
+`θ = -g(H, u) < 0`, and no affine future null geodesic on `[0, T]` extends it. -/
+theorem main_penrose_normalized_direct
+    {M : Type*} [TopologicalSpace M] [ChartedSpace (Fin 4 → ℝ) M]
+    [IsManifold 𝓘(ℝ, Fin 4 → ℝ) ∞ M] [T2Space M] [SecondCountableTopology M]
+    [PreconnectedSpace M]
+    {S : Type*} [TopologicalSpace S] [ChartedSpace (Fin 2 → ℝ) S]
+    [IsManifold 𝓘(ℝ, Fin 2 → ℝ) 3 S] [Nonempty S] [CompactSpace S]
+    (g : Penrose.C4Metric M) (hg : Penrose.C4Metric.LorentzSignature g.form)
+    (W : g.TimeOrientation) (embed : S → M) (he : Topology.IsEmbedding embed)
+    (hr : ContMDiff 𝓘(ℝ, Fin 2 → ℝ) 𝓘(ℝ, Fin 4 → ℝ) 3 embed) (hpos : g.Spacelike embed)
+    {C : Set M} [NoncompactSpace C] (hC : g.TimelikeCauchy W C)
+    (hn : g.NullRicciConvergence)
+    (htrap : g.NegativeNormalizedExpansions hg W embed he hr hpos) :
+    ∃ (s : S) (u : TangentSpace 𝓘(ℝ, Fin 4 → ℝ) (embed s)), u ≠ 0 ∧
+      g.form (embed s) u u = 0 ∧ g.form (embed s) u (W.field (embed s)) = -1 ∧
+      (∀ w : TangentSpace 𝓘(ℝ, Fin 2 → ℝ) s,
+        g.form (embed s) u (mfderiv 𝓘(ℝ, Fin 2 → ℝ) 𝓘(ℝ, Fin 4 → ℝ) embed s w) = 0) ∧
+      ∃ θ : ℝ, θ = -g.form (embed s) (g.embeddedMeanCurvature hg W embed he hr hpos s) u ∧
+        θ < 0 ∧ ∃ T ∈ Set.Ioc 0 (-2 / θ), ∃ γ : ℝ → M,
+          γ 0 = embed s ∧ mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 4 → ℝ) γ 0 (1 : ℝ) = u ∧
+          (∀ t ∈ Set.Ico 0 T, g.FutureNullGeodesicAt W γ t) ∧
+          ¬ ∃ η : ℝ → M, (∀ t ∈ Set.Icc 0 T, g.FutureNullGeodesicAt W η t) ∧
+            Set.EqOn η γ (Set.Ico 0 T) :=
+  g.penrose_normalized_direct hg W embed he hr hpos hC hn htrap
+
+/-- Penrose's theorem with the affine bound (optical comparison), with the same hypotheses and
+conclusion as `main_penrose_normalized_direct`. -/
+theorem main_penrose_normalized_optical
+    {M : Type*} [TopologicalSpace M] [ChartedSpace (Fin 4 → ℝ) M]
+    [IsManifold 𝓘(ℝ, Fin 4 → ℝ) ∞ M] [T2Space M] [SecondCountableTopology M]
+    [PreconnectedSpace M]
+    {S : Type*} [TopologicalSpace S] [ChartedSpace (Fin 2 → ℝ) S]
+    [IsManifold 𝓘(ℝ, Fin 2 → ℝ) 3 S] [Nonempty S] [CompactSpace S]
+    (g : Penrose.C4Metric M) (hg : Penrose.C4Metric.LorentzSignature g.form)
+    (W : g.TimeOrientation) (embed : S → M) (he : Topology.IsEmbedding embed)
+    (hr : ContMDiff 𝓘(ℝ, Fin 2 → ℝ) 𝓘(ℝ, Fin 4 → ℝ) 3 embed) (hpos : g.Spacelike embed)
+    {C : Set M} [NoncompactSpace C] (hC : g.TimelikeCauchy W C)
+    (hn : g.NullRicciConvergence)
+    (htrap : g.NegativeNormalizedExpansions hg W embed he hr hpos) :
+    ∃ (s : S) (u : TangentSpace 𝓘(ℝ, Fin 4 → ℝ) (embed s)), u ≠ 0 ∧
+      g.form (embed s) u u = 0 ∧ g.form (embed s) u (W.field (embed s)) = -1 ∧
+      (∀ w : TangentSpace 𝓘(ℝ, Fin 2 → ℝ) s,
+        g.form (embed s) u (mfderiv 𝓘(ℝ, Fin 2 → ℝ) 𝓘(ℝ, Fin 4 → ℝ) embed s w) = 0) ∧
+      ∃ θ : ℝ, θ = -g.form (embed s) (g.embeddedMeanCurvature hg W embed he hr hpos s) u ∧
+        θ < 0 ∧ ∃ T ∈ Set.Ioc 0 (-2 / θ), ∃ γ : ℝ → M,
+          γ 0 = embed s ∧ mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 4 → ℝ) γ 0 (1 : ℝ) = u ∧
+          (∀ t ∈ Set.Ico 0 T, g.FutureNullGeodesicAt W γ t) ∧
+          ¬ ∃ η : ℝ → M, (∀ t ∈ Set.Icc 0 T, g.FutureNullGeodesicAt W η t) ∧
+            Set.EqOn η γ (Set.Ico 0 T) :=
+  g.penrose_normalized_optical hg W embed he hr hpos hC hn htrap
+
+end Penrose
+
+/-! ## A Kruskal spacetime satisfying every Penrose hypothesis -/
+
+section Kruskal
+
+open scoped Manifold
+open Penrose.KruskalWitness
+
+/-- The mass-`1/2` Kruskal spacetime, time-oriented by `∂_T`, with Cauchy set `T = 0` and the
+round trapped sphere at `T = 1/2`, `X = 0`, satisfies every hypothesis of the direct comparison
+and is therefore not future null complete. -/
+theorem main_kruskal_not_futureNullComplete : ¬ kruskal.FutureNullComplete W0 :=
+  kruskal_not_futureNullComplete
+
+/-- From the Kruskal trapped sphere of areal radius `r0`, some future null normal with
+`g(u, W0) = -1` starts an affine future null geodesic whose future affine endpoint `T` satisfies
+`0 < T ≤ 4 r0`, and no affine future null geodesic on `[0, T]` extends it. -/
+theorem main_kruskal_affine_bound_direct :
+    ∃ (s : S2) (u : TangentSpace 𝓘(ℝ, Fin 4 → ℝ) (embed s)), u ≠ 0 ∧
+      kruskal.form (embed s) u u = 0 ∧ kruskal.form (embed s) u (W0.field (embed s)) = -1 ∧
+      (∀ w : TangentSpace 𝓘(ℝ, Fin 2 → ℝ) s,
+        kruskal.form (embed s) u (mfderiv 𝓘(ℝ, Fin 2 → ℝ) 𝓘(ℝ, Fin 4 → ℝ) embed s w) = 0) ∧
+      ∃ T ∈ Set.Ioc 0 (4 * TrappedAux.r0), ∃ γ : ℝ → KM,
+        γ 0 = embed s ∧ mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 4 → ℝ) γ 0 (1 : ℝ) = u ∧
+        (∀ t ∈ Set.Ico 0 T, kruskal.FutureNullGeodesicAt W0 γ t) ∧
+        ¬ ∃ η : ℝ → KM, (∀ t ∈ Set.Icc 0 T, kruskal.FutureNullGeodesicAt W0 η t) ∧
+            Set.EqOn η γ (Set.Ico 0 T) :=
+  kruskal_affine_bound_direct
+
+end Kruskal
+
+/-! ## A contracting dust FLRW spacetime satisfying every Penrose hypothesis -/
+
+section FLRW
+
+open scoped Manifold Topology
+open Penrose.FLRWWitness (FM W0 S2 embed sphereNormal sphereRay)
+
+/-- Contracting flat dust FLRW, `a(t) = (-t)^(2/3)` on `t < 0`, time-oriented by `∂_t`, with
+Cauchy set `t = -1` and the coordinate sphere of radius two there, satisfies every hypothesis of
+the direct comparison and is therefore not future null complete. -/
+theorem main_flrw_not_futureNullComplete :
+    ¬ Penrose.C4Metric.FutureNullComplete Penrose.FLRWWitness.flrw W0 :=
+  Penrose.FLRWWitness.flrw_not_futureNullComplete
+
+/-- Exact affine lifetime, proved by solving the geodesic equation independently of the Penrose
+comparison: from each point of the dust sphere and for each of the two future null normals with
+`g(u, W0) = -1`, an affine future null geodesic exists on `[0, L]` (`L ≥ 0`) iff `L < 3/5`. -/
+theorem main_flrw_sphere_solution_iff (s : S2) (b : Bool) {L : ℝ} (hL : 0 ≤ L) :
+    (∃ γ : ℝ → FM, γ 0 = embed s ∧
+      mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 4 → ℝ) γ 0 (1 : ℝ) = sphereNormal s b ∧
+      ∀ r ∈ Set.Icc 0 L,
+        Penrose.C4Metric.FutureNullGeodesicAt Penrose.FLRWWitness.flrw W0 γ r) ↔ L < 3 / 5 :=
+  Penrose.FLRWWitness.sphere_solution_iff s b hL
+
+/-- Along both explicit normal rays the Ricci contraction with the comoving unit vector tends to
+`+∞` as the affine parameter increases to `3/5`. -/
+theorem main_flrw_comoving_ricci_tendsto (s : S2) (b : Bool) :
+    Filter.Tendsto (fun r => Penrose.C4Metric.ricciAt Penrose.FLRWWitness.flrw (sphereRay s b r)
+        (W0.field (sphereRay s b r)))
+      (𝓝[<] (3 / 5 : ℝ)) Filter.atTop :=
+  Penrose.FLRWWitness.sphereRay_comoving_ricci_tendsto s b
+
+end FLRW
 
 end PseudoRiemannian
