@@ -1141,3 +1141,319 @@ end PseudoRiemannian.Test
 -- PenroseVectorTidal
 #print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.tidal_on
 #print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.Fermi.trace_nonneg
+
+-- Causal geometry, Fermi charts and Milne example
+
+-- PenroseCausalCurve
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.curveReaches_of_reaches
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.relation_of_curveReaches
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.relation_of_reaches
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.curveReaches_iff_of_replacement
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.compact_diamonds_of_curveReaches
+
+-- PenroseCausalCurveCompact
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.compact_diamond_of_enclosure
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.compact_diamonds_of_larger
+
+-- PenroseCausalCurveFinite
+#print axioms PseudoRiemannian.Penrose.compact_saturation
+#print axioms PseudoRiemannian.Penrose.along_open_cover
+
+-- PenroseCausalCurveMilne
+#print axioms PseudoRiemannian.Penrose.Milne.reaches_of_causal
+
+-- PenroseCausalCurveMilneGeo
+#print axioms PseudoRiemannian.Penrose.Milne.projected_leg
+
+-- PenroseCausalCurveMilneLine
+#print axioms PseudoRiemannian.Penrose.Milne.translate_future
+#print axioms PseudoRiemannian.Penrose.Milne.project_develop
+#print axioms PseudoRiemannian.Penrose.Milne.project_continuous
+#print axioms PseudoRiemannian.Penrose.Milne.line_in_chart
+
+-- PenroseChronology
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.chronology_of_antisymm
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.proper_of_chronology
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.normalCharts_of_fermi
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.penrose_of_chronology
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.penrose_optical_of_chronology
+
+-- PenroseClockDiamonds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.reaches_before
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.before_flow
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.before_irrefl
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.closed_of_diamonds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.clockData
+
+-- PenroseFermiJet
+#print axioms PseudoRiemannian.Penrose.FermiJet.axis_zero
+#print axioms PseudoRiemannian.Penrose.FermiJet.axis_succ
+#print axioms PseudoRiemannian.Penrose.FermiJet.open_strip
+#print axioms PseudoRiemannian.Penrose.FermiJet.tube_axis
+#print axioms PseudoRiemannian.Penrose.FermiJet.H_symm
+#print axioms PseudoRiemannian.Penrose.FermiJet.regular_tube
+#print axioms PseudoRiemannian.Penrose.FermiJet.transverse_jacobian
+#print axioms PseudoRiemannian.Penrose.FermiJet.axis_mem
+#print axioms PseudoRiemannian.Penrose.FermiJet.axis_hasDerivAt
+#print axioms PseudoRiemannian.Penrose.FermiJet.axis_partial
+#print axioms PseudoRiemannian.Penrose.FermiJet.jacobian_axis
+#print axioms PseudoRiemannian.Penrose.FermiJet.time_hessian
+#print axioms PseudoRiemannian.Penrose.FermiJet.hessian_axis
+#print axioms PseudoRiemannian.Penrose.FermiJet.pullback_zero
+
+-- PenroseFermiJetAdapted
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.adapted_of_tube
+
+-- PenroseFermiJetExistence
+#print axioms PseudoRiemannian.Penrose.FermiJet.exists_of_geodesic
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.adapted_of_regular_chart
+
+-- PenroseFermiJetExtend
+#print axioms PseudoRiemannian.Penrose.FermiJet.extend_coordinates
+
+-- PenroseFermiJetFrame
+#print axioms PseudoRiemannian.Penrose.FermiJet.complete_velocity
+#print axioms PseudoRiemannian.Penrose.FermiJet.velocity_eq
+#print axioms PseudoRiemannian.Penrose.FermiJet.transport_velocity
+#print axioms PseudoRiemannian.Penrose.FermiJet.transport_regular
+#print axioms PseudoRiemannian.Penrose.FermiJet.transport_C3
+#print axioms PseudoRiemannian.Penrose.FermiJet.of_transport
+
+-- PenroseFermiJetTube
+#print axioms PseudoRiemannian.Penrose.FermiJet.continuous_axis
+#print axioms PseudoRiemannian.Penrose.FermiJet.tube_neighbourhood
+#print axioms PseudoRiemannian.Penrose.FermiJet.exists_tube
+#print axioms PseudoRiemannian.Penrose.FermiJet.Tube.smooth_metric
+#print axioms PseudoRiemannian.Penrose.FermiJet.Tube.straight
+#print axioms PseudoRiemannian.Penrose.FermiJet.Tube.gamma_zero
+#print axioms PseudoRiemannian.Penrose.FermiJet.Tube.flat
+
+-- PenroseGenerator
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.missing_segment_of_proper
+
+-- PenroseInjective
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.NullArc.injOn_of_antisymm
+
+-- PenroseMilneAtlas
+#print axioms PseudoRiemannian.Penrose.Milne.rayCharts
+#print axioms PseudoRiemannian.Penrose.Milne.convergence
+#print axioms PseudoRiemannian.Penrose.Milne.continuous_clock
+
+-- PenroseMilneCausal
+#print axioms PseudoRiemannian.Penrose.Milne.tau_pos
+#print axioms PseudoRiemannian.Penrose.Milne.tau_continuous
+#print axioms PseudoRiemannian.Penrose.Milne.tau_le_iff
+#print axioms PseudoRiemannian.Penrose.Milne.Causal.refl
+#print axioms PseudoRiemannian.Penrose.Milne.causal_closed
+#print axioms PseudoRiemannian.Penrose.Milne.Causal.time_le
+#print axioms PseudoRiemannian.Penrose.Milne.Causal.space_bound
+#print axioms PseudoRiemannian.Penrose.Milne.compact_diamonds
+
+-- PenroseMilneCausalChord
+#print axioms PseudoRiemannian.Penrose.Milne.cone_chord
+
+-- PenroseMilneCausalComparison
+#print axioms PseudoRiemannian.Penrose.Milne.causal_of_curveReaches
+#print axioms PseudoRiemannian.Penrose.Milne.causal_of_reaches
+
+-- PenroseMilneCausalLift
+#print axioms PseudoRiemannian.Penrose.Milne.lifted_iff
+#print axioms PseudoRiemannian.Penrose.Milne.shortest_lift
+#print axioms PseudoRiemannian.Penrose.Milne.norm_le_lift
+#print axioms PseudoRiemannian.Penrose.Milne.causal_iff_lifted
+
+-- PenroseMilneCausalOrder
+#print axioms PseudoRiemannian.Penrose.Milne.Cone.add
+#print axioms PseudoRiemannian.Penrose.Milne.Cone.boost
+#print axioms PseudoRiemannian.Penrose.Milne.Lifted.trans
+#print axioms PseudoRiemannian.Penrose.Milne.Causal.trans
+#print axioms PseudoRiemannian.Penrose.Milne.Causal.eq_of_time_eq
+#print axioms PseudoRiemannian.Penrose.Milne.Causal.antisymm
+
+-- PenroseMilneCausalTemporal
+#print axioms PseudoRiemannian.Penrose.Milne.recover_time_deriv_pos
+#print axioms PseudoRiemannian.Penrose.Milne.milne_temporal
+
+-- PenroseMilneCoord
+#print axioms PseudoRiemannian.Penrose.Milne.coord_source
+#print axioms PseudoRiemannian.Penrose.Milne.coord_apply
+#print axioms PseudoRiemannian.Penrose.Milne.coord_embed
+#print axioms PseudoRiemannian.Penrose.Milne.coord_inverse
+#print axioms PseudoRiemannian.Penrose.Milne.boost_inner
+#print axioms PseudoRiemannian.Penrose.Milne.deck_develop
+#print axioms PseudoRiemannian.Penrose.Milne.local_deck
+
+-- PenroseMilneMetric
+#print axioms PseudoRiemannian.Penrose.Milne.flat_smooth
+#print axioms PseudoRiemannian.Penrose.Milne.flat_metric
+#print axioms PseudoRiemannian.Penrose.Milne.flat_clock
+#print axioms PseudoRiemannian.Penrose.Milne.flat_gamma
+#print axioms PseudoRiemannian.Penrose.Milne.flat_null_convergence
+#print axioms PseudoRiemannian.Penrose.Milne.flat_isometry
+
+-- PenroseMilnePatch
+#print axioms PseudoRiemannian.Penrose.Milne.localLift_centre
+#print axioms PseudoRiemannian.Penrose.Milne.localLift_symm
+#print axioms PseudoRiemannian.Penrose.Milne.torusPatch_centre
+#print axioms PseudoRiemannian.Penrose.Milne.torusPatch_symm
+#print axioms PseudoRiemannian.Penrose.Milne.wrap_patch
+#print axioms PseudoRiemannian.Penrose.Milne.patch_translation
+
+-- PenroseMilnePenrose
+#print axioms PseudoRiemannian.Penrose.Milne.reaches_iff
+#print axioms PseudoRiemannian.Penrose.Milne.curves_iff
+#print axioms PseudoRiemannian.Penrose.Milne.diamonds
+#print axioms PseudoRiemannian.Penrose.Milne.temporal
+#print axioms PseudoRiemannian.Penrose.Milne.chronological
+#print axioms PseudoRiemannian.Penrose.Milne.adapted_normals
+#print axioms PseudoRiemannian.Penrose.Milne.trapped
+#print axioms PseudoRiemannian.Penrose.Milne.milne_penrose
+#print axioms PseudoRiemannian.Penrose.Milne.milne_penrose_optical
+#print axioms PseudoRiemannian.Penrose.Milne.exact_lifetime
+
+-- PenroseMilneTrapAdapted
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.fixed_angles
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.adapted
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.nullArc
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.finiteLifetime
+
+-- PenroseMilneTrapFrame
+#print axioms PseudoRiemannian.Penrose.Milne.torusLift_regular
+#print axioms PseudoRiemannian.Penrose.Milne.torusLift_tangent
+#print axioms PseudoRiemannian.Penrose.Milne.normal_diff
+#print axioms PseudoRiemannian.Penrose.Milne.normal_deriv
+#print axioms PseudoRiemannian.Penrose.Milne.tangent_orthonormal
+#print axioms PseudoRiemannian.Penrose.Milne.normal_null
+#print axioms PseudoRiemannian.Penrose.Milne.normal_transverse
+#print axioms PseudoRiemannian.Penrose.Milne.normal_orthogonal
+#print axioms PseudoRiemannian.Penrose.Milne.embed_isEmbedding
+
+-- PenroseMilneTrapLifetime
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.initial_eq
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.continuousInitial
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.agrees
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.lifetime_lt_one
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.lifetime_iff
+
+-- PenroseMilneTrapRay
+#print axioms PseudoRiemannian.Penrose.Milne.ray_zero
+#print axioms PseudoRiemannian.Penrose.Milne.ray_continuousAt
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.ray_coord
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.ray_deriv
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.ray_regular
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.segment
+
+-- PenroseMilneTrapStraight
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.straight_prefix
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.fixed_angles_on_prefix
+
+-- PenroseMilneTrapSurface
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.regularThree
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.normal_ne
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.along_eq
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.expansion_eq
+
+-- PenroseMilneTrapVertical
+#print axioms PseudoRiemannian.Penrose.Milne.TrapChart.RayCharts.timelikeLines
+
+-- PenroseMilneWedge
+#print axioms PseudoRiemannian.Penrose.Milne.plus_develop
+#print axioms PseudoRiemannian.Penrose.Milne.minus_develop
+#print axioms PseudoRiemannian.Penrose.Milne.develop_mem
+#print axioms PseudoRiemannian.Penrose.Milne.recover_develop
+#print axioms PseudoRiemannian.Penrose.Milne.develop_recover
+#print axioms PseudoRiemannian.Penrose.Milne.continuous_develop
+#print axioms PseudoRiemannian.Penrose.Milne.continuous_recover
+
+-- PenroseRegularCharts
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.fermi_of_regular_arc_charts
+
+-- PenroseSpacetime
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.FlowGeometry.cauchy
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.FlowGeometry.incomplete
+
+-- PenroseSpacetimeLifetime
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.incomplete_of_lifetime
+
+-- PenroseSplitAtlas
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timelike_iff
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.nullArc_iff
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.step_iff
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.chronological_iff
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.leg_iff
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.reaches_iff
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.compact_diamonds
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.timelike_lines
+
+-- PenroseSplitFlow
+#print axioms PseudoRiemannian.Penrose.FlowSection.hit_mem
+#print axioms PseudoRiemannian.Penrose.FlowSection.hit_eq
+#print axioms PseudoRiemannian.Penrose.FlowSection.hit_shift
+#print axioms PseudoRiemannian.Penrose.FlowSection.hit_zero_iff
+#print axioms PseudoRiemannian.Penrose.FlowSection.lt_hit_iff
+#print axioms PseudoRiemannian.Penrose.FlowSection.hit_lt_iff
+#print axioms PseudoRiemannian.Penrose.FlowSection.continuous_hit
+#print axioms PseudoRiemannian.Penrose.FlowSection.closed_section
+#print axioms PseudoRiemannian.Penrose.FlowSection.split_apply
+#print axioms PseudoRiemannian.Penrose.FlowSection.split_symm_fst
+#print axioms PseudoRiemannian.Penrose.FlowSection.split_symm_snd
+#print axioms PseudoRiemannian.Penrose.FlowSection.frontier_not_compact
+
+-- PenroseSplitFlowCauchy
+#print axioms PseudoRiemannian.Penrose.ClockData.escape_of_no_endpoint
+#print axioms PseudoRiemannian.Penrose.ClockData.score_past_curve
+#print axioms PseudoRiemannian.Penrose.ClockData.balanced_curve
+#print axioms PseudoRiemannian.Penrose.ClockData.exists_cauchy
+
+-- PenroseSplitFlowClock
+#print axioms PseudoRiemannian.Penrose.ClockData.score_nonneg
+#print axioms PseudoRiemannian.Penrose.ClockData.continuous_score
+#print axioms PseudoRiemannian.Penrose.ClockData.score_past
+#print axioms PseudoRiemannian.Penrose.ClockData.score_lt
+#print axioms PseudoRiemannian.Penrose.ClockData.score_pos
+#print axioms PseudoRiemannian.Penrose.ClockData.balanced
+#print axioms PseudoRiemannian.Penrose.ClockData.exists_section
+#print axioms PseudoRiemannian.Penrose.FlowSection.preconnected
+#print axioms PseudoRiemannian.Penrose.FlowSection.noncompact_iff
+
+-- PenroseSplitFlowOrder
+#print axioms PseudoRiemannian.Penrose.ClockData.reverse
+#print axioms PseudoRiemannian.Penrose.ClockData.transitive
+#print axioms PseudoRiemannian.Penrose.ClockData.escape
+
+-- PenroseSplitFlowProper
+#print axioms PseudoRiemannian.Penrose.exists_chronological_minimal
+#print axioms PseudoRiemannian.Penrose.chronological_future_proper
+
+-- PenroseSplitFlowThreshold
+#print axioms PseudoRiemannian.Penrose.ClockData.threshold_nonneg
+#print axioms PseudoRiemannian.Penrose.ClockData.threshold_le_one
+#print axioms PseudoRiemannian.Penrose.ClockData.threshold_gt
+#print axioms PseudoRiemannian.Penrose.ClockData.threshold_pos
+#print axioms PseudoRiemannian.Penrose.ClockData.threshold_mono
+#print axioms PseudoRiemannian.Penrose.ClockData.continuous_threshold
+#print axioms PseudoRiemannian.Penrose.ClockData.threshold_past
+
+-- PenroseTheorem
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.finite_lifetime_of_proper
+
+-- PenroseTube
+#print axioms PseudoRiemannian.Penrose.exists_compact_tube
+
+-- PenroseTubeAxis
+#print axioms PseudoRiemannian.Penrose.constant_metric_axis
+
+-- PenroseTubeFrame
+#print axioms PseudoRiemannian.Penrose.exists_fundamental_matrix
+#print axioms PseudoRiemannian.Penrose.exists_parallel_matrix
+
+-- PenroseTubeFrameODE
+#print axioms PseudoRiemannian.Penrose.uniform_matrix_lipschitz
+#print axioms PseudoRiemannian.Penrose.solve_matrix_column
+#print axioms PseudoRiemannian.Penrose.matrix_solution_unique
+
+-- PenroseTubeSmooth
+#print axioms PseudoRiemannian.Penrose.tube_jacobian
+#print axioms PseudoRiemannian.Penrose.linear_equiv_of_jacobian
+#print axioms PseudoRiemannian.Penrose.exists_nonsingular_neighbourhood
+#print axioms PseudoRiemannian.Penrose.exists_smooth_tube

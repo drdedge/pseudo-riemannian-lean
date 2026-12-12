@@ -150,16 +150,16 @@ theorem cover_of_survival [CompactSpace S] (H : A.CausalLaws)
 
 /-- Global compactness contradiction for a continuous family of bounds.
 Neither an ambient phase-space embedding nor a frontier cover is input. -/
-theorem missing_segment [CompactSpace S] [Nonempty S] [T2Space X]
+theorem missing_segment_of_proper [CompactSpace S] [Nonempty S] [T2Space X]
     [PreconnectedSpace X] [NoncompactSpace X] (H : A.CausalLaws)
-    (ht : A.TimelikeLines) (hc : A.ContinuousTimeCoframe) (htime : A.Temporal)
+    (ht : A.TimelikeLines) (hc : A.ContinuousTimeCoframe)
+    (hp : A.future (range L.embed) ≠ univ)
     (hi : I.data.ContinuousInitial) (b : S × Bool → ℝ) (hb : ∀ a, 0 < b a)
     (hbc : Continuous b) (hbound : I.OutsideBound b) :
     ∃ a, ∀ γ, ¬ I.data.Segment a γ (b a) := by
   by_contra! hall
   obtain ⟨F,hflow,heval⟩ := exists_continuous_atlas_flow I.data hi
   have hn := range_nonempty L.embed
-  have hp := A.future_proper htime (isCompact_range L.embedding.continuous) hn
   have hcover : ∀ q ∈ frontier (A.future (range L.embed)),
       ∃ a t, t ∈ Icc 0 (b a) ∧ F (a,t) = q := by
     intro q hq
@@ -169,6 +169,16 @@ theorem missing_segment [CompactSpace S] [Nonempty S] [T2Space X]
     (A.future_nonempty ht hn) hp hbc hflow hcover
   obtain ⟨γ,hγ⟩ := hall a
   exact hm ⟨htm.1,γ,hγ.restrict htm.2⟩
+
+theorem missing_segment [CompactSpace S] [Nonempty S] [T2Space X]
+    [PreconnectedSpace X] [NoncompactSpace X] (H : A.CausalLaws)
+    (ht : A.TimelikeLines) (hc : A.ContinuousTimeCoframe) (htime : A.Temporal)
+    (hi : I.data.ContinuousInitial) (b : S × Bool → ℝ) (hb : ∀ a, 0 < b a)
+    (hbc : Continuous b) (hbound : I.OutsideBound b) :
+    ∃ a, ∀ γ, ¬ I.data.Segment a γ (b a) := by
+  exact I.missing_segment_of_proper H ht hc
+    (A.future_proper htime (isCompact_range L.embedding.continuous) (range_nonempty L.embed))
+    hi b hb hbc hbound
 
 end Surface.InitialNormals
 end PseudoRiemannian.Penrose
