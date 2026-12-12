@@ -34,7 +34,7 @@ jobs:
           text = open("audit.log").read()
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           matches = re.findall(r"'([^\n]+)' depends on axioms: \[([^\]]*)\]", text, re.S)
-          assert len(matches) >= 458, f"Expected >=458 audited declarations, got {len(matches)}"
+          assert len(matches) >= 607, f"Expected >=607 audited declarations, got {len(matches)}"
           bad = []
           for name, ax_str in matches:
               axs = {a.strip() for a in ax_str.split(",") if a.strip()}
@@ -90,3 +90,6 @@ jobs:
 
       - name: Run independent SymPy cross-check
         run: python3 scripts/verify_sympy.py
+
+      - name: Check full-shift ADM identities
+        run: python3 scripts/verify_adm.py

@@ -92,6 +92,12 @@ import PseudoRiemannian.Analysis.EndpointLimits
 -- deliberately not imported here; CI builds and audits it via `PseudoRiemannian.Test.Audit`.
 import PseudoRiemannian.MainResults
 
+import PseudoRiemannian.Hypersurface.ADMEvolutionEinstein
+import PseudoRiemannian.Matter.EnergyConditions.TrappedSurfaceIndex
+import PseudoRiemannian.Solutions.KerrSchildBackground
+import PseudoRiemannian.Solutions.KerrSchildFrame
+import PseudoRiemannian.Solutions.KerrSchildVacuum
+
 /-!
 # PseudoRiemannian
 

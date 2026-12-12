@@ -532,6 +532,61 @@ def main():
     check_eq("Kerr a=0 K", K_kerr.subs(ak, 0), 48 * M ** 2 / r ** 6)
     check_eq("Kerr a=0 P", P_kerr.subs(ak, 0), 0)
 
+    print("20. Ingoing Kerr-Schild chart through both horizons:")
+    # Construct the metric independently as a rank-one update in spheroidal coordinates.
+    s2 = sp.sin(th) ** 2
+    background = sp.diag(-1, 1, Sig, (r ** 2 + ak ** 2) * s2)
+    background[1, 3] = background[3, 1] = -ak * s2
+    ell = sp.Matrix([1, 1, 0, -ak * s2])
+    g_KS = background + (2 * M * r / Sig) * ell * ell.T
+    jac = sp.eye(4)
+    jac[0, 1], jac[3, 1] = -2 * M * r / Del, -ak / Del
+    check_eq("Kerr-Schild to BL Jacobian determinant", jac.det(), 1)
+
+    # Reduce rational identities in a single angular variable before cancellation.
+    s = sp.Symbol("sin_sq", real=True)
+
+    def rational_trig(expr):
+        return sp.cancel(expr.subs({s2: s, sp.cos(th) ** 2: 1 - s}))
+
+    check_eq("Kerr-Schild pullback of BL on overlap", (jac.T * g_BL * jac - g_KS).applyfunc(rational_trig),
+             sp.zeros(4))
+    g_rat = g_KS.applyfunc(rational_trig)
+    det_KS = sp.factor(g_rat.det(method="domain-ge"))
+    check_eq("Kerr-Schild determinant", det_KS, rational_trig(-Sig ** 2 * s2))
+    check_eq("Kerr-Schild inverse radial component", sp.cancel(g_rat.cofactor(1, 1) / det_KS),
+             rational_trig(Del / Sig))
+
+    # Differentiate the regular metric itself. These points are all outside
+    # the Carter-coframe domain, so no overlapping BL chart is used here.
+    # M = 5/4 and a = 1 give r_+ = 2 and r_- = 1/2.
+    subextremal = sp.Rational(5, 4)
+    for label, mass, radius, delta in [
+        ("outer horizon", subextremal, 2, 0),
+        ("inner horizon", subextremal, sp.Rational(1, 2), 0),
+        ("between horizons", subextremal, 1, -sp.Rational(1, 2)),
+        ("extremal horizon", 1, 1, 0),
+    ]:
+        point = {M: mass, ak: 1, r: radius, th: sp.pi / 3}
+        check_eq(f"Kerr-Schild {label} Delta", Del.subs(point), delta)
+        inv = g_KS.subs(point).inv()
+        lower = curvature_on_pairs_at([t, r, th, ph], g_KS, point, pairs)
+
+        def component(i, j, k, l):
+            if i == j or k == l:
+                return 0
+            sign = (1 if i < j else -1) * (1 if k < l else -1)
+            return sign * lower[pairs.index(tuple(sorted((i, j)))), pairs.index(tuple(sorted((k, l))))]
+
+        ric = sp.Matrix([[sum(inv[i, k] * component(i, j, k, l)
+                              for i in range(4) for k in range(4))
+                          for l in range(4)] for j in range(4)])
+        check_eq(f"Kerr-Schild {label} Ricci", ric, sp.zeros(4))
+        # The inverse metric on alternating pairs has entries given by 2x2 minors.
+        wedge_inv = sp.Matrix([[inv.extract(rows, cols).det() for cols in pairs] for rows in pairs])
+        kretschmann = 4 * (wedge_inv * lower * wedge_inv * lower.T).trace()
+        check_eq(f"Kerr-Schild {label} K", kretschmann, K_kerr.subs(point))
+
     print("\nALL SYMPY CROSS-CHECKS PASSED!")
 
 

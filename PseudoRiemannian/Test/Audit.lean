@@ -596,3 +596,208 @@ end PseudoRiemannian.Test
 -- MathlibBridgeLocal
 #print axioms PseudoRiemannian.MetricField.exists_positive_extension
 #print axioms PseudoRiemannian.MetricField.exists_local_leviCivitaConnection
+
+-- AnalyticFamily
+#print axioms PseudoRiemannian.analyticAt_partialDeriv_family
+#print axioms PseudoRiemannian.MetricField.analyticAt_inv_family
+#print axioms PseudoRiemannian.MetricField.analyticAt_christoffel_family
+#print axioms PseudoRiemannian.MetricField.analyticAt_riemann_family
+#print axioms PseudoRiemannian.MetricField.analyticAt_ricci_family
+#print axioms PseudoRiemannian.MetricField.analyticAt_kretschmann_family
+
+-- ADMEvolution
+#print axioms PseudoRiemannian.ADMMetric.ricci_spatial_evolution
+#print axioms PseudoRiemannian.ADMMetric.extCurv_evolution
+#print axioms PseudoRiemannian.ADMMetric.ricci_spatial_eq_iff_evolution
+#print axioms PseudoRiemannian.ADMMetric.vacuum_extCurv_evolution
+
+-- ADMEvolutionConnection
+#print axioms PseudoRiemannian.ADMMetric.raise_spatial
+#print axioms PseudoRiemannian.ADMMetric.christoffel_spatial_adm
+#print axioms PseudoRiemannian.ADMMetric.christoffel_shift_adm
+
+-- ADMEvolutionEinstein
+#print axioms PseudoRiemannian.ADMMetric.einstein_iff_adm
+
+-- ADMEvolutionGauss
+#print axioms PseudoRiemannian.ADMMetric.contracted_gauss_spatial
+#print axioms PseudoRiemannian.ADMMetric.ricci_spatial_normal
+
+-- ADMEvolutionProjection
+#print axioms PseudoRiemannian.ADMMetric.zero_iff_adm_projections
+#print axioms PseudoRiemannian.ADMMetric.normalNormal_equationResidual
+#print axioms PseudoRiemannian.ADMMetric.normalSpatial_equationResidual
+#print axioms PseudoRiemannian.ADMMetric.trace_equationResidual
+#print axioms PseudoRiemannian.ADMMetric.reversedSpatial_equationResidual
+
+-- ADMNormal
+#print axioms PseudoRiemannian.ADMMetric.riemann_normal
+
+-- ADMNormalBasic
+#print axioms PseudoRiemannian.ADMMetric.metric_evolution
+#print axioms PseudoRiemannian.ADMMetric.christoffel_shift_zero_adm
+
+-- ADMNormalDifferential
+#print axioms PseudoRiemannian.ADMMetric.riemann_normal_expand
+#print axioms PseudoRiemannian.ADMMetric.normal_deriv_christoffel_spatial
+#print axioms PseudoRiemannian.ADMMetric.spatial_deriv_christoffel_normal
+
+-- PenroseFuture
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.step_time_lt
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.time_lt
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.vertical_step
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.future_vertical
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.future_nonempty
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.future_proper
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.future_frontier_not_compact
+
+-- PenroseGlobal
+#print axioms PseudoRiemannian.Penrose.frontier_not_compact
+#print axioms PseudoRiemannian.Penrose.terminal_time_le
+#print axioms PseudoRiemannian.Penrose.isCompact_timeSlab
+#print axioms PseudoRiemannian.Penrose.exists_missing_time
+#print axioms PseudoRiemannian.Penrose.NullData.Segment.restrict
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.RegularOpticsAt.riccati
+#print axioms PseudoRiemannian.Penrose.generator_bound
+#print axioms PseudoRiemannian.Penrose.null_geodesic_incompleteness
+
+-- PenroseGlobalExistence
+#print axioms PseudoRiemannian.Penrose.exists_short_null_segment
+#print axioms PseudoRiemannian.Penrose.null_geodesic_incompleteness_one_chart
+
+-- PenroseGlobalFlow
+#print axioms PseudoRiemannian.Penrose.Trajectory.continuousOn
+#print axioms PseudoRiemannian.Penrose.trajectory_endpoint_stability
+#print axioms PseudoRiemannian.Penrose.trajectory_endpoint_unique
+#print axioms PseudoRiemannian.Penrose.continuous_trajectory_endpoint
+#print axioms PseudoRiemannian.Penrose.SprayLift.exists_continuous_flow
+
+-- PenroseGlobalSpray
+#print axioms PseudoRiemannian.Penrose.chartSpray_smooth
+#print axioms PseudoRiemannian.Penrose.phaseCurve_hasDerivAt
+#print axioms PseudoRiemannian.Penrose.exists_continuous_chart_flow
+
+-- PenroseIndex
+#print axioms PseudoRiemannian.Penrose.NullData.Segment.ricciAlong_eq
+#print axioms PseudoRiemannian.Penrose.NullData.Segment.continuousOn_ricciAlong
+#print axioms PseudoRiemannian.Penrose.NullData.Segment.ricciAlong_nonneg
+#print axioms PseudoRiemannian.Penrose.tracedIndexForm_zero_linear
+#print axioms PseudoRiemannian.Penrose.tracedIndexForm_linear_le
+#print axioms PseudoRiemannian.Penrose.generator_bound_of_index
+#print axioms PseudoRiemannian.Penrose.incomplete_from_index
+#print axioms PseudoRiemannian.Penrose.Surface.InitialNormals.incomplete_of_trapped_index
+
+-- PenroseInitial
+#print axioms PseudoRiemannian.Penrose.Surface.Normals.initial_data
+#print axioms PseudoRiemannian.Penrose.Surface.Normals.initial_along
+#print axioms PseudoRiemannian.Penrose.Surface.Normals.initial_expansion
+
+-- PenroseSurface
+#print axioms PseudoRiemannian.Penrose.Surface.point_mem
+#print axioms PseudoRiemannian.Penrose.Surface.Normals.expansion_eq
+#print axioms PseudoRiemannian.Penrose.Surface.Normals.GeneratesBoundary.optical_data
+#print axioms PseudoRiemannian.Penrose.Surface.Normals.incomplete_from_spray
+#print axioms PseudoRiemannian.Penrose.Surface.Normals.incomplete_of_trapped
+
+-- PenroseTransport
+#print axioms PseudoRiemannian.ChartTransition.jacobian_christoffel
+#print axioms PseudoRiemannian.ChartTransition.geodesicAt
+#print axioms PseudoRiemannian.ChartTransition.null_tangent
+#print axioms PseudoRiemannian.Penrose.SplitAtlas.transport
+
+-- ScreenExpansion
+#print axioms PseudoRiemannian.MetricField.trace_eq_null_screen
+#print axioms PseudoRiemannian.MetricField.nullExpansion_eq_screenTrace
+
+-- TrappedSurface
+#print axioms PseudoRiemannian.RoundSphere.fibre_smooth
+#print axioms PseudoRiemannian.RoundSphere.fibre_embedding
+#print axioms PseudoRiemannian.RoundSphere.fibre_compact
+#print axioms PseudoRiemannian.RoundSphere.sphere_nonempty
+#print axioms PseudoRiemannian.RoundSphere.fibre_deriv
+#print axioms PseudoRiemannian.RoundSphere.fibre_injective_deriv
+#print axioms PseudoRiemannian.RoundSphere.tangent_rank
+#print axioms PseudoRiemannian.RoundSphere.ambient_rank
+#print axioms PseudoRiemannian.RoundSphere.unitMetric_pos
+#print axioms PseudoRiemannian.RoundSphere.metric_fibre
+#print axioms PseudoRiemannian.RoundSphere.induced_pos
+#print axioms PseudoRiemannian.RoundSphere.lapse_neg
+#print axioms PseudoRiemannian.RoundSphere.metric_radial
+#print axioms PseudoRiemannian.RoundSphere.future_timelike
+#print axioms PseudoRiemannian.RoundSphere.normal_future
+#print axioms PseudoRiemannian.RoundSphere.normal_null
+#print axioms PseudoRiemannian.RoundSphere.normal_orthogonal
+#print axioms PseudoRiemannian.RoundSphere.normals_transverse
+#print axioms PseudoRiemannian.RoundSphere.secondForm_eq
+#print axioms PseudoRiemannian.RoundSphere.shape_spec
+#print axioms PseudoRiemannian.RoundSphere.expansion_normal
+#print axioms PseudoRiemannian.RoundSphere.expansion_eq_chart
+#print axioms PseudoRiemannian.RoundSphere.future_radius_neg
+#print axioms PseudoRiemannian.RoundSphere.normal_exhaustion
+#print axioms PseudoRiemannian.RoundSphere.future_expansion_neg
+#print axioms PseudoRiemannian.RoundSphere.compact_negative_initial_data
+#print axioms PseudoRiemannian.RoundSphere.metric_pos_perp
+#print axioms PseudoRiemannian.RoundSphere.schwarzschild_trapped_sphere
+
+-- TrappedSurfaceChart
+#print axioms PseudoRiemannian.RoundSphere.polarVec_mem
+#print axioms PseudoRiemannian.RoundSphere.polarVec_contDiff
+#print axioms PseudoRiemannian.RoundSphere.polar_smooth
+#print axioms PseudoRiemannian.RoundSphere.angular_coe
+#print axioms PseudoRiemannian.RoundSphere.polar_deriv
+#print axioms PseudoRiemannian.RoundSphere.unitMetric_angular
+#print axioms PseudoRiemannian.RoundSphere.metric_eq_schwarzschild
+#print axioms PseudoRiemannian.RoundSphere.normal_eq_schwarzschild
+
+-- TrappedSurfaceIndex
+#print axioms PseudoRiemannian.RoundSphere.null_ray_ricci
+#print axioms PseudoRiemannian.RoundSphere.index_nonnegative_iff
+#print axioms PseudoRiemannian.RoundSphere.index_linear_at_radius
+
+-- TrappedSurfaceRays
+#print axioms PseudoRiemannian.MetricField.IsTwistFreeAffineNullCongruence.integral_geodesic
+#print axioms PseudoRiemannian.RoundSphere.normal_secondForm_along_ray
+#print axioms PseudoRiemannian.RoundSphere.null_ray_initial_data
+#print axioms PseudoRiemannian.RoundSphere.null_ray_geodesic
+#print axioms PseudoRiemannian.RoundSphere.null_ray_curvature
+#print axioms PseudoRiemannian.RoundSphere.null_ray_no_endpoint
+
+-- KerrSchild
+#print axioms PseudoRiemannian.isOpen_kerrSchildDomain
+#print axioms PseudoRiemannian.kerrSchildMatrix_det
+#print axioms PseudoRiemannian.kerrSchildMetric_analyticAt
+#print axioms PseudoRiemannian.kerrSchildMetric_isSmooth
+
+-- KerrSchildBackground
+#print axioms PseudoRiemannian.kerrSchild_minkowski_pullback
+#print axioms PseudoRiemannian.kerrSchild_zero_mass_flat
+
+-- KerrSchildFrame
+#print axioms PseudoRiemannian.kerrSchild_rank_one
+#print axioms PseudoRiemannian.kerrSchild_ell_null
+#print axioms PseudoRiemannian.kerrSchildCoframeMatrix_det
+#print axioms PseudoRiemannian.kerrSchildCoframe_isSmooth
+#print axioms PseudoRiemannian.kerrSchild_lower_radialNormal
+#print axioms PseudoRiemannian.kerrSchild_inv_rr
+#print axioms PseudoRiemannian.kerrSchild_horizon_null
+#print axioms PseudoRiemannian.kerrSchild_horizon_mem
+#print axioms PseudoRiemannian.kerrSchild_both_horizons
+
+-- KerrSchildTransition
+#print axioms PseudoRiemannian.kerrSchildToBL_inverse
+#print axioms PseudoRiemannian.kerrSchild_smooth_inverse
+#print axioms PseudoRiemannian.jacobian_kerrSchildToBL
+#print axioms PseudoRiemannian.det_jacobian_kerrSchildToBL
+#print axioms PseudoRiemannian.kerrSchild_isometry
+#print axioms PseudoRiemannian.kerrSchildTransition_toFun
+#print axioms PseudoRiemannian.kerrSchildTransition_overlap
+#print axioms PseudoRiemannian.kerrSchild_ricci_zero_of_delta_pos
+#print axioms PseudoRiemannian.kerrSchild_einstein_zero_of_delta_pos
+#print axioms PseudoRiemannian.kerrSchild_kretschmann_of_delta_pos
+
+-- KerrSchildVacuum
+#print axioms PseudoRiemannian.kerrSchild_eventually_overlap
+#print axioms PseudoRiemannian.kerrSchild_ricci_zero
+#print axioms PseudoRiemannian.kerrSchild_scalarCurvature_zero
+#print axioms PseudoRiemannian.kerrSchild_einstein_zero
+#print axioms PseudoRiemannian.kerrSchild_kretschmann
