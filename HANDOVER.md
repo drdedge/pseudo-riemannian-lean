@@ -47,3 +47,14 @@ been preserved. Use a single writer for the shared Lake build directory.
 5. Treat smooth orthogonal splitting, a global Hawking theorem, and
    Hawking–Penrose as independent extensions. The current Penrose
    argument needs only a topological splitting constructed internally.
+
+## Normalization and causal geometry follow-up
+
+Read the last two sections of the [ledger](docs/PENROSE_EQUIVALENCE.md).
+The normalization proof fixes the observer scale at the initial event.
+For a future Hawking argument, combine `uniform_causal_subdivision`
+and the radial length results with a compact maximization over lists of
+endpoints. This still needs a consistent proper-time functional across
+charts, control of concatenations and a proof that the maximizing
+segments join smoothly. The bound on the number of intervals by itself
+does not prove those facts.

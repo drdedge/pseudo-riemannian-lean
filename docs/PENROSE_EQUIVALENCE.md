@@ -175,3 +175,50 @@ geodesic argument separately for dependence on crossing or incompleteness.
 
 For mathematical context see [Penrose (1965)](https://doi.org/10.1103/PhysRevLett.14.57)
 and [Senovilla and Garfinkle (2015)](https://doi.org/10.1088/0264-9381/32/12/124008).
+
+## Normalization and independence of the embedding
+
+The [normalized comparisons](../PseudoRiemannian/Matter/EnergyConditions/ClassicalNormalizedTheorem.lean)
+`penrose_normalized_direct` and `penrose_normalized_optical` accept
+`NegativeNormalizedExpansions`. This tests −g(H,u) < 0 only on the null
+normals satisfying g(u,W) = −1. Both results impose that same equality
+on the actual initial tangent of the incomplete geodesic. W need not
+be unit. The normalization is at the initial event.
+
+* `normalizedExpansions_iff_past` identifies this sign test with past
+  timelike H. Every future null ray has exactly one such representative.
+* `normalizedNullIncompleteness_iff` proves equivalence of the conclusions.
+  Replacing u by ru for r > 0 gives expansion rθ and lifetime T/r. A
+  putative continuation rescales back to the original affine parameter.
+* [`embeddedMeanCurvature_eq_of_range_eq`](../PseudoRiemannian/Matter/EnergyConditions/ClassicalMeanReparam.lean)
+  identifies the mean curvature vectors at corresponding events of any
+  two admissible embeddings with equal image. An inverse on the image
+  supplies the continuous change of parameters. Local left inverses
+  recover the derivative and its invertibility. Extending a normal
+  vector locally and using the scalar trace identity determines H itself.
+
+## Further causal geometry
+
+[Strong causality](../PseudoRiemannian/Matter/EnergyConditions/ClassicalCausalConvex.lean)
+follows from timelike crossing under the same regularity conditions.
+Every neighbourhood contains a chronological diamond about the event
+whose closure is compact and still contained in the neighbourhood.
+The diamonds are causally convex and form a basis. No smoothness of
+the Cauchy set was added.
+
+[Uniform subdivision](../PseudoRiemannian/Matter/EnergyConditions/ClassicalUniformSubdivision.lean)
+bounds the number of pieces needed to subordinate any continuous causally
+ordered path in a fixed compact set to prescribed neighbourhoods.
+Use a finite cover by smaller chronological diamonds. Label subdivision
+vertices by a covering diamond and jump to the final occurrence of each
+label. Causal convexity keeps every skipped portion in that diamond.
+At most twice the number of cover elements suffice. This bounds the
+number of intervals, without a bound on their parameter widths.
+
+[The local proper-time comparison](../PseudoRiemannian/Matter/EnergyConditions/ClassicalRadialLength.lean)
+bounds every future timelike C¹ competitor confined to a normal patch
+by the radial proper time. A nondegenerate competitor gives a future
+timelike affine segment attaining that value. The segment stays in the
+ambient metric chart and may leave the smaller patch. This is a local
+ingredient towards a maximizing-geodesic argument. It does not establish
+a global maximizer or a Hawking singularity theorem.
