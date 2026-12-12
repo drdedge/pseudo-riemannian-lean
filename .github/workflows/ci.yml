@@ -40,7 +40,7 @@ jobs:
           expected = set(re.findall(r"^#print axioms (\S+)", open("PseudoRiemannian/Test/Audit.lean").read(), re.M))
           observed = {name for name, _ in matches}
           assert expected <= observed, f"Missing axiom reports: {sorted(expected - observed)}"
-          assert len(expected) >= 1188, f"Expected >=1188 audited declarations, got {len(expected)}"
+          assert len(expected) >= 1191, f"Expected >=1191 audited declarations, got {len(expected)}"
           bad = []
           for name, ax_str in matches:
               axs = {a.strip() for a in ax_str.split(",") if a.strip()}

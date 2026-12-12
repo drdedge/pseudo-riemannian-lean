@@ -14,8 +14,10 @@ by forgetting the initial velocity.
 ## Inputs to the two proofs
 
 * The event space is Hausdorff, second countable and preconnected. Its
-  four-dimensional spacetime atlas has charts in the maximal smooth atlas of
-  the given Mathlib manifold. Time orientation agrees on overlaps and the
+  four-dimensional spacetime atlas contains a
+  [smooth covering family](../PseudoRiemannian/Matter/EnergyConditions/PenroseNextSmoothCover.lean)
+  in the maximal atlas of the given Mathlib manifold. Additional charts
+  used in the Fermi argument can have C³ transition maps. Time orientation agrees on overlaps and the
   temporal coframe components are continuous.
 * [CauchyData](../PseudoRiemannian/Matter/EnergyConditions/PenroseNextCauchy.lean)
   requires null convergence, antisymmetry and compact diamonds for `Reaches`,
@@ -42,7 +44,9 @@ by forgetting the initial velocity.
    are transported into common tangent spaces. A [smooth partition of unity](../PseudoRiemannian/Matter/EnergyConditions/PenroseNextFieldGlobal.lean)
    gives a C² field. The sum stays strictly timelike even when some weights
    vanish. The [tangent-bundle section](../PseudoRiemannian/Matter/EnergyConditions/PenroseNextFieldTangent.lean)
-   has these components in every chart.
+   has these components in every selected smooth chart. The flow is built
+   on this subatlas and its timelikeness is then transferred to every chart
+   in the original atlas.
 2. [Positive rescaling](../PseudoRiemannian/Matter/EnergyConditions/PenroseNextCompleteScaled.lean)
    bounds the absolute derivative of a proper exhaustion by one. On any finite
    time interval the trajectory therefore stays in a compact sublevel set.

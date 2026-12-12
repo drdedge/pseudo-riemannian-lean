@@ -1,6 +1,6 @@
 import PseudoRiemannian.Matter.EnergyConditions.PenroseNextSurface
 import PseudoRiemannian.Matter.EnergyConditions.PenroseNextCauchy
-import PseudoRiemannian.Matter.EnergyConditions.PenroseNextCompleteAtlas
+import PseudoRiemannian.Matter.EnergyConditions.PenroseNextSmoothCover
 
 /-!
 # Incompleteness from a Cauchy set and event-space surface data
@@ -80,30 +80,30 @@ private theorem using_optical {φ : Flow ℝ M} (hφ : ∀ p r, A.FutureTimelike
 end
 
 variable [ChartedSpace V M] [IsManifold 𝓘(ℝ, V) ∞ M] [SecondCountableTopology M]
-  (hchart : ∀ i, A.coord i ∈ IsManifold.maximalAtlas 𝓘(ℝ, V) ∞ M)
+  (hchart : A.SmoothCover)
 
 /-- A section gives a topological splitting without a curvature condition,
 compact diamonds, or a noncompactness requirement on the section. -/
 theorem splitting_of_section
-    (hcharts : ∀ i, A.coord i ∈ IsManifold.maximalAtlas 𝓘(ℝ, V) ∞ M)
+    (hcharts : A.SmoothCover)
     (ho : A.ConsistentTimeOrientation) (hc : A.ContinuousTimeCoframe)
     (ha : ∀ p q, A.Reaches p q → A.Reaches q p → p = q)
     (hac : ∀ p ∈ C, ∀ q ∈ C, ¬ A.Before p q) (hs : CauchySection A.Before C) :
     ∃ φ : Flow ℝ M, (∀ p r, A.FutureTimelikeAt (fun t => φ t p) r) ∧
       ∃ D : FlowSection φ A.Before C, ∀ (t : ℝ) (x : C), D.split (t,x) = φ t x.val := by
-  obtain ⟨φ,hφ⟩ := A.exists_complete_timelike_flow hcharts ho hc
+  obtain ⟨φ,hφ⟩ := A.exists_complete_timelike_flow_of_cover hcharts ho hc
   exact ⟨φ,hφ,A.flowSection_of_cauchy φ hφ ho hc ha hac hs, fun _ _ => rfl⟩
 
 include G hchart in
 theorem curve_iff {p q : M} : A.CurveReaches p q ↔ A.Reaches p q := by
-  obtain ⟨φ,hφ⟩ := A.exists_complete_timelike_flow hchart G.oriented G.continuousTime
+  obtain ⟨φ,hφ⟩ := A.exists_complete_timelike_flow_of_cover hchart G.oriented G.continuousTime
   exact A.curveReaches_iff_of_compact_chain_diamonds φ hφ G.oriented G.continuousTime G.diamonds
 
 include G hchart in
 theorem exists_splitting :
     ∃ φ : Flow ℝ M, (∀ p r, A.FutureTimelikeAt (fun t => φ t p) r) ∧
       FlowSection φ A.Before C ∧ Nonempty ((ℝ × C) ≃ₜ M) := by
-  obtain ⟨φ,hφ⟩ := A.exists_complete_timelike_flow hchart G.oriented G.continuousTime
+  obtain ⟨φ,hφ⟩ := A.exists_complete_timelike_flow_of_cover hchart G.oriented G.continuousTime
   exact ⟨φ,hφ,G.sectionOfFlow hφ,⟨(G.sectionOfFlow hφ).split⟩⟩
 
 variable [NoncompactSpace C] [PreconnectedSpace M] [Nonempty S] [CompactSpace S]
@@ -115,7 +115,7 @@ theorem penrose_direct (hr : A.RegularArcCharts)
     (hneg : ∀ a, θ a < 0) :
     ∃ a, ∃ T ∈ Ioc 0 (-2 / θ a), A.IncompleteFrom (L.embed a.1)
       (L.index a.1) (N.field a.1 a.2 a.1) T := by
-  obtain ⟨φ,hφ⟩ := A.exists_complete_timelike_flow hchart G.oriented G.continuousTime
+  obtain ⟨φ,hφ⟩ := A.exists_complete_timelike_flow_of_cover hchart G.oriented G.continuousTime
   exact G.using_direct hφ hr N hpairs θ hθ hneg
 
 include G hchart in
@@ -125,7 +125,7 @@ theorem penrose_optical (hr : A.RegularArcCharts)
     (hneg : ∀ a, θ a < 0) :
     ∃ a, ∃ T ∈ Ioc 0 (-2 / θ a), A.IncompleteFrom (L.embed a.1)
       (L.index a.1) (N.field a.1 a.2 a.1) T := by
-  obtain ⟨φ,hφ⟩ := A.exists_complete_timelike_flow hchart G.oriented G.continuousTime
+  obtain ⟨φ,hφ⟩ := A.exists_complete_timelike_flow_of_cover hchart G.oriented G.continuousTime
   exact G.using_optical hφ hr N hpairs θ hθ hneg
 
 end PseudoRiemannian.Penrose.SpacetimeAtlas.CauchyData

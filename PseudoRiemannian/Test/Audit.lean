@@ -1620,6 +1620,11 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.Penrose.Milne.milne_local_direct
 #print axioms PseudoRiemannian.Penrose.Milne.milne_local_optical
 
+-- PenroseNextSmoothCover
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.subatlas_future_iff
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.smoothCover_of_all
+#print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.exists_complete_timelike_flow_of_cover
+
 -- PenroseNextSurface
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.regularArcCharts_pullback
 #print axioms PseudoRiemannian.Penrose.SpacetimeAtlas.EventSurface.pull_regular

@@ -106,7 +106,8 @@ run_cmd do
       throwError "Missing comparison estimate {core} for {root}"
     if root == ``SpacetimeAtlas.CauchyData.penrose_direct ||
         root == ``SpacetimeAtlas.CauchyData.penrose_optical then
-      unless seen.contains ``SpacetimeAtlas.exists_complete_timelike_flow do
+      unless seen.contains ``SpacetimeAtlas.exists_complete_timelike_flow_of_cover &&
+          seen.contains ``SpacetimeAtlas.exists_complete_timelike_flow do
         throwError "Missing complete timelike flow construction for {root}"
     for dep in [other, otherCore, ``Milne.TrapChart.RayCharts.lifetime_lt_one,
         ``Milne.TrapChart.RayCharts.finiteLifetime, ``Milne.TrapChart.RayCharts.lifetime_iff,
