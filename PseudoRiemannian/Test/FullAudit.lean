@@ -193,6 +193,30 @@ run_cmd do
          ``C4Metric.timelike_length_bounded_on_compact, ``SpacetimeAtlas.uniform_causal_subdivision,
          ``C4Metric.integral_properSpeed_eq, ``SpacetimeAtlas.exists_short_patch,
          ``SpacetimeAtlas.properTime_le_radialTime]),
+       (``C4Metric.futureNull_unique,
+        [``phaseCurve_hasDerivAt, ``chartSpray_smooth,
+         ``ODE_solution_unique_of_mem_Icc_left, ``ODE_solution_unique_of_mem_Icc_right]),
+       (``C4Metric.piecewiseTimelike_length_bounded_between_compacts,
+        [``C4Metric.piecewiseTimelike_length_bounded_on_compact,
+         ``SpacetimeAtlas.compact_diamond_sets, ``SpacetimeAtlas.uniform_causal_subdivision,
+         ``C4Metric.PiecewiseTimelikeOn.intervalIntegrable,
+         ``C4Metric.piecewiseTimelike_properTime_le_radialTime,
+         ``SpacetimeAtlas.properTime_le_radialTime_sub]),
+       (``C4Metric.TimelikeRicciConvergence.toNullRicciConvergence,
+        [``C4Metric.closure_timelike_tangent, ``C4Metric.continuous_ricciAt]),
+       (``C4Metric.form_temporal_split,
+        [``C4Metric.form_temporalTimeField_self, ``C4Metric.mfderiv_temporalSpatialPart]),
+       (``C4Metric.temporal_eq_add_of_isMIntegralCurve,
+        [``C4Metric.hasDerivAt_temporal_timeField, ``C4Metric.mfderiv_temporalTimeField]),
+       (``C4Metric.exists_isMIntegralCurveAt_temporalTimeField,
+        [``C4Metric.contMDiff_temporalTimeField, ``C4Metric.contMDiff_temporalGradient]),
+       (``PseudoRiemannian.Hawking.exists_focal_of_timelikeConvergence,
+        [``PseudoRiemannian.Hawking.timelikeTidal_trace,
+         ``PseudoRiemannian.Hawking.TimelikeJacobiSystem.exists_focal]),
+       (``PseudoRiemannian.Hawking.TimelikeJacobiSystem.exists_focal,
+        [``PseudoRiemannian.Hawking.TimelikeJacobiSystem.wronskian,
+         ``PseudoRiemannian.Hawking.TimelikeJacobiSystem.expansion_riccati,
+         ``PseudoRiemannian.Hawking.trace_square_ge]),
        (``SpacetimeAtlas.properTime_le_radialTime,
         [``SpacetimeAtlas.properTime_le_radialTime_sub, ``SpacetimeAtlas.radial_step])] do
     let (_, used, unresolved) := dependencyClosure env #[root]
@@ -218,6 +242,8 @@ run_cmd do
        (``SpacetimeAtlas.CauchyData.penrose_optical, localOptical, localDirect),
        (``SpacetimeAtlas.CauchyData.penrose_intrinsic_direct, localDirect, localOptical),
        (``SpacetimeAtlas.CauchyData.penrose_intrinsic_optical, localOptical, localDirect),
+       (``C4Metric.penrose_not_complete_direct, coverDirect, coverOptical),
+       (``C4Metric.penrose_not_complete_optical, coverOptical, coverDirect),
        (``C4Metric.penrose_normalized_direct, coverDirect, coverOptical),
        (``C4Metric.penrose_normalized_optical, coverOptical, coverDirect),
        (``C4Metric.penrose_direct, coverDirect, coverOptical),
@@ -272,6 +298,17 @@ run_cmd do
           ``SpacetimeAtlas.RealizedTube, ``Surface.InitialNormals.NormalCharts] do
         if seen.contains dep then
           throwError "Unexpected original-atlas assumption {dep} in {root}"
+    if root == ``C4Metric.penrose_not_complete_direct ||
+        root == ``C4Metric.penrose_not_complete_optical then
+      let estimate := if isDirect then ``C4Metric.penrose_direct else ``C4Metric.penrose_optical
+      for dep in [estimate, ``C4Metric.futureNull_unique, ``C4Metric.normalizedExpansions_iff_past,
+          ``C4Metric.no_solution_through_of_nonextension] do
+        unless seen.contains dep do throwError "Missing initial value argument {dep} for {root}"
+      let some info := env.find? root | throwError "Missing theorem {root}"
+      let signature := info.type.getUsedConstants
+      for dep in [``C4Metric.TimelikeCauchy, ``C4Metric.NullRicciConvergence,
+          ``C4Metric.NegativeNormalizedExpansions, ``C4Metric.FutureNullComplete] do
+        unless signature.contains dep do throwError "Missing input or conclusion {dep} for {root}"
     if root == ``C4Metric.penrose_normalized_direct || root == ``C4Metric.penrose_normalized_optical then
       let estimate := if isDirect then ``C4Metric.penrose_direct else ``C4Metric.penrose_optical
       for dep in [estimate, ``C4Metric.normalizedExpansions_iff_past,

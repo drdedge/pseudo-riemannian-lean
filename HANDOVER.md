@@ -3,8 +3,7 @@
 Base revision c737a8acaa6784122ea5ec7d92d94a4463895c25 includes PRs 56–58.
 Read [the assumption ledger](docs/PENROSE_EQUIVALENCE.md), [the proof guide](docs/PENROSE_INTRINSIC.md)
 and [current status](STATUS.md) before extending either comparison.
-Use the latest reviewed revision. PR #60 builds on #59. After both merge,
-start further work from the updated main branch. Preserve existing
+PRs #59 and #60 merged. Start further work from the updated main branch. Preserve existing
 uncommitted work and cached Lean objects. Keep unrelated research checkouts independent.
 
 ## Recovery and verification
@@ -23,7 +22,7 @@ using the CI parser. The full audit must include the new modules. Require
 independent mathematical review, source hygiene, successful kernel replay
 and green CI on the reviewed head before any merge.
 
-## Recovery for PRs 59 and 60
+## Recovery after the classical theorem
 
 Check the PR head and main before resuming. Prefer the GitHub tree if
 local commits were synchronized via the Git data API. Commit IDs can
@@ -55,8 +54,29 @@ Read the last two sections of the [ledger](docs/PENROSE_EQUIVALENCE.md).
 The normalization proof fixes the observer scale at the initial event.
 `C4Metric.timelike_length_bounded_between_compacts` now supplies a
 finite bound for future timelike C¹ curves, with a chart-independent
-integral. To advance towards Hawking, extend the length comparison to
-piecewise curves, maximize over compact lists of endpoints using
-`uniform_causal_subdivision`, and prove that maximizing segments join
-smoothly. Finiteness alone gives neither attainment nor the sharp
-focusing estimate.
+integral.
+
+## Extension checkpoints
+
+* Start with `ClassicalCompleteness` for the initial value formulation.
+  `futureNull_unique` uses the spray and interval connectedness directly.
+  `Test/Instantiation` checks both corollaries with abstract inputs.
+  The closed Milne example still exercises the split comparison layer.
+* `HawkingPiecewise` proves the proper-time bound with finitely many
+  corners, using equality of the speed integrands on open pieces and a
+  telescoping sum of radial-time increments. For attainment, seek a
+  compact optimization over lists of endpoints of bounded length, then
+  prove that a maximizing broken geodesic joins smoothly.
+* `HawkingFocusing` proves a sharp 3 × 3 matrix comparison. The chart
+  result takes x, u and three spatial frame vectors pointwise. There is
+  no assertion that x is geodesic, u is its derivative or the frame is
+  parallel. Prove those facts and construct the normal Jacobi equation
+  before interpreting the kernel as a geometric focal point.
+* `TemporalGradient` starts from a temporal function. Its time
+  coordinate advances at unit rate along integral curves, which need
+  not have unit proper speed. The global clock formula assumes a global
+  integral curve. A time slab in Minkowski space illustrates why the
+  local existence theorem alone cannot establish completeness.
+* `HawkingPenroseConvergence` closes the timelike cone fibre by fibre.
+  The resulting null convergence alone supplies no global Cauchy set.
+  Keep the chronology-only argument separate from the Penrose proof.
