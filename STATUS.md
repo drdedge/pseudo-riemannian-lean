@@ -23,6 +23,7 @@ boundary, C⁴ metric and C³ embedding.
 | PR 59, c671dc1 | The local build passed, including 1,510 named declarations, 9,955 constants in 373 modules, and 70,338 visited dependencies with none unresolved. Both symbolic suites passed. |
 | PR [#60](https://github.com/drdedge/pseudo-riemannian-lean/pull/60) | Added observer-normalized input and output, equal-image invariance of H, strong causality, uniform subdivision, a local proper-time comparison and a uniform bound on future timelike C¹ lengths between compact sets. Merged at [e903cd5](https://github.com/drdedge/pseudo-riemannian-lean/commit/e903cd57523a33e130053b013822977a598b9eca). The [post-merge build](https://github.com/drdedge/pseudo-riemannian-lean/actions/runs/48977960685) passed. The audit checked 10,097 constants in 385 modules, including 1,551 named reports. |
 | PR [#61](https://github.com/drdedge/pseudo-riemannian-lean/pull/61) | Merged at [95eed20](https://github.com/drdedge/pseudo-riemannian-lean/commit/95eed202f91427ba5df25307a175887a4288e34f). The [post-merge build](https://github.com/drdedge/pseudo-riemannian-lean/actions/runs/48994287960) passed with 1,598 named reports, 10,255 constants in 390 modules and 70,956 dependencies visited. The separate kernel replay covered 382 modules and skipped 9 import-only files. |
+| PR [#62](https://github.com/drdedge/pseudo-riemannian-lean/pull/62) | Merged at [6ac6cf3](https://github.com/drdedge/pseudo-riemannian-lean/commit/6ac6cf3371030697a6e199f5dc55b72f10d843bc). The [post-merge build](https://github.com/drdedge/pseudo-riemannian-lean/actions/runs/49012096077) passed. The local audit checked 1,640 named declarations and 10,426 constants in 396 modules. |
 
 ## Referee revisions
 
@@ -33,7 +34,17 @@ surface in that example. The [unit sphere](PseudoRiemannian/Examples/PenroseSphe
 at time zero is a compact spacelike embedding with normalized radial future
 null normals. The [pointwise expansions](PseudoRiemannian/Examples/PenroseSphereExpansion.lean)
 are +2 outward and −2 inward, independently of completeness and both
-global proofs. A full trapped model remains open.
+global proofs.
+
+[The Kruskal example](PseudoRiemannian/Examples/KruskalWitness.lean) now
+realizes every hypothesis of the manifold theorem. `kruskal_hypotheses`
+bundles the inputs. `exists_two_normalized_normals` exhibits two distinct
+null normals satisfying strict trapping at every point of the sphere.
+With $g(u,\partial_T)=-1$, `kruskal_affine_bound_direct` and
+`kruskal_affine_bound_optical` give a finite upper bound of four times
+the areal radius. The [model audit](docs/PENROSE_EQUIVALENCE.md#kruskal-spacetime)
+distinguishes the local expansion calculation from the global application.
+
 The [route measurement](PseudoRiemannian/Test/PenroseRoutes.lean)
 reports 1,716 shared declarations out of 1,850 direct and 1,954 optical.
 The [compatibility guide](docs/PENROSE_LEGACY.md) lists earlier assumptions
@@ -44,7 +55,7 @@ excluded by the dependency audit.
 Both [initial value corollaries](PseudoRiemannian/Matter/EnergyConditions/ClassicalCompleteness.lean)
 prove `¬ g.FutureNullComplete W`. The same initial null normal cannot
 start a different solution that reaches the finite endpoint. The named
-audit includes 1,640 declarations.
+audit includes 1,696 declarations.
 
 | Direction | Proved | Still required |
 | --- | --- | --- |

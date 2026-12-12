@@ -13,7 +13,18 @@ Consequently `minkowski_no_trapped_surface_direct` and
 `minkowski_no_trapped_surface_optical` exclude a nonempty compact boundaryless
 C³ spacelike embedded two-surface with both future null expansions negative.
 This tests the background hypotheses and the completeness definition.
-The trapped example below uses the [split formulation](PENROSE.md).
+
+## Kruskal spacetime in the classical formulation
+
+The [Kruskal witness](../PseudoRiemannian/Examples/KruskalWitness.lean) treats
+the Schwarzschild model with $2m=1$ on the domain $T^2-X^2<1$. In the namespace
+`PseudoRiemannian.Penrose.KruskalWitness`, `kruskal_hypotheses` records that
+the slice $T=0$ is noncompact and Cauchy, null convergence holds throughout
+the domain, and the round sphere at $T=1/2$, $X=0$ has two negative normalized
+future null expansions. The Ricci tensor vanishes also on the horizons.
+`kruskal_not_futureNullComplete` and `kruskal_not_futureNullComplete_optical`
+apply the direct and optical proofs of the classical theorem to deduce future
+null incompleteness.
 
 ## Contracting Milne quotient
 

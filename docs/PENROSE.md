@@ -49,7 +49,8 @@ The [event-space construction](PENROSE_INTRINSIC.md) instead assembles tubes
 across ordinary charts and temporarily extends the atlas. The
 [classical proof](PENROSE_EQUIVALENCE.md) derives compact diamonds from the
 Cauchy hypothesis and constructs the surface data without a global labelling.
-The [Schwarzschild calculation](HORIZONS_ADM_PENROSE.md) is a separate example.
+The [Kruskal witness](PENROSE_GEOMETRY.md#kruskal-spacetime-in-the-classical-formulation)
+applies both classical comparisons to a trapped sphere in Schwarzschild spacetime.
 
 ## Proof outline
 

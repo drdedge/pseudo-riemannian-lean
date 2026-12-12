@@ -66,7 +66,9 @@ frontier cover nor an index sign.
 
 [`RoundSphere.schwarzschild_trapped_sphere`](../PseudoRiemannian/Matter/EnergyConditions/TrappedSurface.lean) treats a whole two-sphere, including the poles, at fixed t and 0 < r₀ < 2M. Both future null normals normalized by dr/dλ = −1 have expansion −2/r₀. [Polar comparison](../PseudoRiemannian/Matter/EnergyConditions/TrappedSurfaceChart.lean) connects the product metric to the coordinate model. [Explicit rays](../PseudoRiemannian/Matter/EnergyConditions/TrappedSurfaceRays.lean) in the polar chart satisfy the affine geodesic equation on r₀ − 2M < λ < r₀. Their curvature scalar diverges as λ approaches r₀. Thus the rays have no continuous endpoint in any target carrying a continuous real scalar agreeing with that invariant. [A sharp comparison](../PseudoRiemannian/Matter/EnergyConditions/TrappedSurfaceIndex.lean) uses the zero extension of the scalar Ricci coefficient. Completing the square shows that the form is nonnegative for every admissible profile exactly for positive durations T ≤ r₀. The linear profile gives equality at r₀. This scalar extension makes no claim of a spacetime point at r = 0.
 
-This example does not instantiate all of the global theorem's hypotheses.
+The [Kruskal witness](PENROSE_GEOMETRY.md#kruskal-spacetime-in-the-classical-formulation)
+establishes the classical hypotheses on the Kruskal domain and deduces future
+null incompleteness by both global comparisons.
 
 ## Verification
 

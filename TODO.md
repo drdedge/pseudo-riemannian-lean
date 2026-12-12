@@ -16,7 +16,7 @@ hypotheses the classical proof discharges. Paths below are relative to
 - [x] Prove continuous dependence across chart changes, short-time extension and finite maximal lifetime. Derive frontier coverage under survival from compact diamonds and local null geodesic rigidity.
 - [x] Prove [Penrose incompleteness in the split null Fermi presentation](docs/PENROSE.md), including the variational time estimate without a sign hypothesis.
 - [x] Under the same adapted-chart hypothesis, derive the one-corner vector index inequality, solve the projected Jacobi equation and prove the optical bound.
-- [x] Instantiate both split comparisons in the [contracting Milne quotient](docs/PENROSE_GEOMETRY.md), including compact diamonds and an independent exact lifetime. The explicit Schwarzschild calculation is a separate result.
+- [x] Instantiate both split comparisons in the [contracting Milne quotient](docs/PENROSE_GEOMETRY.md), including compact diamonds and an independent exact lifetime.
 - [x] Construct a topological Cauchy section from a complete timelike flow and explicit causal assumptions. Transport the metric atlas and prove nonextension on the original event space.
 - [x] Construct adapted null coordinates for segments lying in one ordinary C⁴ metric chart in an atlas closed under C³ reparametrization.
 - [x] Construct a complete timelike flow, multi-chart Fermi tubes and temporary comparison charts. Remove global normal labelling.
@@ -24,7 +24,7 @@ hypotheses the classical proof discharges. Paths below are relative to
 - [x] Identify locally Lipschitz causal reachability with its finite piecewise C¹ counterpart from a C³ metric cover.
 - [x] Prove the observer-normalized bound and failure of future null completeness for initial data.
 - [x] Prove future null completeness, existence of a noncompact Cauchy slice and null convergence in [Minkowski space](PseudoRiemannian/Examples/PenroseMinkowski.lean). Deduce the absence of closed trapped surfaces by both comparisons.
-- [ ] Instantiate the full `C4Metric` theorem on a spacetime with a closed trapped surface. The Milne torus uses the split interface and the Minkowski example excludes trapping.
+- [x] Instantiate both full `C4Metric` comparisons on [Kruskal spacetime](docs/PENROSE_GEOMETRY.md#kruskal-spacetime-in-the-classical-formulation), with a noncompact Cauchy slice, null convergence and a closed trapped sphere.
 - [ ] Investigate lowering the C⁴ metric and C³ surface regularity to C². Generalizing beyond four spacetime dimensions is also open.
 
 ## Separate research in progress

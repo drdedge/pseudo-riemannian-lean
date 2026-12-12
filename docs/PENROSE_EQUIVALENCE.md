@@ -253,8 +253,58 @@ outward and −2 inward. The audit checks that this calculation and
 `round_not_trapped_local` use neither completeness nor the Penrose conclusions.
 
 This checks the ambient inputs and shows that the incompleteness conclusion can fail when
-trapping is omitted. An example satisfying *all* inputs, including strict
-trapping, on the same manifold interface is still open.
+trapping is omitted.
+
+### Kruskal spacetime
+
+The [Kruskal application](../PseudoRiemannian/Examples/KruskalWitness.lean)
+realizes all the hypotheses on that same interface. The following commands
+check the closed statements in Lean.
+
+```lean
+import PseudoRiemannian.Examples.KruskalWitness
+open PseudoRiemannian.Penrose.KruskalWitness
+
+#check kruskal_hypotheses
+#check exists_two_normalized_normals
+#check kruskal_normalized_expansion
+#check kruskal_not_futureNullComplete
+#check kruskal_not_futureNullComplete_optical
+#print KruskalBoundedRay
+#check kruskal_affine_bound_direct
+#check kruskal_affine_bound_optical
+```
+
+With $2m=1$, write an event as $(T,y)$ with $y\ne 0$ in three spatial
+coordinates. Put $X=\log |y|$ and $w=X^2-T^2$. The open domain $w>-1$
+includes the horizons. The areal radius $r>0$ is the unique solution of
+$(r-1)e^r=w$. In radial and spherical variables the metric is
+$F(-dT^2+dX^2)+r^2d\Omega^2$, where $F=4e^{-r}/r$.
+The continuous future field is $W=\partial_T$.
+
+| Input | Construction |
+| --- | --- |
+| [Manifold, metric and sphere](../PseudoRiemannian/Examples/KruskalCore.lean) | Prove preconnectedness and regularity of the inverse radius. Define the metric in Cartesian coordinates, verify its Lorentz signature by a frame and embed the unit sphere in the spatial coordinates at $T=1/2$. Its differential has positive induced metric. |
+| [Cauchy set](../PseudoRiemannian/Examples/KruskalCauchy.lean) | Time and both $T\pm X$ strictly increase on future timelike pieces. A curve staying on one side of zero would approach a point strictly inside the domain at one end. Bounds on all three spatial coordinates control angular motion. The time-zero slice contains unbounded spatial points. |
+| [Null convergence](../PseudoRiemannian/Examples/KruskalRicci.lean) | Pull the metric back in each of the four Schwarzschild regions. Ricci covariance and the vacuum calculation give zero away from the horizons and the angular coordinate exceptions. Continuity extends the identity to every event. `kruskal_ricciAt_zero` applies to every tangent. |
+| [Trapping](../PseudoRiemannian/Examples/KruskalTrapped.lean) | At $T=1/2$, $X=0$, put $r_0=rK(-1/4)$. The derivative of the inverse radius with respect to $w$ is $e^{-r}/r$. The trace along each $K_\pm=\partial_T\pm\partial_X$ equals $-2e^{-r_0}/r_0^2$. |
+
+**The scale matters.** The coordinate normals pair with $W$ to give
+$-F$, and $W$ need not be unit timelike. [KruskalNormals](../PseudoRiemannian/Examples/KruskalNormals.lean)
+verifies $0<r_0<1$ and exhibits the distinct normalized representatives
+$K_\pm/F$. [KruskalBound](../PseudoRiemannian/Examples/KruskalBound.lean)
+shows that every future null normal with $g(u,W)=-1$ has expansion
+$\theta=-1/(2r_0)$. Both comparisons therefore give a ray from this sphere
+with the selected initial velocity and no continuation through an affine
+endpoint $0<\lambda\le 4r_0$. This is an upper bound. The result does
+not identify an endpoint in a larger spacetime or prove maximality of
+the analytic extension.
+
+[FullAudit](../PseudoRiemannian/Test/FullAudit.lean) checks that the
+input proof reaches the vacuum, crossing and expansion calculations
+without using the incompleteness conclusions. It checks the normalized
+trace separately from the global hypotheses and requires the designated
+comparison for each of the four closed applications.
 
 For mathematical context see [Penrose (1965)](https://doi.org/10.1103/PhysRevLett.14.57)
 and [Senovilla and Garfinkle (2015)](https://doi.org/10.1088/0264-9381/32/12/124008).
