@@ -12,9 +12,11 @@ Items marked `[x]` are implemented on this branch. Module paths are relative to 
 - [x] Prove the focusing bound, noncompactness of the frontier in a timelike splitting, and the compactness contradiction under explicit boundary and flow hypotheses.
 - [x] Prove continuous dependence across chart changes, short-time extension and finite maximal lifetime. Derive frontier coverage under survival from compact diamonds and local null geodesic rigidity.
 - [x] Prove [Penrose incompleteness in the split null Fermi presentation](docs/PENROSE.md), including the variational time estimate without a sign hypothesis.
-- [ ] Construct a smooth splitting and adapted charts from abstract global hyperbolicity and a noncompact connected Cauchy surface. Relate the finite-chain diamonds to general causal-curve definitions.
+- [x] Construct a topological Cauchy section from a complete timelike flow and explicit causal assumptions. Transport the metric atlas and prove nonextension on the original event space.
+- [x] Construct adapted null coordinates for segments lying in one ordinary C⁴ metric chart in an atlas closed under C³ reparametrization.
+- [ ] Derive a complete timelike flow and smooth splitting from abstract global hyperbolicity. Remove the single ambient chart requirement and extend the causal comparison to general causal curves.
 - [x] Under the same adapted-chart hypothesis, derive the one-corner vector index inequality, solve the projected Jacobi equation and prove the optical bound.
-- [ ] Instantiate the general theorem in a concrete spacetime, including the global causal data. The explicit Schwarzschild calculation is a separate result.
+- [x] Instantiate both proofs in the [contracting Milne quotient](docs/PENROSE_GEOMETRY.md), including compact diamonds and an independent exact lifetime. The explicit Schwarzschild calculation is a separate result.
 
 ### (b) A manifold layer
 

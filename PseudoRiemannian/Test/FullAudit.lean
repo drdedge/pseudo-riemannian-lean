@@ -42,9 +42,9 @@ namespace PseudoRiemannian.FullAudit
 def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
 /-- Walk the dependency closure of `roots` without the precomputed axiom tables, returning
-every axiom reachable from any root, the number of constants visited, and the names that were
+every axiom reachable from any root, the names of constants visited, and the names that were
 reached but not found in the environment (which would make the traversal incomplete). -/
-def closureAxioms (env : Environment) (roots : Array Name) : NameSet × Nat × Array Name :=
+def dependencyClosure (env : Environment) (roots : Array Name) : NameSet × NameSet × Array Name :=
     Id.run do
   let mut visited : NameSet := {}
   let mut axioms : NameSet := {}
@@ -72,7 +72,30 @@ def closureAxioms (env : Environment) (roots : Array Name) : NameSet × Nat × A
         stack := push stack v.type
         stack := v.ctors.foldl (init := stack) fun st d => st.push d
     | none => missing := missing.push c
-  return (axioms, visited.size, missing)
+  return (axioms, visited, missing)
+
+def closureAxioms (env : Environment) (roots : Array Name) : NameSet × Nat × Array Name :=
+  let (axs, seen, missing) := dependencyClosure env roots
+  (axs, seen.size, missing)
+
+-- Both Milne applications must use their designated comparison proof
+-- without importing the independently computed affine lifetime.
+open PseudoRiemannian.Penrose in
+run_cmd do
+  let env := (← getEnv).setExporting false
+  let direct := ``Surface.InitialNormals.penrose_of_chronology
+  let optical := ``Surface.InitialNormals.penrose_optical_of_chronology
+  for (root, required, other) in
+      [(``Milne.milne_penrose, direct, optical), (``Milne.milne_penrose_optical, optical, direct)] do
+    let (_, seen, missing) := dependencyClosure env #[root]
+    unless missing.isEmpty && seen.contains required do
+      throwError "Incomplete comparison dependency check for {root}"
+    for dep in [other, ``Milne.TrapChart.RayCharts.lifetime_lt_one,
+        ``Milne.TrapChart.RayCharts.finiteLifetime, ``Milne.TrapChart.RayCharts.lifetime_iff,
+        ``Milne.exact_lifetime] do
+      if seen.contains dep then
+        throwError "Unexpected dependency of {root} on {dep}"
+    logInfo m!"Milne comparison dependencies OK for {root}"
 
 run_cmd do
   let env := (← getEnv).setExporting false
