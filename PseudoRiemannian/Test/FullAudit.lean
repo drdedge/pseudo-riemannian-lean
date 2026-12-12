@@ -79,6 +79,66 @@ def closureAxioms (env : Environment) (roots : Array Name) : NameSet × Nat × A
   let (axs, seen, missing) := dependencyClosure env roots
   (axs, seen.size, missing)
 
+-- The model must establish the entire mathematical input independently
+-- of any singularity conclusion. In particular the vacuum check must
+-- reach Schwarzschild in the open regions and extend to the full domain.
+open PseudoRiemannian.Penrose PseudoRiemannian.Penrose.KruskalWitness in
+run_cmd do
+  let env := (← getEnv).setExporting false
+  let (_, inputs, missing) := dependencyClosure env #[``kruskal_hypotheses]
+  unless missing.isEmpty do throwError "Unresolved Kruskal hypotheses"
+  for dep in [``kruskal_lorentz, ``kG_smooth, ``W0_continuous, ``kruskal_timelikeCauchy,
+      ``conv_future, ``conv_past, ``C0_noncompact, ``kruskal_nullRicci,
+      ``kruskal_ricciAt_zero, ``KG_ricci_zero, ``good_zero, ``extRegion, ``intRegion,
+      ``Region.ricci_zero, ``PseudoRiemannian.ChartTransition.ricci_eq,
+      ``PseudoRiemannian.schwarzschild_ricci_zero, ``embed_isEmbedding,
+      ``embed_contMDiff, ``embed_spacelike, ``kruskal_trapped,
+      ``TrappedAux.KE_trapped, ``TrappedAux.KE_expansion, ``TrappedAux.KE_term,
+      ``TrappedAux.line_hasDerivAt, ``patchExpansion_eq_trace,
+      ``SpacetimeAtlas.EventSurface.patchExpansion_eq_neg_inner_meanCurvatureVector,
+      ``SpacetimeAtlas.EventSurface.trapped_iff_two_null_expansions,
+      ``C4Metric.normalizedExpansions_iff_trapped] do
+    unless inputs.contains dep do throwError "Missing Kruskal input construction {dep}"
+  for dep in [``C4Metric.FutureNullComplete, ``C4Metric.NormalizedNullIncompleteness,
+      ``C4Metric.TangentNullIncompleteness, ``C4Metric.penrose_direct,
+      ``C4Metric.penrose_optical, ``C4Metric.penrose_not_complete_direct,
+      ``C4Metric.penrose_not_complete_optical] do
+    if inputs.contains dep then throwError "Kruskal hypotheses depend on {dep}"
+  logInfo "Kruskal geometry, Cauchy slice, vacuum and trapping dependencies OK"
+
+  -- Both normalized directions are inhabited, and the explicit trace
+  -- computation must be local to the sphere.
+  for root in [``sphereNormal_spec, ``sphereNormal_ne, ``kruskal_normalized_expansion] do
+    let (_, facts, unresolved) := dependencyClosure env #[root]
+    unless unresolved.isEmpty do throwError "Unresolved Kruskal geometry for {root}"
+    if root == ``kruskal_normalized_expansion then
+      unless facts.contains ``TrappedAux.KE_expansion do
+        throwError "Missing coordinate expansion in the normalized Kruskal calculation"
+    for dep in [``C4Metric.FutureNullComplete, ``C4Metric.TangentNullIncompleteness,
+        ``C4Metric.NormalizedNullIncompleteness, ``kruskal_timelikeCauchy,
+        ``kruskal_nullRicci, ``kruskal_trapped] do
+      if facts.contains dep then throwError "Unexpected global input {dep} for {root}"
+
+  for (root, required, excluded) in
+      [(``kruskal_not_futureNullComplete, ``C4Metric.penrose_not_complete_direct,
+        ``C4Metric.penrose_optical),
+       (``kruskal_not_futureNullComplete_optical, ``C4Metric.penrose_not_complete_optical,
+        ``C4Metric.penrose_direct),
+       (``kruskal_affine_bound_direct, ``C4Metric.penrose_normalized_direct,
+        ``C4Metric.penrose_optical),
+       (``kruskal_affine_bound_optical, ``C4Metric.penrose_normalized_optical,
+        ``C4Metric.penrose_direct)] do
+    let (_, used, unresolved) := dependencyClosure env #[root]
+    unless unresolved.isEmpty do throwError "Unresolved Kruskal dependencies for {root}"
+    for dep in [required, ``dom_preconnected, ``kruskal_timelikeCauchy, ``C0_noncompact,
+        ``kruskal_nullRicci, ``kruskal_trapped] do
+      unless used.contains dep do throwError "Missing Kruskal dependency {dep} for {root}"
+    if used.contains excluded then throwError "Unexpected comparison {excluded} for {root}"
+    if root == ``kruskal_affine_bound_direct || root == ``kruskal_affine_bound_optical then
+      unless used.contains ``kruskal_normalized_expansion do
+        throwError "Missing normalized Kruskal expansion for {root}"
+    logInfo m!"Kruskal comparison dependencies OK for {root}"
+
 -- Each application must use its designated comparison proof
 -- without importing the independently computed affine lifetime.
 open PseudoRiemannian.Penrose in

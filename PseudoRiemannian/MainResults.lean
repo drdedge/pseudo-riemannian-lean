@@ -37,8 +37,10 @@ For the global Penrose theorem, import `PseudoRiemannian.Penrose` and see
 On a smooth four-manifold with a C⁴ time-oriented Lorentzian metric, the hypotheses
 include a noncompact Cauchy set, null convergence and a compact C³ trapped surface.
 The two focusing estimates share the global proof. See `docs/PENROSE_EQUIVALENCE.md`
-for the precise statement and the quantitative affine bound. Smooth orthogonal splitting
-and the Hawking and Hawking–Penrose singularity theorems remain research goals.
+for the precise statement and the quantitative affine bound. `Examples/KruskalWitness.lean`
+applies both comparisons to the trapped sphere in the Kruskal model of Schwarzschild.
+Smooth orthogonal splitting and the Hawking and Hawking-Penrose singularity theorems
+remain research goals.
 
 ## Trusted definitions
 

@@ -1,6 +1,5 @@
-import PseudoRiemannian.Examples.KruskalCauchy
-import PseudoRiemannian.Examples.KruskalTrapped
-import PseudoRiemannian.Examples.KruskalRicci
+import PseudoRiemannian.Examples.KruskalNormals
+import PseudoRiemannian.Examples.KruskalBound
 
 /-!
 # The Penrose theorem applied to Kruskal spacetime
@@ -9,6 +8,10 @@ The construction in `KruskalCore`, `KruskalCauchy`, `KruskalTrapped` and
 `KruskalRicci` adapts the witness supplied by the AI-assisted referee.
 It realizes the hypotheses before using either comparison. Maximality of
 the analytic extension is a separate question and plays no role here.
+
+`KruskalNormals` exhibits two distinct normalized future null normals at
+every point. `KruskalBound` evaluates the expansion in that normalization
+and gives the finite affine bound `4 * TrappedAux.r0` by both comparisons.
 -/
 
 namespace PseudoRiemannian.Penrose.KruskalWitness
