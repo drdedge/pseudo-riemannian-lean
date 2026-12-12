@@ -1,5 +1,7 @@
 # Penrose incompleteness in a split spacetime
 
+For the concrete Milne example and the hypotheses now derived from more basic data, see [Constructing the Penrose hypotheses](PENROSE_GEOMETRY.md).
+
 The [direct proof](../PseudoRiemannian/Matter/EnergyConditions/PenroseTheorem.lean) and the [optical proof](../PseudoRiemannian/Matter/EnergyConditions/PenroseOptical.lean) have the same hypotheses and conclusion. All three entry points below are in `PseudoRiemannian.Penrose.Surface.InitialNormals`.
 
 | Theorem | Geometric input for the length estimate | What Lean derives |
@@ -33,7 +35,7 @@ All three theorems use the following data.
 
 The [adapted-chart property](../PseudoRiemannian/Matter/EnergyConditions/PenroseAdapted.lean) in the first two theorems is a spacetime hypothesis independent of the trapped surface. For each compact achronal future null segment, one member of the supplied atlas must contain the segment, make its affine coordinates linear, and have constant metric components and vanishing Christoffel symbols along that line, including short two-sided germs at the ends. Different segments may use different charts. Curvature away from and on the line is unrestricted by this coordinate normalization. [The surface construction](../PseudoRiemannian/Matter/EnergyConditions/PenroseAdaptedSurface.lean) transports the initial frame and constructs the two surface edges in this chart.
 
-**Remaining generality.** The development starts with a split spacetime equipped with this atlas. It does not construct a smooth Cauchy splitting from abstract global hyperbolicity, prove a general Fermi coordinate existence theorem, or identify the finite-chain causal relation with every conventional definition of causal reachability. The third theorem offers an alternative for presentations where compatible variations and a vector index sign are already available. The earlier [Schwarzschild calculation](HORIZONS_ADM_PENROSE.md) is a separate example and has not been used as a witness to all of these hypotheses.
+**Remaining generality.** The two comparison theorems here start with a split spacetime equipped with this atlas. It does not construct a smooth Cauchy splitting from abstract global hyperbolicity, prove a general Fermi coordinate existence theorem, or identify the finite-chain causal relation with every conventional definition of causal reachability. The third theorem offers an alternative for presentations where compatible variations and a vector index sign are already available. The earlier [Schwarzschild calculation](HORIZONS_ADM_PENROSE.md) is a separate example and has not been used as a witness to all of these hypotheses.
 
 ## Proof outline
 

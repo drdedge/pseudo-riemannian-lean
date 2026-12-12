@@ -58,16 +58,25 @@ def FiniteLifetime (θ : S × Bool → ℝ) : Prop :=
 
 variable [CompactSpace S] [Nonempty S] [T2Space X] [PreconnectedSpace X] [NoncompactSpace X]
 
-theorem finite_lifetime_of_bound (H : A.CausalLaws)
-    (ht : A.TimelikeLines) (hc : A.ContinuousTimeCoframe) (htime : A.Temporal)
+theorem finite_lifetime_of_proper (H : A.CausalLaws)
+    (ht : A.TimelikeLines) (hc : A.ContinuousTimeCoframe)
+    (hpast : A.future (range L.embed) ≠ univ)
     (hi : I.data.ContinuousInitial) (θ : S × Bool → ℝ) (hcont : Continuous θ)
     (hneg : ∀ a, θ a < 0) (hb : I.OutsideBound (fun a => -2 / θ a)) : I.FiniteLifetime θ := by
   have hp (a) : 0 < -2 / θ a := div_pos_of_neg_of_neg (by norm_num) (hneg a)
   have hbc : Continuous (fun a => -2 / θ a) := continuous_const.div hcont
     (fun a => (hneg a).ne)
-  obtain ⟨a,ha⟩ := I.missing_segment H ht hc htime hi _ hp hbc hb
+  obtain ⟨a,ha⟩ := I.missing_segment_of_proper H ht hc hpast hi _ hp hbc hb
   obtain ⟨T,hT,γ,hγ,hno,huniq⟩ := I.data.maximal_ray a (hp a) ha
   exact ⟨a,T,hT,γ,fun t h => ⟨hγ t h,(hγ t h).nullArc ht hc⟩,hno,huniq⟩
+
+theorem finite_lifetime_of_bound (H : A.CausalLaws)
+    (ht : A.TimelikeLines) (hc : A.ContinuousTimeCoframe) (htime : A.Temporal)
+    (hi : I.data.ContinuousInitial) (θ : S × Bool → ℝ) (hcont : Continuous θ)
+    (hneg : ∀ a, θ a < 0) (hb : I.OutsideBound (fun a => -2 / θ a)) : I.FiniteLifetime θ := by
+  exact I.finite_lifetime_of_proper H ht hc
+    (A.future_proper htime (isCompact_range L.embedding.continuous) (range_nonempty L.embed))
+    hi θ hcont hneg hb
 
 /-- **Penrose theorem for an atlas with null Fermi charts.**
 A nonempty compact embedded C³ spacelike surface with a continuous pair of
