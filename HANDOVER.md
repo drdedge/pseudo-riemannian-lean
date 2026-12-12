@@ -3,7 +3,7 @@
 Base revision c737a8acaa6784122ea5ec7d92d94a4463895c25 includes PRs 56–58.
 Read [the assumption ledger](docs/PENROSE_EQUIVALENCE.md), [the proof guide](docs/PENROSE_INTRINSIC.md)
 and [current status](STATUS.md) before extending either comparison.
-PRs #59–61 merged through `95eed20`. Start further work from the updated main branch. Preserve existing
+PRs #59–62 merged through `6ac6cf3`. Start further work from the updated main branch. Preserve existing
 uncommitted work and cached Lean objects. Keep unrelated research checkouts independent.
 
 ## Recovery and verification
@@ -46,14 +46,20 @@ been preserved. Use a single writer for the shared Lake build directory.
 3. Add each new module to the umbrella and public theorem reports to
    `Test/Audit.lean`. Keep the named audit count in CI and README in
    sync. Maintain the route and assumption checks in `Test/FullAudit.lean`.
-4. For further generality, investigate the Fermi jet regularity cost,
-   independent characterizations of the second fundamental form and
-   a spacetime with a compact trapped surface on the full tangent-bundle
-   interface. `Examples/PenroseMinkowski` supplies the ambient assumptions
+4. `Examples/KruskalWitness` instantiates every hypothesis on the full
+   manifold interface. Read `KruskalCore` for the domain and metric,
+   `KruskalCauchy` and `KruskalRicci` for the two global input checks,
+   `KruskalTrapped` and `KruskalNormals` for the sphere and its null directions,
+   and `KruskalBound` for the conversion from coordinate scale to observer
+   scale. Preserve the non-strict upper bound and the dependence on scale.
+   `Examples/PenroseMinkowski` supplies the ambient assumptions
    and rules out trapping by both routes. `Examples/PenroseSphere` realizes
    every other input on a concrete surface. `Examples/PenroseSphereExpansion`
    provides a local sign check with the same mean curvature definition.
-   Milne uses the split layer only.
+   Milne uses the split layer only. Next model work could test nonzero
+   Ricci curvature in a contracting cosmology. Further generality requires
+   investigating the Fermi jet regularity cost, dimension dependence and
+   independent characterizations of the second fundamental form.
 5. Treat smooth orthogonal splitting, a global Hawking theorem, and
    Hawking–Penrose as independent extensions. The current Penrose
    argument needs only a topological splitting constructed internally.
