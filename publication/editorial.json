@@ -303,6 +303,116 @@
       "limitations": "The limiting duration is the time to chart exit.",
       "proofDeclaration": "PseudoRiemannian.coastingFLRW_timelike_congruence_breakdown",
       "statementSha256": "f7203b076e7a29ef974fa0bf627451259322024e14329fe608e754405d24a1d7"
+    },
+    "PseudoRiemannian.main_kerrSchild_ricci_zero": {
+      "id": "kerrschild-ricci-zero",
+      "name": "Kerr vacuum through both horizons",
+      "domain": "Exact solutions (each on its stated chart domain)",
+      "assumptions": "Real M and a, and a point of the regular ingoing Kerr–Schild chart, with no condition on Δ.",
+      "explanation": "The Ricci tensor of Kerr vanishes throughout this chart, including on both horizons.",
+      "limitations": "A statement in one chart. It does not identify a global event horizon or the maximal extension.",
+      "proofDeclaration": "PseudoRiemannian.kerrSchild_ricci_zero",
+      "statementSha256": "560aeb93d4388a5b9e557d2d2d23834757f80ef96f383b54625349a1dce453a5"
+    },
+    "PseudoRiemannian.main_einstein_iff_adm": {
+      "id": "einstein-iff-adm",
+      "name": "Einstein equations and ADM evolution",
+      "domain": "Hypersurfaces",
+      "assumptions": "A C² Lorentzian ADM metric in 3+1 dimensions with arbitrary lapse and shift, a point of its domain and a stress tensor symmetric there.",
+      "explanation": "At the point, the Einstein equations with cosmological constant hold exactly when the Hamiltonian and momentum constraints and the evolution equations for the spatial metric and extrinsic curvature hold.",
+      "limitations": "A pointwise equivalence. It asserts no local existence, uniqueness or propagation of the constraints.",
+      "proofDeclaration": "PseudoRiemannian.ADMMetric.einstein_iff_adm",
+      "statementSha256": "e10ce34ced7798abf925be1e2c4af425e4f81923e2eda34a582f333c27531e8d"
+    },
+    "PseudoRiemannian.main_penrose_not_complete_direct": {
+      "id": "penrose-not-complete-direct",
+      "name": "Penrose's theorem (direct comparison)",
+      "domain": "Penrose's theorem on a spacetime manifold",
+      "assumptions": "A connected, Hausdorff, second-countable smooth four-manifold with a time-oriented C⁴ Lorentzian metric, a noncompact set met exactly once by every inextendible piecewise-C¹ future timelike curve, null Ricci convergence, and a nonempty compact C³ spacelike embedded surface without boundary whose future null normals with g(u, W) = −1 all have negative expansion.",
+      "explanation": "The spacetime is not future null complete: some future null initial datum has no affine geodesic defined for all nonnegative parameters. The proof bounds boundary generators by summing two transverse index-form estimates.",
+      "limitations": "Dimension four with C⁴ metric and C³ surface regularity; optimal regularity is not claimed. Hawking and Hawking–Penrose theorems are not formalised.",
+      "proofDeclaration": "PseudoRiemannian.Penrose.C4Metric.penrose_not_complete_direct",
+      "statementSha256": "92ea0063062bf31e451784be7869f4b28ecd209d6aa7ec1435c037bdad6a03c2"
+    },
+    "PseudoRiemannian.main_penrose_not_complete_optical": {
+      "id": "penrose-not-complete-optical",
+      "name": "Penrose's theorem (optical comparison)",
+      "domain": "Penrose's theorem on a spacetime manifold",
+      "assumptions": "A connected, Hausdorff, second-countable smooth four-manifold with a time-oriented C⁴ Lorentzian metric, a noncompact set met exactly once by every inextendible piecewise-C¹ future timelike curve, null Ricci convergence, and a nonempty compact C³ spacelike embedded surface without boundary whose future null normals with g(u, W) = −1 all have negative expansion.",
+      "explanation": "The same conclusion, with the generator bound obtained from a transverse Jacobi matrix, a Riccati inequality and a variation through a focal point.",
+      "limitations": "The two comparisons share the causal theory, surface geometry and compactness argument, so they are not independent checks of shared definitions.",
+      "proofDeclaration": "PseudoRiemannian.Penrose.C4Metric.penrose_not_complete_optical",
+      "statementSha256": "65779cb101273c5db3a45b8ced3823e01d34d22ca98f7de9a0124c0da1b9a930"
+    },
+    "PseudoRiemannian.main_penrose_normalized_direct": {
+      "id": "penrose-normalized-direct",
+      "name": "Penrose affine bound (direct comparison)",
+      "domain": "Penrose's theorem on a spacetime manifold",
+      "assumptions": "A connected, Hausdorff, second-countable smooth four-manifold with a time-oriented C⁴ Lorentzian metric, a noncompact set met exactly once by every inextendible piecewise-C¹ future timelike curve, null Ricci convergence, and a nonempty compact C³ spacelike embedded surface without boundary whose future null normals with g(u, W) = −1 all have negative expansion.",
+      "explanation": "Some future null normal u with g(u, W) = −1 and expansion θ < 0 starts an affine future null geodesic on [0, T) with 0 < T ≤ 2/|θ|, and no affine future null geodesic on [0, T] extends it.",
+      "limitations": "The bound is an inequality on the affine parameter for one selected normal. It does not locate the endpoint or describe curvature there.",
+      "proofDeclaration": "PseudoRiemannian.Penrose.C4Metric.penrose_normalized_direct",
+      "statementSha256": "a4ee03fca3061d4ecdb5ecf954c39799a220b1744c5dae32418469b377a86992"
+    },
+    "PseudoRiemannian.main_penrose_normalized_optical": {
+      "id": "penrose-normalized-optical",
+      "name": "Penrose affine bound (optical comparison)",
+      "domain": "Penrose's theorem on a spacetime manifold",
+      "assumptions": "A connected, Hausdorff, second-countable smooth four-manifold with a time-oriented C⁴ Lorentzian metric, a noncompact set met exactly once by every inextendible piecewise-C¹ future timelike curve, null Ricci convergence, and a nonempty compact C³ spacelike embedded surface without boundary whose future null normals with g(u, W) = −1 all have negative expansion.",
+      "explanation": "The same normalized affine bound 0 < T ≤ 2/|θ|, obtained through the optical comparison.",
+      "limitations": "The bound is an inequality on the affine parameter for one selected normal. The two comparisons share most of their dependencies.",
+      "proofDeclaration": "PseudoRiemannian.Penrose.C4Metric.penrose_normalized_optical",
+      "statementSha256": "3c6d1ce5f6d66767eab616499bf85964639b94f17c5b70daff70b15551b50ed4"
+    },
+    "PseudoRiemannian.main_kruskal_not_futureNullComplete": {
+      "id": "kruskal-not-futurenullcomplete",
+      "name": "Kruskal spacetime is future null incomplete",
+      "domain": "Kruskal witness",
+      "assumptions": "None beyond the construction: the mass-1/2 Kruskal spacetime as an open subset of ℝ⁴, time-oriented by ∂_T, with Cauchy set T = 0 and the round sphere at T = 1/2, X = 0.",
+      "explanation": "Every hypothesis of the direct comparison is verified for this model, so the general theorem shows that it is not future null complete.",
+      "limitations": "Maximality of the extension is not addressed. The incompleteness inference comes from the general theorem.",
+      "proofDeclaration": "PseudoRiemannian.Penrose.KruskalWitness.kruskal_not_futureNullComplete",
+      "statementSha256": "e0b28ddb2a5094a821359f6d94a01334db4a93628f01c18544c1b29bc76ee448"
+    },
+    "PseudoRiemannian.main_kruskal_affine_bound_direct": {
+      "id": "kruskal-affine-bound-direct",
+      "name": "Kruskal affine bound",
+      "domain": "Kruskal witness",
+      "assumptions": "None beyond the construction; r0 is the areal radius of the trapped sphere, with (r0 − 1)e^r0 = −1/4.",
+      "explanation": "Some future null normal of the sphere with g(u, W0) = −1 starts an affine future null geodesic whose future affine endpoint T satisfies 0 < T ≤ 4 r0, and no affine geodesic on [0, T] extends it.",
+      "limitations": "The bound is an inequality obtained from the general estimate, not an exact affine lifetime.",
+      "proofDeclaration": "PseudoRiemannian.Penrose.KruskalWitness.kruskal_affine_bound_direct",
+      "statementSha256": "655e2396fbdf58af3f7178fa72010581c49f43c21be65c6387ace2d9e91ddfdc"
+    },
+    "PseudoRiemannian.main_flrw_not_futureNullComplete": {
+      "id": "flrw-not-futurenullcomplete",
+      "name": "Contracting dust FLRW is future null incomplete",
+      "domain": "Contracting dust FLRW witness",
+      "assumptions": "None beyond the construction: flat dust FLRW with scale factor (−t)^(2/3) on t < 0, time-oriented by ∂_t, with Cauchy set t = −1 and the coordinate sphere of radius two there.",
+      "explanation": "Every hypothesis of the direct comparison is verified for this non-vacuum model, which satisfies strict null convergence, so the general theorem shows that it is not future null complete.",
+      "limitations": "The spacetime is the region t < 0 only. The incompleteness inference comes from the general theorem.",
+      "proofDeclaration": "PseudoRiemannian.Penrose.FLRWWitness.flrw_not_futureNullComplete",
+      "statementSha256": "03671022bd4d061bf7564a71aa16062939c3f586dd46ce8c2b4d2d5a36f6003b"
+    },
+    "PseudoRiemannian.main_flrw_sphere_solution_iff": {
+      "id": "flrw-sphere-solution-iff",
+      "name": "Exact affine lifetime in dust FLRW",
+      "domain": "Contracting dust FLRW witness",
+      "assumptions": "A point of the dust sphere, either of its two future null normals with g(u, W0) = −1, and an affine parameter L ≥ 0.",
+      "explanation": "An affine future null geodesic with this initial point and tangent exists on [0, L] exactly when L < 3/5. The proof solves the geodesic equation and does not use the Penrose comparison.",
+      "limitations": "The value 3/5 depends on this normalization and on this sphere.",
+      "proofDeclaration": "PseudoRiemannian.Penrose.FLRWWitness.sphere_solution_iff",
+      "statementSha256": "2eeca21155b8ff0679d1c4675e6e656af6f901d716809c12e234f47429835b24"
+    },
+    "PseudoRiemannian.main_flrw_comoving_ricci_tendsto": {
+      "id": "flrw-comoving-ricci-tendsto",
+      "name": "Ricci divergence along the dust FLRW rays",
+      "domain": "Contracting dust FLRW witness",
+      "assumptions": "A point of the dust sphere and either of its two explicit normalized null rays.",
+      "explanation": "The Ricci contraction with the comoving unit vector tends to +∞ as the affine parameter increases to 3/5.",
+      "limitations": "A limit along two explicit families of rays within the t < 0 manifold. It concerns one curvature contraction, not a classification of the singularity.",
+      "proofDeclaration": "PseudoRiemannian.Penrose.FLRWWitness.sphereRay_comoving_ricci_tendsto",
+      "statementSha256": "e09a1dd145a31e63a269dd2e69910b4f589b5c3d08933cb434ca98acf4b10e57"
     }
   }
 }
