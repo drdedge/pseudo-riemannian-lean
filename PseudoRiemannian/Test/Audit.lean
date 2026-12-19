@@ -538,6 +538,17 @@ end PseudoRiemannian.Test
 #print axioms PseudoRiemannian.main_schwarzschild_interior_trapped_null_pair
 #print axioms PseudoRiemannian.main_schwarzschild_interior_null_pair_breakdown
 #print axioms PseudoRiemannian.main_coastingFLRW_timelike_congruence_breakdown
+#print axioms PseudoRiemannian.main_kerrSchild_ricci_zero
+#print axioms PseudoRiemannian.main_einstein_iff_adm
+#print axioms PseudoRiemannian.main_penrose_not_complete_direct
+#print axioms PseudoRiemannian.main_penrose_not_complete_optical
+#print axioms PseudoRiemannian.main_penrose_normalized_direct
+#print axioms PseudoRiemannian.main_penrose_normalized_optical
+#print axioms PseudoRiemannian.main_kruskal_not_futureNullComplete
+#print axioms PseudoRiemannian.main_kruskal_affine_bound_direct
+#print axioms PseudoRiemannian.main_flrw_not_futureNullComplete
+#print axioms PseudoRiemannian.main_flrw_sphere_solution_iff
+#print axioms PseudoRiemannian.main_flrw_comoving_ricci_tendsto
 
 -- Worked example: Schwarzschild in ingoing Eddington-Finkelstein coordinates (Examples/AddYourOwnMetric.lean)
 #print axioms PseudoRiemannian.IngoingEF.efMatrix_det
